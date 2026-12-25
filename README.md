@@ -1,0 +1,35 @@
+# pnp-results
+
+Author: avaava791 (independent researcher). Japanese version: [README_ja.md](README_ja.md).
+
+Public record of results from a long-term research program on the P vs NP problem: circuit lower bounds, proof complexity, and the provability of P vs NP. Each result lives in its own folder under `results/` with its manuscript, Lean 4 sources, and verification records.
+
+**None of the results here resolves P vs NP or claims to.** Each result states exactly what is proved, in which model, and what is not proved.
+
+## Results
+
+| # | Date | Result | Area | Status | Where |
+|---|---|---|---|---|---|
+| 1 | 2026-11-29 | Exponential lower bound for tree-like Res(⊕) refutations of sparse linear systems with errors encoded by a counter (v0.1.1) | Proof complexity | Proved on paper; part formalized in Lean 4; computer-assisted part not fully independently checked; not peer-reviewed | Separate repository: [avaava791/h1-treelike-resxor](https://github.com/avaava791/h1-treelike-resxor), DOI [10.5281/zenodo.24644947](https://doi.org/10.5281/zenodo.24644947) |
+
+New results are added as folders `results/<name>/` (see [`results/_template/`](results/_template/)).
+
+## Standards for what is published here
+
+- **Lean-checked claims** come with build instructions, pinned toolchain and dependency versions, and the output of `#print axioms`. Only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`) are accepted. Anything stated with `sorry` is labeled "statement only".
+- **Definitions matter.** Where a result uses its own definitions instead of standard library ones (Mathlib, CSLib), the difference is stated.
+- **Novelty** is claimed only after a search of GitHub, arXiv, X and the literature; search terms and sources are recorded with each result.
+- **Every result has a "Claims and their status" table** separating what is proved, computer-assisted, cited, and open.
+- Results are published when reached, as dated and versioned records.
+
+## Use of AI
+
+Derivations, computations, checks, Lean formalizations and documents are produced with AI systems (mainly Anthropic's Claude, also OpenAI's models); the author sets the direction and makes the decisions. Unless a result's folder says otherwise, the work has not been reviewed by human experts.
+
+## Citing
+
+Each result folder says how to cite it (`CITATION.cff` in the folder, and a Zenodo DOI where one exists).
+
+## License
+
+Code (`*.lean`, `*.py`, `*.sh`, `*.toml`, configuration `*.json`): Apache-2.0 ([`LICENSE`](LICENSE)). Manuscripts, documentation (`*.md`), and data or logs produced by scripts: CC BY 4.0 ([`LICENSE-TEXT`](LICENSE-TEXT)).

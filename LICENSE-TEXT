@@ -1,0 +1,14 @@
+Copyright 2026 avaava791
+
+Manuscripts, documentation (all *.md files), and data or logs produced by
+scripts (*.out, *.log, output *.json, *.jsonl) in this repository are licensed
+under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+To view a copy of this license, visit
+https://creativecommons.org/licenses/by/4.0/
+(legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+
+Code (*.lean, *.py, *.sh, *.toml, configuration *.json) is licensed under the
+Apache License, Version 2.0; see the file LICENSE.
+
+A result folder under results/ may state further details.
