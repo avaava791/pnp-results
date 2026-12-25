@@ -1,0 +1,11 @@
+✔ [2/12] Built Slice.Tags (1.0s)
+✔ [3/12] Built Slice.Cube (1.0s)
+✔ [4/12] Built Slice.Deletion (998ms)
+✔ [5/12] Built Slice.Cycle (1.1s)
+✔ [6/12] Built Slice.Rank (608ms)
+✔ [7/12] Built Slice.Colors (842ms)
+✔ [8/12] Built Slice.Rigid (839ms)
+✔ [9/12] Built Slice.Balance (1.5s)
+✔ [10/12] Built Slice.Isolation (1.4s)
+✔ [11/12] Built Slice (374ms)
+Build completed successfully (12 jobs).

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite this research manuscript and its accompanying verification code."
+title: "Equality in parity certificates for XORs of Boolean functions"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-26"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/xor-parity-certificates"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - Boolean functions
+  - parity kill number
+  - affine restrictions
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Equality in parity certificates for XORs of Boolean functions"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/xor-parity-certificates"

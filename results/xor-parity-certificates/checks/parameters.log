@@ -1,0 +1,12 @@
+q, d, h, gap, log2 failure bounds 120 960 30 62 -33524521 -268375783
+q, d, h, gap, log2 failure bounds 128 1024 30 70 -33522533 -268371807
+q, d, h, gap, log2 failure bounds 128 1024 20 90 -11139 -218985
+q, d, h, gap, log2 failure bounds 36 288 18 2 -2647 -54535
+n, lower, upper 1 582 640
+n, lower, upper 3 1606 1664
+n, lower, upper 5 2630 2688
+n, lower, upper 7 3654 3712
+n, lower, upper 18446744073709551613 9444732965739290425926 9444732965739290425984
+n, lower, upper 18446744073709551615 9444732965739290426880 9444732965739290426880
+44-bit construction, exponents before factors 3,3,3,1 -20 -22 -1904 -261109
+Gaussian bound checked for widths 0 through 128

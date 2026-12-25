@@ -1,0 +1,4 @@
+total limit 7 single and disjoint-pair cases (860, 5936)
+generators (3,2), (1,1) and longer pairs checked one-color affine and constant totals ([0, 2, 3, 4, 5, 6, 7], [0, 2, 4, 5, 6, 7])
+distinct tag pair sums for k=1,...,5 [1, 6, 28, 120, 496]
+d, q, h, L, gap (1024, 128, 30, 18446744073709551615, 70)

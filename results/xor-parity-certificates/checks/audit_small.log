@@ -1,0 +1,10 @@
+width, affine tables, half-dimension constant tables 0 2 2
+width, affine tables, half-dimension constant tables 1 4 -
+width, affine tables, half-dimension constant tables 2 16 16
+width, affine tables, half-dimension constant tables 3 256 -
+width, affine tables, half-dimension constant tables 4 65536 65536
+blocks, function tuples, affine flats 1 16 11
+blocks, function tuples, affine flats 2 256 307
+blocks, function tuples, affine flats 3 4096 26387
+ordered triples at affine equality 4096
+feasible ordered kernel and intersection dimension tests 336

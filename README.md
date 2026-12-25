@@ -11,6 +11,7 @@ Public record of results from a long-term research program on the P vs NP proble
 | # | Date | Result | Area | Status | Where |
 |---|---|---|---|---|---|
 | 1 | 2026-11-29 | Exponential lower bound for tree-like Res(⊕) refutations of sparse linear systems with errors encoded by a counter (v0.1.1) | Proof complexity | Proved on paper; part formalized in Lean 4; computer-assisted part not fully independently checked; not peer-reviewed | Separate repository: [avaava791/h1-treelike-resxor](https://github.com/avaava791/h1-treelike-resxor), DOI [10.5281/zenodo.24644947](https://doi.org/10.5281/zenodo.24644947) |
+| 2 | 2026-12-26 | Equality in parity certificates for XORs of Boolean functions (v0.1.0) | Boolean functions | Paper proofs, conditional matching lemma checked in Lean 4, finite tests, not peer-reviewed | [Manuscript and checks](results/xor-parity-certificates/) |
 
 New results are added as folders `results/<name>/` (see [`results/_template/`](results/_template/)).
 
