@@ -1,0 +1,4 @@
+'M4bT3poly.t3poly_polylog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M4bT3poly.t3poly_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M4bT3poly.core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'M4bT3poly.not_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

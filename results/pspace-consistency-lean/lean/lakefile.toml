@@ -1,0 +1,19 @@
+name = "PspaceBridge"
+version = "0.1.0"
+defaultTargets = ["PspaceBridge"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "2d2ad40aa0308ba5c722f5836084ebbb0fa905b1"
+
+[[lean_lib]]
+name = "PspaceBridge"
+
+# Only the student-teacher termination lemma of the separate PspaceLean development is used.
+[[lean_lib]]
+name = "PspaceLean"
+roots = ["PspaceLean.StudentTeacher"]

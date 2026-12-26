@@ -1,0 +1,24 @@
+# Theorems audited by Axioms.lean (one fully qualified name per line).
+# Main statement, phrased only with the circuit model of Cone.lean:
+DeltaPlain.circuits
+DeltaPlain.saving_cap
+DeltaPlain.conjunction
+# The same result stated through the quantity D(H) (= rate H, see LimitRate.minimax):
+LimitRate.minimax
+DeltaResult.witness
+DeltaResult.fourth
+DeltaResult.direct
+DeltaLimit.quantitative
+DeltaLimit.modulus
+DeltaLimit.limit
+DeltaLimit.no_gap
+# Main lemmas of the proof:
+DeltaErase.erase
+DeltaReduce.lower
+DeltaCoeff.extract
+DeltaFloor.lower
+DeltaThree.three
+DeltaDescent.found
+DeltaWeight.lift
+LiftRate.weighted
+LiftRate.backward

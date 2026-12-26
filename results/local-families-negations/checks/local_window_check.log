@@ -1,0 +1,8 @@
+seed 20261226
+N=6 K=3 |Z_v|<=3 instances=40 (overlap allowed, all windows a=0..N, D=0..2)
+N=7 K=4 |Z_v|<=3 instances=25 (overlap allowed, all windows a=0..N, D=0..2)
+N=8 K=4 |Z_v|<=4 instances=10 (overlap allowed, all windows a=0..N, D=0..2)
+N=8 K=6 |Z_v|<=3 instances=10 (overlap allowed, all windows a=0..N, D=0..2)
+errors (1) G_v monotone, (2) G_v = h_v on window, (3) band of f correct: [0, 0, 0] instances: 85
+instances with overlapping supports: 81/85; non-constant pieces (h_v and Phi): 405/405
+[control: selector uses |x| instead of |x outside Z_v|] errors: [0, 300, 104] (expected > 0 in (2))

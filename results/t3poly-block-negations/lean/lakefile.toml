@@ -1,0 +1,21 @@
+name = "t3poly-block-negations"
+version = "0.1.0"
+defaultTargets = ["M4bT3poly", "Statement"]
+
+[leanOptions]
+autoImplicit = false
+
+# CSLib Frontier pinned to a fixed commit. Mathlib and CSLib follow the pins of CSLib Frontier
+# (see lake-manifest.json).
+[[require]]
+name = "cslib-frontier"
+git = "https://github.com/cslib-community/cslib-frontier"
+rev = "56275dc9af2dfaec3cd68f01a9788ea7ecb10de8"
+
+# The proofs (root module `M4bT3poly`).
+[[lean_lib]]
+name = "M4bT3poly"
+
+# The two main statements written out as propositions, checked against the theorems.
+[[lean_lib]]
+name = "Statement"

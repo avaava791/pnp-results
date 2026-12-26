@@ -1,0 +1,31 @@
+# lake env lean Axioms.lean (2026-12-26 UTC)
+'PspaceBridge.Stage3.pspace_bridge_final' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.bpp_of_pv_proves_circuits_of_checker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.bpp_of_pv_proves_circuits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.bpp_of_pv_proves_circuits_pspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.bpp_of_pv_proves_circuits_pspace_regular' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PspaceBridge.Stage3.exists_reductions_of_mem_PSPACE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.exists_regular_reductions_of_mem_PSPACE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.pv_hypothesis_true_of_circuits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.circuits_of_phi_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.circuits_of_mem_PPoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.mem_of_chk_coins_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.phi_isQF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.phi_realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.Stage3.psiFun_polytime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.term_polytime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.encTup_tuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.subset_pvTrue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.pvTrue_models_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.pv_kpt_polytime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.pv_kpt_honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.pv_studentGuarantee' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceBridge.pv_stops_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PspaceLean.stops_within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cslib.Logic.FO.kpt_student_teacher_witnessing_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cslib.Complexity.QBFProtocol.exists_checker_anchoredLanguage' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Cslib.Complexity.QBFProtocol.anchoredLanguage_pspaceHard' depends on axioms: [propext, Classical.choice, Quot.sound]

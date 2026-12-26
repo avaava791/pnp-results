@@ -1,0 +1,55 @@
+DeltaPlain.circuits : ∀ (H : Nat),
+  1 ≤ H →
+    ∃ C,
+      C.gates.length = H ∧
+        (∀ (A : Cone.Circuit), A.gates.length < H → ∃ x, x.length = H + 1 ∧ Cone.eval A x [] ≠ Cone.eval C x []) ∧
+          ∀ (E B : Cone.Circuit),
+            E.gates.length < H →
+              972 * H ^ 3 ≤ (H - B.gates.length) ^ 4 →
+                ∃ x, x.length = H + 1 ∧ Cone.eval B x [Cone.eval E x []] ≠ Cone.eval C x []
+@LimitRate.minimax : ∀ {H : Nat},
+  1 ≤ H →
+    (∀ (n : Nat) (q : HalfFamily.Bits → Bool),
+        TailMin.solo n q = H → ∃ E, TailMin.solo n E < H ∧ TailMin.fee n E q ≤ MaxAffine.rate H) ∧
+      ∃ q,
+        TailMin.solo (H + 1) q = H ∧
+          ∀ (E : HalfFamily.Bits → Bool), TailMin.solo (H + 1) E < H → MaxAffine.rate H ≤ TailMin.fee (H + 1) E q
+DeltaResult.witness : ∀ (H : Nat),
+  1 ≤ H →
+    ∃ q,
+      TailMin.solo (H + 1) q = H ∧
+        ∀ (E : HalfFamily.Bits → Bool), TailMin.solo (H + 1) E < H → (H - TailMin.fee (H + 1) E q) ^ 4 < 972 * H ^ 3
+DeltaResult.fourth : ∀ (H : Nat), 1 ≤ H → (H - MaxAffine.rate H) ^ 4 < 972 * H ^ 3
+DeltaLimit.limit : DeltaLimit.TendsToOne MaxAffine.rate
+DeltaLimit.no_gap : ∀ (k b : Nat), 0 < k → ∃ N, ∀ (H : Nat), H ≥ N → k * H + k * b < k * MaxAffine.rate H + H
+def DeltaLimit.TendsToOne : (Nat → Nat) → Prop :=
+fun f => ∀ (k : Nat), 0 < k → ∃ N, ∀ (H : Nat), H ≥ N → 0 < H ∧ f H ≤ H ∧ k * (H - f H) < H
+structure Cone.Circuit : Type
+number of parameters: 0
+fields:
+  Cone.Circuit.gates : List Cone.Gate
+  Cone.Circuit.out : Cone.Wire
+constructor:
+  Cone.Circuit.mk (gates : List Cone.Gate) (out : Cone.Wire) : Cone.Circuit
+def Cone.eval : Cone.Circuit → List Bool → List Bool → Bool :=
+fun C x msg => Cone.read x msg (Cone.run x msg C.gates) C.out
+'DeltaPlain.circuits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaPlain.saving_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaPlain.conjunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitRate.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaResult.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaResult.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaResult.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaLimit.quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaLimit.modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaLimit.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaLimit.no_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaErase.erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaReduce.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaCoeff.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaFloor.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaThree.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaDescent.found' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaWeight.lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftRate.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LiftRate.backward' depends on axioms: [propext, Classical.choice, Quot.sound]

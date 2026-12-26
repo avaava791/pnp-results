@@ -1,0 +1,2 @@
+cases checked: 1076 skipped (d > N): 1 violations: 0
+smallest slack rhs - lhs = 1.0296 at N=1000000 m=4 alpha=3/2 D=14 K'=66667

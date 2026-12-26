@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite this research manuscript and its accompanying Lean formalisation."
+title: "Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A* (PV1 version)"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-26"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/pspace-consistency-lean"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - bounded arithmetic
+  - PV1
+  - KPT witnessing
+  - PSPACE
+  - BPP
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A* (PV1 version)"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/pspace-consistency-lean"

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite this research manuscript and its accompanying Lean formalization."
+title: "One cheaper help bit saves only a vanishing fraction of circuit size"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-26"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/one-bit-help-savings"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - Boolean circuits
+  - circuit complexity
+  - conditional circuit size
+  - help bits
+  - gate elimination
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "One cheaper help bit saves only a vanishing fraction of circuit size"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/one-bit-help-savings"

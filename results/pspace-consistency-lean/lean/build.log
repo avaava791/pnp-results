@@ -1,0 +1,11 @@
+# lake build after removing .lake/build (dependencies kept), 2026-12-26 03:17 UTC
+# toolchain: leanprover/lean4:v4.38.0-rc2; machine: Linux x86_64, 4 cores, 16 GB
+# command: lake build
+⚠ [5820/6100] Built PspaceLean.StudentTeacher (1.1s)
+warning: PspaceLean/StudentTeacher.lean: imports `Mathlib.Data.List.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [7300/7536] Built PspaceBridge.PVLang (1.9s)
+✔ [8736/8744] Built PspaceBridge.KPTBridge (1.1s)
+✔ [8738/8744] Built PspaceBridge.Stage3 (4.1s)
+✔ [8740/8744] Built PspaceBridge.Stage3Sanity (1.0s)
+✔ [8742/8744] Built PspaceBridge (1.4s)
+Build completed successfully (8744 jobs).

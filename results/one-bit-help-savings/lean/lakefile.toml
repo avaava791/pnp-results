@@ -1,0 +1,12 @@
+name = "onebithelp"
+version = "0.1.0"
+defaultTargets = ["OneBitHelp"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+# The 148 modules below are exactly the import closure of DeltaPlain.
+[[lean_lib]]
+name = "OneBitHelp"
+roots = ["Accounting", "Achieve", "Aggregate", "Bank", "Bounds", "Budget", "Bundles", "Capacity", "CenterGate", "CenterPlan", "Check", "CircuitList", "Classify", "Compile", "Cone", "CopyBlocks", "Corners", "CutLower", "DAG", "DecodeTwo", "DeltaCoeff", "DeltaCore", "DeltaDescent", "DeltaErase", "DeltaFloor", "DeltaForm", "DeltaJump", "DeltaLimit", "DeltaPlain", "DeltaPoly", "DeltaRank", "DeltaReduce", "DeltaResult", "DeltaSpec", "DeltaThree", "DeltaWeight", "DualBatch", "DualTest", "Essential", "EssentialCost", "Excess", "Fibers", "FiveBridge", "FiveExact", "FiveTail", "FreshXor", "Front", "FullTree", "GateMinimum", "GlobalBounds", "Grouped", "Guards", "HalfFamily", "Inline", "Interference", "Invariant", "JointCircuit", "JointComplete", "JointGain", "JointZero", "Jump", "KeepChild", "Label", "Lane", "LiftDecoder", "LiftFour", "LiftMap", "LiftRate", "LiftSpec", "LiftStep", "LiftWeight", "LimitRate", "MaskBatch", "MaskBridge", "MaskCheck", "MaskLift", "MaskSets", "MaskShapes", "MaskSpec", "MaxAffine", "Maximum", "NoThree", "OneVsTwo", "Optimum", "Padding", "PairBlocks", "PairEnd", "PairFlip", "Partition", "Peel", "Plan", "Polynomial", "PortCap", "PortStep", "Ports", "Promise", "Readers", "Reduce", "Refine", "Restrict", "Rewire", "Rounded", "Rows", "Savings", "ScalarCost", "SevenBase", "SevenPrices", "SevenShrink", "SharedRange", "SharedUpper", "Sharing", "SharpJump", "ShrinkCore", "SixExample", "SixJump", "SixParity", "Small", "SmallCert", "SmallCore", "SmallFace", "SmallMasks", "SmallMixed", "SmallSix", "SmallSplit", "Split", "Stable", "SupportSplit", "TagList", "TaggedBlocks", "TailMin", "TailTable", "ThinJump", "TotalMin", "Tradeoff", "TripleCross", "TripleExact", "TripleLower", "TripleMix", "TriplePort", "TriplePrice", "TripleSpec", "TripleTouch", "TripleUpper", "Turan", "TwoMask", "TwoPorts", "Upper", "ViewCode"]
