@@ -1,0 +1,19 @@
+Local verification of v0.1.0 on 2026-12-26
+One cheaper bit for quadratic and cubic Boolean functions
+Linux x86_64, Python 3.12.16, Bash
+Fresh source directory with no .lake build artifacts or external packages
+LEAN_NUM_THREADS=5 REPLAY_JOBS=4 bash verify.sh
+
+Selected lines from the run
+Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)
+Build completed successfully (267 jobs).
+Axiom lists checked 39
+Project modules built 265
+Modules replayed by leanchecker 265
+
+Exit status 0
+No build warnings or errors
+The full query output matched lean/axioms.log byte for byte.
+All 39 audited declarations used exactly propext, Classical.choice and Quot.sound.
+The source scan in verify.sh passed.
+The build and kernel replay together took 10 min 14 s in this environment.

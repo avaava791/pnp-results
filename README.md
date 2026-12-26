@@ -18,6 +18,7 @@ Public record of results from a long-term research program on the P vs NP proble
 | 6 | 2026-12-26 | Few NOT gates for monotone compositions of local functions with overlapping supports (v0.1.0) | Negation-limited circuits | Paper proof, AI-reviewed, finite checks; not formalized; not peer-reviewed | [Manuscript and checks](results/local-families-negations/) |
 | 7 | 2026-12-26 | One cheaper help bit saves only a vanishing fraction of circuit size: $D(H)/H\to1$ (v0.1.0) | Circuit complexity | Lower bound checked in Lean 4 (standard library only); a stronger square-root estimate is excluded as unverified; not peer-reviewed | [Manuscript and Lean project](results/one-bit-help-savings/) |
 | 8 | 2026-12-26 | PV₁ and PSPACE ⊆ P/poly: Lean formalization of a variant of the BPP half of Theorem A* (v0.1.0) | Bounded arithmetic, complexity | Variant checked in Lean 4 on CSLib Frontier (semantic consequence from true universal sentences, not PV₁ derivability); full theorem on paper only; not peer-reviewed | [Manuscript and Lean project](results/pspace-consistency-lean/) |
+| 9 | 2026-12-26 | One cheaper bit for quadratic and cubic Boolean functions. The worst-case residual fractions tend to $2/3$ and $1$ (v0.1.0) | Circuit complexity | Finite bounds and integer convergence estimates checked in Lean 4. Not peer-reviewed. | [Short note and Lean project](results/one-bit-degree-threshold/) |
 
 New results are added as folders `results/<name>/` (see [`results/_template/`](results/_template/)).
 

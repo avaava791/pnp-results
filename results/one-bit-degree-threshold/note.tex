@@ -1,0 +1,188 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=25mm,top=26mm,bottom=25mm,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,xcolor,fancyhdr}
+\usepackage[bookmarks=false,colorlinks=true]{hyperref}
+\definecolor{ink}{RGB}{22,44,66}
+\definecolor{accent}{RGB}{0,101,102}
+\definecolor{slate}{RGB}{64,87,106}
+\definecolor{tint}{RGB}{236,246,245}
+\hypersetup{pdftitle={One cheaper bit for quadratic and cubic Boolean functions},
+ pdfauthor={avaava791},urlcolor=accent,linkcolor=accent}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}BOOLEAN CIRCUITS\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{accent}26 DEC 2026\enspace / \enspace v0.1.0}
+\fancyfoot[L]{\small\sffamily\color{slate}avaava791\enspace / \enspace
+\href{https://github.com/avaava791/pnp-results/tree/main/results/one-bit-degree-threshold}{Note, sources and verification}}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.55em plus .1em minus .1em}
+\newcommand{\heading}[1]{{\color{ink}\LARGE\sffamily\bfseries #1\par}\vspace{.2em}}
+\newcommand{\lead}[1]{\textcolor{accent}{\sffamily\bfseries #1.}\enspace}
+\newcommand{\refcode}[2]{\href{https://github.com/avaava791/pnp-results/blob/main/results/one-bit-degree-threshold/lean/#1.lean}{\texttt{#2}}}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}%
+\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup}
+\newcommand{\F}{\mathbb F_2}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+{\huge\sffamily\bfseries One cheaper bit for quadratic\\[3pt]and cubic Boolean functions\par}
+{\color{slate}\sffamily avaava791\quad / \quad Independent researcher\quad / \quad Not peer-reviewed\par}
+\medskip
+Suppose a circuit gets one bit of preprocessing for free. We may tailor that bit to
+the target, subject only to computing it with strictly fewer gates. How much of the
+work can we always save? For quadratic targets the answer is about a third.
+Allowing degree three brings the guaranteed fraction down to zero.
+
+\lead{The model} Let $C(f)$ be the smallest number of gates in a circuit for a
+Boolean function $f$. All sixteen binary gates cost one each. Inputs, constants,
+wires and fan-out are free. A standalone negation costs one gate. For $C(f)=H>0$
+put
+\[
+ C(f\mid E)=\min_{B:\ \forall x,\ B(x,E(x))=f(x)} |B|,\qquad
+ d(f)=\min_{C(E)<H} C(f\mid E).
+\]
+The decoder sees the raw input $x$ as well as $E(x)$. Its behavior off this graph is
+arbitrary. We charge only for decoding. Counting both circuits would give
+$C(E)+C(f\mid E)\ge H$ by composition. A budget of $H$ for the encoder would
+let it send $f$ itself. This is conditional circuit size in the sense of
+\href{https://people.csail.mit.edu/rivest/student-theses/phd-1985-boyack.pdf\#page=30}{Boyack (1985, Ch.\ 2)}, with the raw inputs and one extra bit provided.
+
+\lead{The comparison} Maximize $d(f)$ over all arities and targets of size exactly
+$H$ and algebraic degree at most $j$ over $\F$. Write the result as $D_j(H)$.
+Only the target has a degree constraint. We use essential inputs throughout.
+Dummy inputs may be fixed simultaneously in the encoder and decoder.
+\callout{\centering
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\textbf{Target degree} & \textbf{Finite bound} & $\displaystyle\lim_{H\to\infty}D_j(H)/H$\\[2pt]
+\midrule
+$\le 2$, \ $H\ge3$ & $\lfloor 2H/3\rfloor\le D_2(H)\le\lfloor(2H+1)/3\rfloor$ & $2/3$ \\
+$\le 3$, \ $H\ge1$ & $s(s+12)\le8H$, \ $s=H-D_3(H)$ & $1$\\
+\end{tabular*}}
+Thus $H-D_j(H)$ is the saving guaranteed for every target in the class.
+The quadratic bounds agree unless $H\equiv1\bmod 3$. The cubic bound gives
+$0\le s\le\sqrt{8H+36}-6$. We leave the order of $s$ open.
+
+\lead{At 1,021 gates} Every quadratic target has a decoder of at most 681 gates
+with a suitable cheaper bit. A cubic target on 1,001 essential inputs needs at least
+937 gates with \emph{every} cheaper bit. This is a witness bound. The exact
+maximum at that size could be larger.
+
+{\small\color{slate}This note gives a proof guide. The complete arguments are in the linked
+Lean 4 project. See \refcode{DeltaQuadRate}{DeltaQuad.bounds},
+\refcode{DeltaCubicTheorem}{DeltaTri.sharp\_bounds} and
+\refcode{BudgetNote}{BudgetNote.example1021}. The accompanying README lists related work, the correspondence with algebraic degree and the role of AI in this note.}\par
+\newpage
+\heading{Why quadratics save a third}
+
+Write $+$ for XOR and $p_A$ for parity on a set $A$. Let $N$ be the number of
+essential inputs. Assume $H\ge3$. Two estimates for $d=d(f)$ work in different ranges of $N$.
+
+\lead{A cut that works at any degree} In a minimum circuit each of the $N$ inputs
+and $H-1$ non-output gates must feed a gate. There are $2H$ input slots, leaving
+at most $e=H+1-N$ extra uses. Cut the circuit at every reused internal signal and
+remove the output gate. The remaining $H-1$ gates form at most $e+2$ trees.
+A tree ends at a cut signal or at one of the two argument wires of the last gate.
+
+Choose a largest tree. Its root is a proper subcomputation and can be sent by a
+strictly cheaper encoder, even if computing it needs other trees upstream.
+The decoder can omit all gates in the chosen tree. Thus
+\[
+ H-1\le (e+2)(H-d). \tag{1}
+\]
+In particular $3d\le 2H+1$ when $e\le1$.
+
+\lead{Three possible decoders} For degree at most two each difference
+$\Delta_i f(z)=f(z)+f(z+\mathbf e_i)$ is affine. Write its support as $S_i$.
+Pinning an essential input $i$ to zero gives a cheaper helper up to an output
+complement. Reconstructing from that restriction and $z_i\Delta_i f$ gives
+$d\le |S_i|+1$ for $d>2$, in which case each $S_i$ is nonempty.
+
+The circuit lemma \refcode{DeltaQuadGain}{Forest.gain} supplies a nonempty set
+$X$ of equal differences and a bit $b$. For any $i\in X$ and $j\notin X$ one can
+send, up to a constant, the value of $f$ on
+$z+(p_X(z)+b)(\mathbf e_i+\mathbf e_j)$ at cost below $H$.
+The proof follows disjoint parity signals until the first reuse or nonlinear
+combination. Fixing one such parity saves enough to correct the other signal. The formal cost argument is in \refcode{DeltaQuadSupply}{DeltaQuadSupply} and \refcode{DeltaQuadGain}{DeltaQuadGain}.
+
+Take $i\in X$ and $j\in A=S_i$. Write $B=S_j$ and $U=A\mathbin{\triangle}B$.
+Symmetry of the quadratic coefficients gives $X\subseteq B\setminus A$ and
+$j\in A\setminus B$. The correction to the transmitted bit has the form
+$(p_X+b)(p_U+c)$ up to a constant. Compute $p_X$ and $p_{U\setminus X}$,
+then use one gate for the product and one to combine with the bit. Both parity blocks are nonempty. This costs
+$|U|$ gates. Adding the three estimates gives
+\[
+ 3d\le |A|+|B|+|U|+2=2|A\cup B|+2\le2N+2.
+\]
+This also holds if $d\le2$ and $N\ge2$. For $e\ge2$ it gives $3d\le2H$.
+
+\lead{Near equality} Split $H$ inputs into three nonempty blocks $A,B,C$ as
+evenly as possible in order of increasing size. The function
+$(p_A+p_C)(p_B+p_C)$ has cost $H$ and needs at least $|A|+|B|=\lfloor2H/3\rfloor$
+gates after any cheaper bit. The circuit lower bounds here are
+\refcode{TripleLower}{TripleLower.exact\_size} and
+\refcode{TripleLower}{TripleLower.lower}. Sending the first factor attains the
+bound since the product equals $(p_A+p_C)(1+p_A+p_B)$.
+
+{\small\color{slate}For the cut see \refcode{DeltaCone}{DeltaCone.bound}.
+The comparison of supports is in \refcode{DeltaQuadAlgebra}{DeltaQuad.algebra\_sharp}.
+The two bounds on the optimum are combined in \refcode{DeltaQuadRate}{DeltaQuad.bounds}.}\par
+\newpage
+\heading{Why cubics can retain almost all the cost}
+
+\lead{Hide two inputs} For $e\ge1$ consider the $2e+2$ input function
+\[
+ F_e=\left(X+\sum_{i=1}^e u_i v_i\right)\left(Y+\sum_{i=1}^e u_i\right).
+\]
+Call $X,Y,u_1,\ldots,u_e$ the marked inputs. Hide any two marked inputs from
+the decoder and show it every other one. Even with unlimited decoding, a
+sufficient bit costs at least $3e+1$ gates, the cost of computing $F_e$ directly.
+
+This is the main circuit lemma. For each fixed setting of the visible inputs, a
+nonconstant four-entry table forces the bit to equal that table or its complement.
+The polarity may depend arbitrarily on the visible setting. The proof counts
+repeated uses of signals under restrictions, then bounds the number of nonlinear
+gates on paths from hidden inputs. Small cases are checked by finite certificates.
+See \refcode{DeltaTriComplete}{DeltaTriTight.hard} and
+\refcode{DeltaCubicTheorem}{DeltaTriAnchor.all\_pairs}.
+
+\lead{From missing inputs to gate cost} Fix $H\ge3e+1$. Replace the $r=e+2$
+marked inputs by disjoint parities, distributing $W=H+1-2e$ raw bits as evenly
+as possible. Leave each $v_i$ as a singleton. There are $N=W+e=H+1-e$
+essential inputs. Computing the parities adds $W-r$ gates, giving $H$ in total.
+
+The lifting argument (\refcode{DeltaTriAnchorWeight}{DeltaTriAnchor.construction})
+proves exact size $H$ and shows that the decoder needs to read at least
+$T=W-\lceil W/r\rceil$ raw inputs. Below $T$ it would miss a bit in each of
+two marked blocks. In passing back to the smaller instance, a split coordinate
+cannot simply be ignored by the encoder. Indeed, three distinct pairs of target
+responses to its two settings occur at fixed remaining visible data. An encoder
+ignoring that coordinate could supply only two pairs. This allows a restriction
+that removes a gate at each step, even for a newly chosen encoder. A decoder
+must use the help bit to beat $H$, so $T$ raw inputs require at least $T$ gates.
+
+For $H=1021$ and $e=21$, split $980$ bits into fourteen blocks of $43$ and
+nine of $42$. The other $21$ inputs are coefficients, giving $T=980-43=937$.
+
+\lead{Fixed excess and rounding} Write $H+4=rq+a$, $0\le a<r$. Then
+$H-T=2e+q-2$. Denote the maximum at fixed $e=H+1-N$ by $D_{3,e}(H)$.
+The witness and (1) give
+\[
+ H-1\le (e+2)(H-D_{3,e}(H))\le H+2e(e+1).
+\]
+The limiting ratio at fixed $e\ge1$ is $(e+1)/(e+2)$. For $H\ge8$ choose
+$r$ with $2r(r-1)\le H+4<2r(r+1)$. Then $e=r-2$ is admissible and
+$|2r-q|\le2$. Thus
+\[
+ (s+6)^2\le(2r+q)^2=8rq+(2r-q)^2\le8H+36.
+\]
+Use $e=1$ at $H=7$. For $1\le H\le6$ a product of two balanced parities on $H+1$ inputs gives $s\le\lfloor H/2\rfloor$.
+
+\lead{Smaller budgets} Any integer cap $0\le b(H)<H$ narrows the encoder
+choices, while a constant bit still permits cost $H$. The cubic ratio therefore
+converges to one uniformly in the cap (\refcode{BudgetNote}{BudgetNote.uniform}).
+\end{document}

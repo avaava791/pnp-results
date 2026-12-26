@@ -18,6 +18,7 @@ P対NP問題に向けた長期の研究（回路の下界、証明複雑性、P�
 | 6 | 2026-12-26 | 台が重なる局所的な関数の単調合成に要る NOT ゲートの上界（v0.1.0） | 否定数の限られた回路 | 紙上証明、AI による点検、有限例の検算、Lean 化なし、未査読 | [日本語概要と原稿](results/local-families-negations/README_ja.md) |
 | 7 | 2026-12-26 | 安い補助の1ビットが節約できる回路規模は消えゆく割合だけ：D(H)/H → 1（v0.1.0） | 回路計算量 | 下界を Lean 4（標準ライブラリのみ）で検証、より強い平方根の評価は未確認として除外、未査読 | [日本語概要と Lean](results/one-bit-help-savings/README_ja.md) |
 | 8 | 2026-12-26 | PV₁ と PSPACE ⊆ P/poly：定理 A* の BPP の部分の変形の Lean による形式化（v0.1.0） | 有界算術、計算量 | 変形を CSLib Frontier の上で Lean 4 により検証（PV₁ での導出ではなく真な全称文からの意味論的帰結）、定理の全体は紙の上だけ、未査読 | [日本語概要と Lean](results/pspace-consistency-lean/README_ja.md) |
+| 9 | 2026-12-26 | 安い1ビットを与えた後に残る回路規模の割合は、二次以下で $2/3$、三次以下で $1$ に収束（v0.1.0） | 回路計算量 | 有限評価と収束の整数評価を Lean 4 で検証、未査読 | [日本語概要と短報](results/one-bit-degree-threshold/README_ja.md) |
 
 新しい成果は `results/<名前>/` のフォルダとして足す（雛形は [`results/_template/`](results/_template/)）。
 

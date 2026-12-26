@@ -1,0 +1,118 @@
+def DeltaCone.Hard : Nat → Nat → Nat → (HalfFamily.Bits → Bool) → Prop :=
+fun N H d F => TailMin.solo N F = H ∧ ∀ (E : HalfFamily.Bits → Bool), TailMin.solo N E < H → d ≤ TailMin.fee N E F
+def DeltaDerivative.Quadratic : Nat → (HalfFamily.Bits → Bool) → Prop :=
+fun N f =>
+  ∀ (i : Nat),
+    i < N →
+      ∃ s b,
+        s.Nodup ∧
+          ¬i ∈ s ∧
+            (∀ (j : Nat), j ∈ s → j < N) ∧
+              ∀ (x : HalfFamily.Bits),
+                x ∈ HalfFamily.cube N → DeltaDerivative.diff f i x = (DeltaDerivative.parity s x ^^ b)
+inductive DeltaDegree.AtMost : Nat → Nat → (HalfFamily.Bits → Bool) → Prop
+number of parameters: 1
+constructors:
+DeltaDegree.AtMost.const : ∀ {N : Nat} (c : Bool), DeltaDegree.AtMost N 0 fun x => c
+DeltaDegree.AtMost.input : ∀ {N : Nat} (i : Nat), i < N → DeltaDegree.AtMost N 1 fun x => DeltaCore.pack x i
+DeltaDegree.AtMost.raise : ∀ {N d e : Nat} {f : HalfFamily.Bits → Bool},
+  DeltaDegree.AtMost N d f → d ≤ e → DeltaDegree.AtMost N e f
+DeltaDegree.AtMost.add : ∀ {N d : Nat} {f g : HalfFamily.Bits → Bool},
+  DeltaDegree.AtMost N d f → DeltaDegree.AtMost N d g → DeltaDegree.AtMost N d fun x => f x ^^ g x
+DeltaDegree.AtMost.product : ∀ {N d e : Nat} {f g : HalfFamily.Bits → Bool},
+  DeltaDegree.AtMost N d f → DeltaDegree.AtMost N e g → DeltaDegree.AtMost N (d + e) fun x => f x && g x
+DeltaDegree.AtMost.agree : ∀ {N d : Nat} {f g : HalfFamily.Bits → Bool},
+  DeltaDegree.AtMost N d f → (∀ (x : HalfFamily.Bits), x ∈ HalfFamily.cube N → f x = g x) → DeltaDegree.AtMost N d g
+def DeltaQuad.Optimal : Nat → Nat → Prop :=
+fun H d =>
+  (∃ N f, 2 ≤ N ∧ DeltaCone.Essential N f ∧ DeltaDerivative.Quadratic N f ∧ DeltaCone.Hard N H d f) ∧
+    ∀ (N : Nat) (f : HalfFamily.Bits → Bool),
+      2 ≤ N →
+        DeltaCone.Essential N f →
+          DeltaDerivative.Quadratic N f → TailMin.solo N f = H → ∃ E, TailMin.solo N E < H ∧ TailMin.fee N E f ≤ d
+def DeltaTri.Optimal : Nat → Nat → Prop :=
+fun H d =>
+  (∃ N F, DeltaCone.Essential N F ∧ DeltaDegree.AtMost N 3 F ∧ DeltaCone.Hard N H d F) ∧
+    ∀ (N : Nat) (F : HalfFamily.Bits → Bool),
+      DeltaCone.Essential N F →
+        DeltaDegree.AtMost N 3 F → TailMin.solo N F = H → ∃ E, TailMin.solo N E < H ∧ TailMin.fee N E F ≤ d
+def DeltaTriAnchor.Profile : Nat → Nat → Nat → Prop :=
+fun H e d =>
+  (∃ f, DeltaCone.Essential (H + 1 - e) f ∧ DeltaDegree.AtMost (H + 1 - e) 3 f ∧ DeltaCone.Hard (H + 1 - e) H d f) ∧
+    ∀ (f : HalfFamily.Bits → Bool),
+      DeltaCone.Essential (H + 1 - e) f →
+        DeltaDegree.AtMost (H + 1 - e) 3 f →
+          TailMin.solo (H + 1 - e) f = H → ∃ E, TailMin.solo (H + 1 - e) E < H ∧ TailMin.fee (H + 1 - e) E f ≤ d
+def BudgetNote.Opt : Nat → Nat → Nat → Prop :=
+fun H b d =>
+  (∃ n f,
+      DeltaCone.Essential n f ∧
+        DeltaDegree.AtMost n 3 f ∧
+          TailMin.solo n f = H ∧ ∀ (E : HalfFamily.Bits → Bool), TailMin.solo n E ≤ b → d ≤ TailMin.fee n E f) ∧
+    ∀ (n : Nat) (f : HalfFamily.Bits → Bool),
+      DeltaCone.Essential n f →
+        DeltaDegree.AtMost n 3 f → TailMin.solo n f = H → ∃ E, TailMin.solo n E ≤ b ∧ TailMin.fee n E f ≤ d
+DeltaQuad.bounds (H : Nat) (pos : 3 ≤ H) :
+  ∃ d, DeltaQuad.Optimal H d ∧ 2 * H / 3 ≤ d ∧ d ≤ (2 * H + 1) / 3 ∧ (H % 3 ≠ 1 → d = 2 * H / 3)
+DeltaQuad.modulus (j H : Nat) (pos : 3 ≤ H) (large : 2 * j < H) :
+  ∃ d, DeltaQuad.Optimal H d ∧ j * (3 * d) < j * (2 * H) + H ∧ j * (2 * H) < j * (3 * d) + H
+DeltaTri.sharp_bounds (H : Nat) (pos : 1 ≤ H) :
+  ∃ d, DeltaTri.Optimal H d ∧ d ≤ MaxAffine.rate H ∧ MaxAffine.rate H ≤ H ∧ (H - d) * (H - d + 12) ≤ 8 * H
+DeltaTri.cubic_limit (j : Nat) : ∃ H₀, ∀ (H : Nat), H ≥ H₀ → ∃ d, DeltaTri.Optimal H d ∧ d ≤ H ∧ j * (H - d) < H
+DeltaTri.sharp_modulus (j H : Nat) (pos : 1 ≤ H) (big : 8 * j ^ 2 < H + 12 * j) :
+  ∃ d, DeltaTri.Optimal H d ∧ d ≤ H ∧ j * (H - d) < H
+DeltaTri.no_gap (k b : Nat) (_pos : 0 < k) :
+  ∃ N, ∀ (H : Nat), H ≥ N → ∀ (d : Nat), DeltaTri.Optimal H d → k * H + k * b < k * d + H
+DeltaTriAnchor.fixed_bounds {e H : Nat} (pos : 1 ≤ e) (room : 3 * e + 1 ≤ H) :
+  ∃ d, DeltaTriAnchor.Profile H e d ∧ (e + 1) * H ≤ (e + 2) * d + 2 * e * (e + 1) ∧ (e + 2) * d ≤ (e + 1) * H + 1
+DeltaTriAnchor.fixed_limit {e : Nat} (pos : 1 ≤ e) (j : Nat) :
+  ∃ H₀,
+    ∀ (H : Nat),
+      H ≥ H₀ →
+        ∃ d,
+          DeltaTriAnchor.Profile H e d ∧
+            j * ((e + 1) * H) < j * ((e + 2) * d) + H ∧ j * ((e + 2) * d) < j * ((e + 1) * H) + H
+BudgetNote.uniform (j : Nat) :
+  ∃ N, ∀ (H : Nat), H ≥ N → ∀ (b : Nat), b < H → ∃ d, BudgetNote.Opt H b d ∧ d ≤ H ∧ j * (H - d) < H
+BudgetNote.example1021 :
+  (∃ d, DeltaQuad.Optimal 1021 d ∧ d ≤ 681) ∧
+    ∃ f, DeltaCone.Essential 1001 f ∧ DeltaDegree.AtMost 1001 3 f ∧ DeltaCone.Hard 1001 1021 937 f
+'TailMin.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LimitRate.minimax' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaCone.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.Forest.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.algebra_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaQuad.modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriCheck.shifted_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriTight.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriTight.Enc.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriTight.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriJoin.lower_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriJoin.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriTight.hard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.pair_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriTight.firm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.all_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.robust_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.fixed_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTriAnchor.fixed_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.sharp_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.sharp_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.cubic_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.all_degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DeltaTri.no_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BudgetNote.example1021' depends on axioms: [propext, Classical.choice, Quot.sound]
