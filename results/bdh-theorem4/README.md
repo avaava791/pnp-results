@@ -1,6 +1,6 @@
 # A Lean formalization of the Ben-David–Halevi characterization of the provability of P ≠ NP in PA + true Π₁ sentences
 
-**avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed**  
+**avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed**  
 [Short note (LaTeX source)](paper/bdh_lean.tex) · [日本語概要](README_ja.md) · [Lean project](lean/) · [Citation](CITATION.cff)
 
 ## Abstract
@@ -10,8 +10,10 @@ sentences proves P ≠ NP: exactly when the rate at which polynomial-time machin
 bounded by a PA-provably total function, equivalently by a function F_α of the fast-growing
 (Wainer) hierarchy with α < ε₀. We machine-check this characterization in Lean 4 over the
 first-order Peano arithmetic of the Foundation library: parts (a)–(d) in our labelling, including
-both directions of the Wainer form, with no hypotheses in the statements. The theorem is proved for
-any primitive recursive error relation and instantiated for SAT with single-tape Turing machines
+both directions of the Wainer form, without adding any external totality or domination hypothesis
+(axiom) to Wainer's necessary and sufficient condition. As in the original, part (a) assumes that A is
+true, and the general form assumes that the error relation is primitive recursive. The theorem is
+proved for any primitive recursive error relation and instantiated for SAT with single-tape Turing machines
 (clock |N|^k + k), and for SAT decided in polynomial time and space by the deterministic multi-tape
 Turing machines of CSLib. 250 statements are audited; `#print axioms` reports only `propext`,
 `Classical.choice` and `Quot.sound`.
@@ -143,6 +145,17 @@ The author chose the research direction and decides on publication. The Lean cod
 documents were produced with AI systems (Anthropic's Claude; OpenAI's models for parts of the
 multi-tape version and the ordinal direction). Definitions were checked for degeneracy by AI
 reviewers that had not written the code. There has been no independent human review.
+
+## Changes in v0.1.1
+
+Changes made after an independent AI review of v0.1.0 (26 December 2026). No Lean file changed.
+
+- Abstract (both languages) and short note: "with no hypotheses in the statements" was replaced by the
+  precise statement that no external totality or domination hypothesis (axiom) is added to Wainer's
+  necessary and sufficient condition. The old wording hid that part (a) assumes that A is true and
+  that the general form assumes a primitive recursive error relation.
+- Japanese README: the vertical bars in `|N|^k + k` in the claims table are escaped, as in the English
+  version, so that they are not read as table separators.
 
 ## How to cite
 

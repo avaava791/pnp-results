@@ -4,7 +4,7 @@ This guide says which statements of the [manuscript](paper/odd-thresholds.pdf) h
 
 ## 1. The Lean model
 
-The project in [`lean/`](lean/) uses only the standard library of Lean 4.34.1. It has no Mathlib or other packages. Binary words, XOR, subspaces and dimensions are defined directly in Lean (`Slice.Word`, `Slice.xorWord`, `Slice.Block.Sub`, `Slice.dimS`). There is no proof that these agree with Mathlib's linear algebra.
+The project in [`lean/`](lean/) uses only the standard library of Lean 4.34.1. It has no Mathlib or other packages. Binary words, XOR, subspaces and dimensions are defined directly in Lean (`Slice.Word`, `Slice.xorWord`, `Slice.Block.Sub`, `Slice.Block.dimS`). There is no proof that these agree with Mathlib's linear algebra.
 
 A flat of dimension `m` in the product of `n` copies of `F_2^D` is given by `n` affine maps from a common parameter space `Word m`, one per copy, whose joint linear part is injective (`Slice.Sharp.ExistsDim`). Equations may couple all copies. The output condition is "all second differences of the XOR vanish" (affine output), or in addition "the XOR is constant" (`fixed = true`). The definitions to read are:
 
@@ -22,7 +22,7 @@ A flat of dimension `m` in the product of `n` copies of `F_2^D` is given by `n` 
 | Lemma 2.1, lower bound $n\alpha_f\le 2R_f(n)$ | `Slice.Cost.lower` | None |
 | Proposition 2.5 and the upper bound of Theorem A: $\log_2 M_R(d)<\lfloor(d+1)^2/8\rfloor+3$ | `Slice.Cost.maximum_upper`, `Slice.Cost.first_upper` | **None.** The proof goes through the pairing argument (Lemma 2.2), the transport of decompositions and the count of affine sections (`Slice.Frame`, `Slice.Types`, `Slice.Factor`, `Slice.Coset`, `Slice.PartChart`, `Slice.UpperIntrinsic`, `Slice.FlatCodes`). The final numerical step is `Slice.Multiplicity.width_ceiling`. |
 | Corollary 2.6 (one test at $J_d$) | `Slice.WidthTest.finite_iff` | None |
-| Parity criterion, rank form (Proposition 2.4, §5.1) | `Slice.Extremal.finite_iff` | None. The polynomial-space algorithm of §5 is not formalized. |
+| Parity criterion, rank form (Proposition 2.4, §5.1) | `Slice.Extremal.finite_iff` | None. The polynomial-space algorithm of §5 is not formalized. The matrix on the right-hand side is built from a catalogue chosen in Lean by `Classical.choice` (`Slice.Extremal.dataOf`: any catalogue satisfying `Slice.Bounds.Local`), not written out explicitly. The equivalence is proved for every such catalogue (`Slice.Bounds.finite`), so it also holds for the matrix of §5.1. |
 | Lemma 3.1 (rectangles) | `Slice.Rectangle.maximal_rectangle` | None. It is a standalone file with its own word type. Its connection to the Boolean construction is a paper argument. |
 | Carry tags of §3 | `Slice.Carry.edge_iff` | None. Standalone, on natural numbers. |
 | Lower bound of Theorem A: $D^2/36\le\log_2 M+D(21+7\log_2(D+2))$ for $D\ge\max(65536,12m_0)$ | `Slice.Cost.growth` | **Assumes `Slice.CounterFamily.Geometry m₀`**: for every $m\ge m_0$ there exist a function on $6\cdot\mathrm{width}(m)$ bits, endpoint tables and an edge chart such that the whole input passes the exterior test (`Charts.Whole`), and every restriction of dimension at least $3q$ is exterior, lies at one tag or meets two tags with the properties used in the proof of Lemma 4.2 (`Charts.Core`), and every legal edge has a chart (`EdgeAtlas`). This is the geometric core of §4. It is not proved in Lean for any concrete function. |

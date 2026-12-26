@@ -3,7 +3,7 @@ message: "Please cite this research manuscript and its accompanying verification
 title: "Odd thresholds for parity certificates of XOR powers"
 authors:
   - name: "avaava791"
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-26"
 url: "https://github.com/avaava791/pnp-results/tree/main/results/odd-thresholds-xor-powers"
 repository-code: "https://github.com/avaava791/pnp-results"
@@ -27,5 +27,5 @@ preferred-citation:
   authors:
     - name: "avaava791"
   year: 2026
-  version: "0.1.0"
+  version: "0.1.1"
   url: "https://github.com/avaava791/pnp-results/tree/main/results/odd-thresholds-xor-powers"

@@ -3,7 +3,7 @@ message: "Please cite this research note."
 title: "Few NOT gates for monotone compositions of local functions with overlapping supports"
 authors:
   - name: "avaava791"
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-26"
 url: "https://github.com/avaava791/pnp-results/tree/main/results/local-families-negations"
 repository-code: "https://github.com/avaava791/pnp-results"
@@ -18,5 +18,5 @@ preferred-citation:
   authors:
     - name: "avaava791"
   year: 2026
-  version: "0.1.0"
+  version: "0.1.1"
   url: "https://github.com/avaava791/pnp-results/tree/main/results/local-families-negations"

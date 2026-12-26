@@ -888,8 +888,8 @@ open Cslib.Complexity.QBFProtocol Cslib.Circuits Cslib.Circuits.Boolean in
 language together with the code of any correct circuit for the language at that length (perfect
 completeness) and is sound (on words outside the language, against every code, at most a third of
 the coin strings accept), such that for every `A` reducing to `anchoredLanguage` (by `r`) whose complement
-also reduces to it (by `r'`), and every size exponent `c`: if `pvTrue` (hence any true universal
-theory such as PV₁) proves `∀x ∃C ∀z psi(x,C,z) = [true]`, then `A ∈ BPP`. -/
+also reduces to it (by `r'`), and every size exponent `c`: if `∀x ∃C ∀z psi(x,C,z) = [true]` is a
+semantic consequence of `pvTrue` (`pvTrue ⊨`, not derivability in PV₁), then `A ∈ BPP`. -/
 theorem bpp_of_pv_proves_circuits :
     ∃ (q : Polynomial ℕ) (chk : BW × BW × BW → Bool)
       (hchk : ComputableInPolyTime chk (encProd encBits (encProd encBits encBits)) encBool),

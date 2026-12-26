@@ -6,11 +6,12 @@ set_option autoImplicit false
 /-!
 # Stage 3, sanity: the hypothesis is satisfiable in the intended situation
 
-`bpp_of_pv_proves_circuits_pspace` (Stage 3) concludes `A ∈ BPP` from the `pvTrue`-provability
-of `∀x ∃C ∀z phi(q, chk, r, r', c)`.  For this to be a meaningful (non-vacuous) statement, the
-sentence must at least be *true* in the standard model whenever the `PSPACE`-hard language has
-small circuits.  One pair of circuit codes `C` (chosen from `|x|`) has to serve all `y` with
-`|y| = |x|`, so the reductions must be *length-regular*: `|r y|` depends only on `|y|`.
+`bpp_of_pv_proves_circuits_pspace` (Stage 3) concludes `A ∈ BPP` from the hypothesis that
+`∀x ∃C ∀z phi(q, chk, r, r', c)` is a semantic consequence of `pvTrue`.  For this to be a
+meaningful (non-vacuous) statement, the sentence must at least be *true* in the standard model
+whenever the `PSPACE`-hard language has small circuits.  One pair of circuit codes `C` (chosen
+from `|x|`) has to serve all `y` with `|y| = |x|`, so the reductions must be *length-regular*:
+`|r y|` depends only on `|y|`.
 
 ## Main results
 
@@ -364,8 +365,9 @@ has length-regular polynomial-time reductions `r`, `r'` (of `A` and `Aᶜ`) for 
   for every `n` there are circuit codes of length `≤ n ^ c + c` deciding `A` and `Aᶜ` at length `n`,
 * (truth) if `anchoredLanguage` has small circuits — in particular if it is in `P/poly` — then for
   some `c` the sentence `∀x ∃C ∀z phi(q, chk, r, r', c)` is true in the standard model, and
-* (witnessing) for every `c`, if `pvTrue` (any true universal theory, e.g. PV₁) proves that
-  sentence, then `A ∈ BPP`. -/
+* (witnessing) for every `c`, if that sentence is a semantic consequence of `pvTrue`
+  (`Theory.ModelsBoundedFormula pvTrue`; this is not derivability in PV₁ or any other proof
+  system), then `A ∈ BPP`. -/
 theorem pspace_bridge_final :
     ∃ (q : Polynomial ℕ) (chk : BW × BW × BW → Bool)
       (hchk : ComputableInPolyTime chk (encProd encBits (encProd encBits encBits)) encBool),

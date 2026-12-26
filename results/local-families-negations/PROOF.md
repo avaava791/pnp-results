@@ -1,6 +1,6 @@
 # Few NOT gates for monotone compositions of local functions with overlapping supports
 
-avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed · Paper proof, not formalized
+avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed · Paper proof, not formalized
 
 Logarithms are base 2. `|x|` is the Hamming weight of `x`, `Thr_{≥t}(y) = [|y| ≥ t]`.
 
@@ -80,24 +80,25 @@ Hence the OR is exactly `h_v(x|_{Z_v})`. (3) Inside the window, (2) gives
 The identity `|x| = |x|_{Z_v}| + |x|_{Z̄_v}|` holds for every `v` separately, which is why
 overlaps between supports play no role.
 
-**Size of F.** Fix `v` and write `n_v = |Z_v| ≤ m`.
+**Size of F.** Fix `v` and write `n_v = |Z_v|`, so `n_v ≤ m` and `n_v ≤ N`.
 
 - *Thresholds.* All `Thr_{≥s}(x|_{Z̄_v})` come from one sorting network on at most `N` bits:
   `O(N log² N)` gates by (T).
 - *Band terms.* Let `b = a' − s`. If `b > n_v`, then `B^v_b ≡ 0` and the term vanishes. If
   `b + D < 0`, then `B^v_b ≡ 1` and the term is `Thr_{≥s}(x|_{Z̄_v})`; since these thresholds
   decrease in `s`, the OR of all such terms is the single threshold with the smallest such `s`.
-  The remaining values `b ∈ [−D, n_v]` give at most `m + D + 1` terms. For each, the band
+  The remaining values `b ∈ [−D, n_v]` give at most `n_v + D + 1 ≤ N + D + 1` terms. For each, the band
   `B^v_b` is the band function of `h_v` on `[max(b,0), min(b+D, n_v)]` (a nonempty window of at most
   `D + 1` layers), so by (K) it has a monotone circuit of size at most
   `max(m,2)^{D+O(1)} (N^a + 1)`. (If `n_v = 0`, `h_v` is constant and so is every band.)
-- *AND and OR gates* for `G_v`: at most `2(m + D + 2) = O(N + 1)`.
+- *AND and OR gates* for `G_v`: the OR defining `G_v` has `N − n_v + 1` terms, so at most
+  `2(N − n_v + 1) = O(N + 1)` gates.
 
-So `size(G_v) ≤ O(N log² N) + O(N + 1) + (m + D + 1) · max(m,2)^{D+O(1)} (N^a + 1)`. Adding `Φ`
+So `size(G_v) ≤ O(N log² N) + O(N + 1) + (n_v + D + 1) · max(m,2)^{D+O(1)} (N^a + 1)`. Adding `Φ`
 (at most `N^a`), the `K ≤ N^a` circuits `G_v`, the outer thresholds `Thr_{≥a'}` and
 `Thr_{≥a'+D+1}` on all `N` bits (`O(N log² N)`) and the two combining gates:
 
-  `size(F) ≤ N^a + N^a · [ O(N log² N) + O(N + 1) + (m + D + 1) · max(m,2)^{D+O(1)} (N^a + 1) ] + O(N log² N)`.
+  `size(F) ≤ N^a + N^a · [ O(N log² N) + O(N + 1) + (N + D + 1) · max(m,2)^{D+O(1)} (N^a + 1) ] + O(N log² N)`.
 
 ## 4. Theorem L
 
@@ -119,7 +120,9 @@ of size at most
   `N^a + N^a · [O(N log² N) + (2N + 1) · m^{D} · max(m,2)^{O(1)} · 2N^a] + O(N log² N)
    ≤ N^{2a+α+O(1)} · m^{O(1)}`,
 
-using `m + D + 1 ≤ 2N + 1` and `m^D ≤ N^α`. By (H) and (I), with `K' ≤ N + 1` windows, `f_N` has a
+using `n_v + D + 1 ≤ N + D + 1 ≤ 2N + 1` (as `D ≤ α log N ≤ N` for large `N`) and `m^D ≤ N^α`.
+(Only the width `n_v + D + 1` is counted: when `α > 1`, `m > N` is allowed, so `m + D + 1` need not
+be at most `2N + 1`.) The conclusion `N^{2a+α+O(1)} · m^{O(1)}` is unchanged. By (H) and (I), with `K' ≤ N + 1` windows, `f_N` has a
 circuit with `⌈log K'⌉` NOT gates and size `N^{2a+α+O(1)} · m^{O(1)}`.
 
 For the count: `D ≤ α log N`, so `d ≤ N` for all sufficiently large `N`. Then
@@ -142,12 +145,18 @@ circuits of size `N^{2a+O(1)}` (taking `α = 1`) with at most
    and Theorem L is not derived from that Lean theorem. For disjoint supports the Lean result is
    stronger in size (`N^{a+3}` for polylogarithmic `m`) and has the constant `3` in place of
    `2 − log α`; the leading terms agree.
-2. **No FPT claim.** The window bound `m^{D+O(1)} N^{O(1)}` with `m = N^{o(1)}` is an estimate for
-   each fixed `D`; it is not of the form `φ(D) · N^{c}` with `c` independent of `D`. We therefore
-   do not claim that local families have "fixed-parameter tractable" windows. Theorem L uses the
-   bound directly.
-3. **Scope.** Theorem L says nothing about functions whose natural components read many
-   variables, such as bipartite perfect matching. Whether such functions, or all monotone
+2. **No uniform or effective FPT claim.** By Lemma L0 the cost of one window is at most
+   `N^{c₀} m^{D+C}` with constants `c₀` (depending on `a`) and `C`. Fix the family, or a known
+   common upper bound `μ(N) ≥ m(N)`, with `μ(N) = N^{o(1)}`. For each fixed `D`,
+   `μ(N)^{D+C}/N → 0`, so `φ(D) = max(1, sup_{N≥2} μ(N)^{D+C}/N)` is finite and the window cost is
+   at most `φ(D) · N^{c₀+1}`. This is a **non-uniform existence bound**: `φ` depends on the family
+   (or on `μ`). The argument gives no `φ` common to all `N^{o(1)}` growth rates, no computable `φ`,
+   no uniform construction, and in particular not `φ(D) = 2^{O(D)}`; we claim none of these.
+   Theorem L does not use this remark; it uses `m^D ≤ N^α` directly.
+3. **Scope.** Theorem L is a sufficient condition: it applies to every function that has *some*
+   `m`-local decomposition. It says nothing about functions whose natural components read many
+   variables, such as bipartite perfect matching; that observation does not exclude every local
+   decomposition of such a function, and we do not claim that none exists. Whether such functions, or all monotone
    functions in P/poly, admit `⌈log N⌉ − ω(1)` NOT gates in polynomial size is **open**; this note
    makes no claim about it.
 4. **How far from optimal.** Kardeş's family [K, Theorem 2.3] is block-composed (hence `m`-local)

@@ -1,6 +1,6 @@
 # Few NOT gates for monotone compositions of disjoint blocks (Lean-checked)
 
-**avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed**  
+**avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed**  
 [Construction and proof](PROOF.md) · [日本語概要](README_ja.md) · [Lean project](lean/) · [Citation](CITATION.cff)
 
 ## Abstract
@@ -37,7 +37,8 @@ at most `⌈log N⌉ − c` NOT gates for each fixed `c`.
   `k`; they hold for `N` beyond a threshold depending only on `a, A, k`. The `O(·)` forms above
   are not Lean statements.
 - For `m` larger than about `N^(1/8)` the bound of `t3poly_general` is weaker than Fischer's
-  `⌈log(N+1)⌉` (it is still true).
+  `⌈log(N+1)⌉` (it is still true). The threshold `N^(1/8)` is a guide obtained by comparing real
+  logarithms; it ignores the rounding term `⌈log₂(N+1)⌉ − log₂N` (see [PROOF.md §6](PROOF.md)).
 - This work does not resolve P vs NP or any other separation of complexity classes, and does not
   show that any natural function in NP needs many NOT gates.
 
@@ -162,6 +163,14 @@ Frontier definitions, rebuilt the project and re-ran the axiom audit; it found n
 and no definitional mismatch, and its notational corrections (floors in `N/D`, "at most" for the
 NOT bound, the exact condition for `D = 1`) are reflected in [PROOF.md](PROOF.md). There has been
 no human peer review.
+
+## Changes in v0.1.1
+
+Changes made after an independent AI review of v0.1.0 (26 December 2026). No Lean file changed.
+
+- PROOF.md §6 and "What is not claimed" (both languages): the comparison with Fischer's bound now
+  says that the threshold `m ≈ N^(1/8)` ignores the rounding term `⌈log₂(N+1)⌉ − log₂N` and is only
+  a guide obtained by comparing real logarithms.
 
 ## How to cite
 

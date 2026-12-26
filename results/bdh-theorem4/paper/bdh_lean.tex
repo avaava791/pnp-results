@@ -56,7 +56,9 @@ polynomial-time machines fail on SAT is bounded by a PA-provably total function,
 a function $F_\alpha$ of the fast-growing (Wainer) hierarchy with $\alpha<\varepsilon_0$.
 We machine-check this characterization in Lean~4 over the genuine first-order Peano arithmetic of
 the \textsf{Foundation} library, in all four parts that we label (a)--(d), with both directions of
-the Wainer form (d) and without additional hypotheses. It is proved for any primitive recursive
+the Wainer form (d), and without adding any external totality or domination hypothesis (axiom) to
+Wainer's necessary and sufficient condition; as in the original, part (a) assumes that $A$ is true,
+and the general form assumes that the error relation is primitive recursive. It is proved for any primitive recursive
 error relation and instantiated twice: for SAT with single-tape Turing machines and clock
 $|N|^k+k$, and for SAT decided in polynomial time and space by the deterministic multi-tape
 Turing machines of \textsf{CSLib}. The Lean project contains 250 audited statements;
@@ -344,8 +346,10 @@ replaced by \texttt{by omega} for this toolchain. Licenses (Apache-2.0) and prov
 \texttt{implemented\_by} or \texttt{@[extern]}. \texttt{\#print axioms} on all 250 listed statements:
 223 depend on \texttt{[propext, Classical.choice, Quot.sound]}, 14 on \texttt{[propext, Quot.sound]},
 9 on \texttt{[propext]}, and 4 on no axioms.
-\item The type of every main theorem above has no hypothesis arguments; in particular part (d) does
-not assume the upstream Wainer theorem or the totality of the $F_\alpha$.
+\item Apart from the hypothesis of \texttt{bdh\_a} that $A$ is true, and the hypothesis
+\texttt{hErr} that the error relation is primitive recursive in the general forms, the main theorems
+above have no hypothesis arguments; in particular no external totality or domination hypothesis is
+added, and part (d) does not assume the upstream Wainer theorem or the totality of the $F_\alpha$.
 \item Independent readers of the code checked the single-tape definitions for faithfulness and
 degeneracy (trivially true or false statements, variable order); the first such check found the
 degenerate encoding of Section~2.1.
@@ -424,7 +428,7 @@ hierarchy.} In: Logic and Combinatorics, Contemporary Mathematics 65 (1987), 179
 {\jafont\XeTeXlinebreaklocale "ja"\XeTeXlinebreakskip=0pt plus 1pt
 Ben-David と Halevi（Technion TR 714）は、PA に「標準自然数で真な $\Pi_1$ 文」を全て加えた理論 $T$ が P≠NP を証明できることを、多項式時間機械が SAT で誤る速さが PA 可証全域関数（同じことだが $\varepsilon_0$ 未満の Wainer 階層 $F_\alpha$）で抑えられることと同値だと示した（定理 4）。本稿は、この特徴づけを、Foundation ライブラリの本物の一階 PA の上で Lean 4 により検証した記録である。
 
-\textbf{示したこと。}任意の原始再帰的な誤り関係について、(a) $A$（ある機械が決して誤らない）が真なら $T \vdash A$。(b) $T \vdash D$（全ての機械がどこかで誤る）は、PA が全域性を証明する $\Sigma_1$ 式 $\theta(b,k)$ で、$\theta(b,k)$ が真なら番号 $k$ 以下の全機械が $b$ 以下の入力で誤るものがあることと同値。PA 可証全域関数による上界、入力の長さで測った版とも同値。(c) $T$ が決める $\iff$ $A$ が真、または (b) の条件。(d) $T \vdash D$ $\iff$ ある $\alpha<\varepsilon_0$ について、十分大きい全ての $k$ で番号 $k$ 以下の全機械が長さ $F_\alpha(k)$ 以下の入力で誤る（両方向、追加の仮定なし）。これを、1 テープ機械・時計 $|N|^k+k$ による SAT（ErrSAT2）と、CSLib の決定性多テープ機械で多項式時間・多項式空間で SAT を判定すること（PNP.Statement）の 2 つに適用した。
+\textbf{示したこと。}任意の原始再帰的な誤り関係について、(a) $A$（ある機械が決して誤らない）が真なら $T \vdash A$。(b) $T \vdash D$（全ての機械がどこかで誤る）は、PA が全域性を証明する $\Sigma_1$ 式 $\theta(b,k)$ で、$\theta(b,k)$ が真なら番号 $k$ 以下の全機械が $b$ 以下の入力で誤るものがあることと同値。PA 可証全域関数による上界、入力の長さで測った版とも同値。(c) $T$ が決める $\iff$ $A$ が真、または (b) の条件。(d) $T \vdash D$ $\iff$ ある $\alpha<\varepsilon_0$ について、十分大きい全ての $k$ で番号 $k$ 以下の全機械が長さ $F_\alpha(k)$ 以下の入力で誤る（両方向。Wainer の必要十分条件に外部の全域性・支配の仮定（公理）を足していない。(a) は元の定理どおり $A$ が真であることを、一般形は誤り関係が原始再帰的であることを仮定する）。これを、1 テープ機械・時計 $|N|^k+k$ による SAT（ErrSAT2）と、CSLib の決定性多テープ機械で多項式時間・多項式空間で SAT を判定すること（PNP.Statement）の 2 つに適用した。
 
 \textbf{検査の範囲。}監査した 250 個の定理の依存公理は propext、Classical.choice、Quot.sound の範囲だけで、sorry などの禁止事項はない。プロジェクト全体を GitHub の標準ランナー（8 GB）で lake build した。
 

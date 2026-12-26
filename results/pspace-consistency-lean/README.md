@@ -1,6 +1,6 @@
-# Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A\* (PV₁ version)
+# A Lean-checked BPP criterion from semantic circuit-checking sentences, with a paper proof of Theorem A\* for PV₁
 
-**avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed**  
+**avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed**  
 [Manuscript](MANUSCRIPT.md) · [日本語概要](README_ja.md) · [Lean project](lean/) · [Citation](CITATION.cff)
 
 ## Abstract
@@ -45,9 +45,9 @@ polynomial-time student against a randomised checker. The Lean statements depend
   about the specific sentence $\mathrm{ID}^c$. It does not answer the question of Atserias and Müller.
 * The Lean theorem is **not** "if PV₁ proves PSPACE ⊆ P/poly then PSPACE ⊆ BPP":
   * its hypothesis is semantic consequence from `pvTrue`, not derivability in PV₁;
-  * its sentence is $\varphi_c$ (circuits for one PSPACE-hard language and its complement, checked by an instance
-    checker whose coins are universally quantified), not $\mathrm{ID}^c$ and not a standard formalisation of
-    PSPACE ⊆ P/poly;
+  * its sentence is $\varphi_c$ (circuit codes on top of two reductions $r$, $r'$ that map $A$ and $A^c$ to the same
+    `anchoredLanguage`, checked by an instance checker whose coins are universally quantified), not $\mathrm{ID}^c$ and
+    not a standard formalisation of PSPACE ⊆ P/poly;
   * no translation between these is formalised.
 * The BH half of Theorem A\* and the Teacher-Simulation Lemma are not formalised. The Lean proof replaces the
   Teacher-Simulation Lemma by the soundness of cslib-frontier's checker.
@@ -75,6 +75,11 @@ The following are **theorems**, not assumptions. Each is proved in Lean with onl
 The general version `bpp_of_pv_proves_circuits_of_checker` takes as arguments a polynomial-time checker `chk` with
 soundness `hsound`, polynomial-time reductions `r`, `r'` of $A$ and $A^c$ to $L$ (`hr`, `hr'`, `hred`, `hred'`), and the
 hypothesis `h : pvTrue ⊨ ∀x ∃C ∀z φ_c`.
+
+**Note on names.** Despite the word "proves" in the Lean names `bpp_of_pv_proves_circuits_of_checker`,
+`bpp_of_pv_proves_circuits` and `bpp_of_pv_proves_circuits_pspace`, their hypothesis is semantic consequence from
+`pvTrue` (`Theory.ModelsBoundedFormula pvTrue`), not derivability in PV₁ or in any proof system. The names are kept
+unchanged so that they match the audit logs.
 
 Two facts limit item (2). At the pinned commit, cslib-frontier does not prove `anchoredLanguage ∈ PSPACE`. So item (2)
 assumes circuits for `anchoredLanguage` directly and does not derive them from "PSPACE ⊆ P/poly". Item (2) also uses
@@ -205,6 +210,23 @@ AI sessions did adversarial reviews of the Lean statements and of the paper proo
 the paper layer. The review of the Lean statement asked for three changes before release: state the checker's
 properties in the main theorem, add the converse lemma, and correct the wording. All three are applied. There has been no
 human peer review.
+
+## Changes in v0.1.1
+
+Changes made after an independent AI review of v0.1.0 (26 December 2026). The Lean statements and proofs are unchanged.
+
+* Title (both READMEs, CITATION.cff, manuscript): the old title, "Feasible proofs of PSPACE ⊆ P/poly give BPP
+  algorithms: a Lean formalisation of the BPP half of Theorem A\* (PV₁ version)", could be read as saying that Lean
+  proves the PV₁ implication itself. The new title names the Lean variant (a semantic hypothesis on a checker-based
+  sentence) and the paper theorem separately.
+* Lean comments only: three docstrings in `Stage3.lean` and `Stage3Sanity.lean` said that `pvTrue` (or PV₁) "proves"
+  the sentence. They now say that the sentence is a semantic consequence of `pvTrue`, which is what the types state. A
+  note on the Lean names containing "proves" was added above. The project was rebuilt and re-audited locally.
+* "What is not claimed": $\varphi_c$ is now described precisely as circuit codes on top of two reductions that map $A$
+  and $A^c$ to the same `anchoredLanguage`, instead of "circuits for one PSPACE-hard language and its complement".
+* Manuscript §4 (proof of Theorem A): the stopping argument for the KPT student is stated precisely. The candidate on
+  which the run stops need not pass every check; what is needed is that the run cannot receive a genuine counterexample
+  in all $k$ rounds, and the error of an early stop is bounded by summing the conditional errors of the TS calls.
 
 ## How to cite
 

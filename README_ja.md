@@ -12,12 +12,12 @@ P対NP問題に向けた長期の研究（回路の下界、証明複雑性、P�
 |---|---|---|---|---|---|
 | 1 | 2026-11-29 | 誤りつきの疎な線形方程式系＋カウンタの 3-CNF に対する tree-like Res(⊕) の指数下界（v0.1.1） | 証明複雑性 | 紙の上で証明、一部を Lean 4 で形式化、計算機援用の部分の一部は独立に未検証、未査読 | 別のリポジトリ：[avaava791/h1-treelike-resxor](https://github.com/avaava791/h1-treelike-resxor)、DOI [10.5281/zenodo.24644947](https://doi.org/10.5281/zenodo.24644947) |
 | 2 | 2026-12-26 | ブール関数の XOR 合成におけるパリティ証明書の等号条件（v0.1.0） | ブール関数論 | 紙上証明、条件付きマッチング補題を Lean 4 で検証、有限例の検算、未査読 | [日本語概要と原稿](results/xor-parity-certificates/README_ja.md) |
-| 3 | 2026-12-26 | PA＋真の Π₁ 文での P ≠ NP の可証性に関する Ben-David–Halevi の特徴づけの Lean による形式化（v0.1.0） | P対NPの証明可能性 | 既知の定理の Lean 4 による機械検証（監査した定理 250 個、標準の公理だけ）、未査読 | [日本語概要と短報](results/bdh-theorem4/README_ja.md) |
-| 4 | 2026-12-26 | XOR 冪のパリティ証明書の奇数閾値：M_R(d) = 2^Θ(d²) と有限性の判定の PSPACE 完全性（v0.1.0） | ブール関数論、計算量 | 紙上証明、上界は Lean 4 で仮定なしに検証、下界と困難性は条件付きでのみ Lean 化、有限例の検算、未査読 | [日本語概要と原稿](results/odd-thresholds-xor-powers/README_ja.md) |
-| 5 | 2026-12-26 | 互いに素なブロックの単調合成に要る NOT ゲートの上界（v0.1.0） | 否定数の限られた回路 | 上界を CSLib Frontier の上で Lean 4 により検証（標準の公理だけ）、漸近形は紙の上の読み替え、未査読 | [日本語概要と Lean](results/t3poly-block-negations/README_ja.md) |
-| 6 | 2026-12-26 | 台が重なる局所的な関数の単調合成に要る NOT ゲートの上界（v0.1.0） | 否定数の限られた回路 | 紙上証明、AI による点検、有限例の検算、Lean 化なし、未査読 | [日本語概要と原稿](results/local-families-negations/README_ja.md) |
+| 3 | 2026-12-26 | PA＋真の Π₁ 文での P ≠ NP の可証性に関する Ben-David–Halevi の特徴づけの Lean による形式化（v0.1.1） | P対NPの証明可能性 | 既知の定理の Lean 4 による機械検証（監査した定理 250 個、標準の公理だけ）、未査読 | [日本語概要と短報](results/bdh-theorem4/README_ja.md) |
+| 4 | 2026-12-26 | XOR 冪のパリティ証明書の奇数閾値：M_R(d) = 2^Θ(d²) と有限性の判定の PSPACE 完全性（v0.1.1） | ブール関数論、計算量 | 紙上証明、上界は Lean 4 で仮定なしに検証、下界と困難性は条件付きでのみ Lean 化、有限例の検算、未査読 | [日本語概要と原稿](results/odd-thresholds-xor-powers/README_ja.md) |
+| 5 | 2026-12-26 | 互いに素なブロックの単調合成に要る NOT ゲートの上界（v0.1.1） | 否定数の限られた回路 | 上界を CSLib Frontier の上で Lean 4 により検証（標準の公理だけ）、漸近形は紙の上の読み替え、未査読 | [日本語概要と Lean](results/t3poly-block-negations/README_ja.md) |
+| 6 | 2026-12-26 | 台が重なる局所的な関数の単調合成に要る NOT ゲートの上界（v0.1.1） | 否定数の限られた回路 | 紙上証明、AI による点検、有限例の検算、Lean 化なし、未査読 | [日本語概要と原稿](results/local-families-negations/README_ja.md) |
 | 7 | 2026-12-26 | 安い補助の1ビットが節約できる回路規模は消えゆく割合だけ：D(H)/H → 1（v0.1.0） | 回路計算量 | 下界を Lean 4（標準ライブラリのみ）で検証、より強い平方根の評価は未確認として除外、未査読 | [日本語概要と Lean](results/one-bit-help-savings/README_ja.md) |
-| 8 | 2026-12-26 | PV₁ と PSPACE ⊆ P/poly：定理 A* の BPP の部分の変形の Lean による形式化（v0.1.0） | 有界算術、計算量 | 変形を CSLib Frontier の上で Lean 4 により検証（PV₁ での導出ではなく真な全称文からの意味論的帰結）、定理の全体は紙の上だけ、未査読 | [日本語概要と Lean](results/pspace-consistency-lean/README_ja.md) |
+| 8 | 2026-12-26 | 意味論的な回路検査の文から BPP を導く判定条件の Lean による検証（定理 A*（PV₁ 版）の紙の上の証明つき）（v0.1.1） | 有界算術、計算量 | 変形を CSLib Frontier の上で Lean 4 により検証（PV₁ での導出ではなく真な全称文からの意味論的帰結）、定理の全体は紙の上だけ、未査読 | [日本語概要と Lean](results/pspace-consistency-lean/README_ja.md) |
 | 9 | 2026-12-26 | 安い1ビットを与えた後に残る回路規模の割合は、二次以下で $2/3$、三次以下で $1$ に収束（v0.1.0） | 回路計算量 | 有限評価と収束の整数評価を Lean 4 で検証、未査読 | [日本語概要と短報](results/one-bit-degree-threshold/README_ja.md) |
 
 新しい成果は `results/<名前>/` のフォルダとして足す（雛形は [`results/_template/`](results/_template/)）。

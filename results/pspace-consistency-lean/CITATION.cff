@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "Please cite this research manuscript and its accompanying Lean formalisation."
-title: "Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A* (PV1 version)"
+title: "A Lean-checked BPP criterion from semantic circuit-checking sentences, with a paper proof of Theorem A* for PV1"
 authors:
   - name: "avaava791"
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-26"
 url: "https://github.com/avaava791/pnp-results/tree/main/results/pspace-consistency-lean"
 repository-code: "https://github.com/avaava791/pnp-results"
@@ -16,9 +16,9 @@ keywords:
   - Lean 4
 preferred-citation:
   type: unpublished
-  title: "Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A* (PV1 version)"
+  title: "A Lean-checked BPP criterion from semantic circuit-checking sentences, with a paper proof of Theorem A* for PV1"
   authors:
     - name: "avaava791"
   year: 2026
-  version: "0.1.0"
+  version: "0.1.1"
   url: "https://github.com/avaava791/pnp-results/tree/main/results/pspace-consistency-lean"

@@ -3,7 +3,7 @@ message: "Please cite this short note and its accompanying Lean formalization."
 title: "A Lean formalization of the Ben-David–Halevi characterization of the provability of P ≠ NP in PA + true Π₁ sentences"
 authors:
   - name: "avaava791"
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-26"
 url: "https://github.com/avaava791/pnp-results/tree/main/results/bdh-theorem4"
 repository-code: "https://github.com/avaava791/pnp-results"
@@ -19,7 +19,7 @@ preferred-citation:
   authors:
     - name: "avaava791"
   year: 2026
-  version: "0.1.0"
+  version: "0.1.1"
   url: "https://github.com/avaava791/pnp-results/tree/main/results/bdh-theorem4"
 references:
   - type: report

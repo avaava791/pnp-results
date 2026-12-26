@@ -1,6 +1,6 @@
-# Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: the PV₁ version of Theorem A\* and a Lean formalisation of its BPP part
+# Theorem A\* for PV₁ (paper proof) and a Lean-checked BPP criterion from semantic circuit-checking sentences (a variant of its BPP half)
 
-avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed
+avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed
 
 This manuscript has two layers, and every statement below is marked with the layer it belongs to.
 
@@ -129,10 +129,16 @@ $\theta'(y,C,w):=C\le t\wedge(w\le s\to\theta)$.
 **Theorem A (BPP part, PV₁).** If $\mathrm{PV}_1\vdash\mathrm{ID}^c$, then $\mathrm{TQBF}\in\mathrm{BPP}$.
 
 *Proof.* On input $\Psi$ of length $N$ put $y_N=1^N$. Propose $\vec C_1=g_1(y_N)$. If $\vec C_1>t_c$, answer $w_1=0$;
-otherwise run TS. If TS returns a counterexample $w_1$, propose $\vec C_2=g_2(y_N,w_1)$, and so on. Every answer is
-genuine, so the disjuncts of Fact 3.1 for the refuted rounds are false. Hence some $\vec C_j$ with $j\le k$ has no
-counterexample, and on it TS cannot return a counterexample. The output is the bit of one TS call, so by Theorem 2.4(2)
-and a union bound the error is $\le k\,2^{-N}$. $\square$
+otherwise run TS. If TS returns a counterexample $w_1$, propose $\vec C_2=g_2(y_N,w_1)$, and so on; as soon as TS
+returns a bit, output that bit and stop. Every answer given to the student is genuine (the answer $0$ to an
+oversized proposal trivially, and a counterexample from TS by Theorem 2.4(1)), so the disjuncts of Fact 3.1 for the
+refuted rounds are false. Hence it is impossible that all $k$ rounds return a genuine
+counterexample, and the run outputs a bit within $k$ rounds. The run may stop early: the candidate $\vec C_j$ on which
+TS returns a bit need not pass every check, since TS may have missed a counterexample to it. What matters is only the
+bit. The output is wrong only if, in some round $j\le k$, TS returns a bit $b\ne[\![\Psi]\!]$. Given the history
+of the earlier rounds (which fixes $\vec C_j$), TS uses fresh coins, so by Theorem 2.4(2) this has conditional
+probability $\le2^{-N}$. Summing these conditional errors over the at most $k$ rounds bounds the error by
+$k\,2^{-N}$. $\square$
 
 **Theorem B′ (Boolean hierarchy, PV₁).** If $\mathrm{PV}_1\vdash\mathrm{ID}^c$, then TQBF is decided in polynomial time with
 $2k-2$ non-adaptive NP queries, so $\mathrm{PSPACE}\subseteq\mathrm{BH}$. This is the PSPACE analogue of Cook–Krajíček

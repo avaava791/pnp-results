@@ -1,6 +1,6 @@
-# PSPACE ⊆ P/poly の実行可能な証明から BPP のアルゴリズムへ：定理 A\*（PV₁ 版）の BPP の半分の Lean による形式化
+# 意味論的な回路検査の文から BPP を導く判定条件の Lean による検証（定理 A\*（PV₁ 版）の紙の上の証明つき）
 
-**avaava791 · v0.1.0 · 2026年12月26日 · 査読なし**  
+**avaava791 · v0.1.1 · 2026年12月26日 · 査読なし**  
 [原稿（英語）](MANUSCRIPT.md) · [English README](README.md) · [Lean](lean/) · [引用](CITATION.cff)
 
 英語版の README.md が正本です。この文書はその要約で、内容は英語版と同じです。
@@ -43,7 +43,7 @@ Lean の定理 `PspaceBridge.Stage3.pspace_bridge_final` は cslib-frontier の�
 - 無矛盾性・独立性・証明不可能性は示さない。系 1′ は紙の上の条件つきの主張で、特定の文 $\mathrm{ID}^c$ についてのものにすぎない。
 - Lean の定理は「PV₁ が PSPACE ⊆ P/poly を証明すれば PSPACE ⊆ BPP」ではない。違いは三つある。
   - 仮定は `pvTrue` からの意味論的帰結で、PV₁ での導出ではない。
-  - 文は $\varphi_c$ である。これは PSPACE 困難な一つの言語とその補集合の回路を、検査器（乱数は全称で量化）で確かめる文で、$\mathrm{ID}^c$ でも標準の定式化でもない。
+  - 文は $\varphi_c$ である。これは、$A$ と $A^c$ を同じ `anchoredLanguage` へ移す二つの帰着 $r$・$r'$ の上の回路の符号を、検査器（乱数は全称で量化）で確かめる文で、$\mathrm{ID}^c$ でも標準の定式化でもない。
   - これらの間の翻訳は形式化していない。
 - 定理 A\* の BH の半分と、教師模倣補題は形式化していない。Lean の証明では、教師模倣補題の代わりに cslib-frontier の検査器の健全性を使った。
 - 方法が新しいとは主張しない。独立の点検は、BPP の半分を専門家は CKKO21 と KKO13 から見て取れるものと見なすだろう、と判断した。
@@ -67,6 +67,8 @@ Lean の定理 `PspaceBridge.Stage3.pspace_bridge_final` は cslib-frontier の�
 - 検査器 `chk` とその健全性 `hsound`。
 - 多項式時間の帰着 `r`・`r'`（`hr`・`hr'`・`hred`・`hred'`）。
 - `h : pvTrue ⊨ ∀x∃C∀z φ_c`。
+
+**名前についての注意。** Lean の名前 `bpp_of_pv_proves_circuits_of_checker`・`bpp_of_pv_proves_circuits`・`bpp_of_pv_proves_circuits_pspace` には「proves」とありますが、仮定は `pvTrue` からの意味論的帰結（`Theory.ModelsBoundedFormula pvTrue`）で、PV₁ やほかの証明体系での導出ではありません。監査の記録と合わせるため、名前は変えていません。
 
 (2) には限界があります。固定した版の cslib-frontier は `anchoredLanguage ∈ PSPACE` を証明していません。そのため (2) は、「PSPACE ⊆ P/poly」から導くのではなく、`anchoredLanguage` の回路を直接仮定しています。
 
@@ -101,6 +103,15 @@ Lean の定理 `PspaceBridge.Stage3.pspace_bridge_final` は cslib-frontier の�
 - OpenAI's models が、紙の上の部分の一部を査読しました。
 
 人による査読はまだ受けていません。
+
+## v0.1.1 での変更
+
+v0.1.0 に対する独立の AI の点検（2026年12月26日）の指摘による変更。Lean の主張と証明は変えていません。
+
+- 題名（README 2言語、CITATION.cff、原稿）：元の題名「Feasible proofs of PSPACE ⊆ P/poly give BPP algorithms: a Lean formalisation of the BPP half of Theorem A\* (PV₁ version)」は、Lean が PV₁ 版の含意そのものを証明したと読めました。新しい題名では、Lean の変形（検査器を使った文についての意味論的な仮定）と紙の定理を分けて名指ししています。
+- Lean のコメントだけ：`Stage3.lean` と `Stage3Sanity.lean` の三つの docstring が、`pvTrue`（または PV₁）がその文を「証明する」と書いていました。型のとおり「その文が `pvTrue` の意味論的帰結である」に直しました。名前に「proves」を含むことの注意も上に足しました。手元でビルドと監査をやり直しました。
+- 「主張しないこと」：$\varphi_c$ の説明を、「PSPACE 困難な一つの言語とその補集合の回路」から、「$A$ と $A^c$ を同じ `anchoredLanguage` へ移す二つの帰着の上の回路の符号」に正確にしました。
+- 原稿 §4（定理 A の証明）：KPT の生徒の停止の議論を精密にしました。実行が止まった候補が全ての検査に通るとは限りません。必要なのは、$k$ 回すべてで真の反例を受け取ることはあり得ないことで、早く止まったときの誤答は、TS の各呼び出しの条件付きの誤差の和で抑えます。
 
 ## 引用
 

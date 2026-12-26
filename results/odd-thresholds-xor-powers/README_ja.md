@@ -1,6 +1,6 @@
 # XOR 冪のパリティ証明書における奇数閾値（日本語概要）
 
-**avaava791 · v0.1.0 · 2026年12月26日 · 査読前**  
+**avaava791 · v0.1.1 · 2026年12月26日 · 査読前**  
 [原稿（PDF、英語）](paper/odd-thresholds.pdf) · [英語版 README](README.md) · [検証の手引き（英語）](VERIFICATION.md) · [引用](CITATION.cff)
 
 ## 要旨
@@ -19,7 +19,7 @@ $$
 |---|---|
 | 下界 $2R_f(j)\ge j\alpha_f$ と、射影次元の総和が最小の証人での分解不能な剰余の対（補題2.1・2.2） | 先行の成果からの再掲（証明も収録）。上界の一部として Lean で検証 |
 | **上界** $\log_2 M_R(d)<\lfloor(d+1)^2/8\rfloor+3$（命題2.5） | 紙の上の証明。**仮定なしで Lean で検証**（自前の有限ビットのモデル、`Slice.Cost.maximum_upper`） |
-| 一つの奇数 $8\cdot2^{\lfloor(d+1)^2/8\rfloor}-1$ での等号と有限性の同値、階数による判定基準 | 紙の上の証明。Lean で検証（`Slice.WidthTest.finite_iff`、`Slice.Extremal.finite_iff`） |
+| 一つの奇数 $8\cdot2^{\lfloor(d+1)^2/8\rfloor}-1$ での等号と有限性の同値、階数による判定基準 | 紙の上の証明。Lean で検証（`Slice.WidthTest.finite_iff`、`Slice.Extremal.finite_iff`）。`Extremal.finite_iff` の行列は `Classical.choice` で選んだ目録（`Slice.Bounds.Local` を満たす任意のもの）から作る。同値性はどの目録についても証明されている（`Slice.Bounds.finite`）ので、§5.1 の行列にも当てはまる |
 | 矩形補題と桁上げのタグ | 紙の上の証明。単独の補題として Lean で検証（`Slice.Rectangle.maximal_rectangle`、`Slice.Carry.edge_iff`）。ブール関数の構成との対応は紙の上 |
 | **下界** $\log_2 M_R(d)\ge d^2/36-O(d\log d)$（多項式サイズの非一様回路、$L_a=L_C$） | 紙の上の証明（§§3–4）。Lean では**条件付きのみ**：`Slice.Cost.growth` は `CounterFamily.Geometry` を、`Slice.FailureRows.growth` は `Construction` を仮定する。どちらも §4 の幾何の核心を述べたもので、表の存在（補題4.1）は Lean にしていない |
 | 有限性判定の PSPACE 所属 | 紙の上の証明（§5）。階数の判定基準は Lean で検証、多項式空間のアルゴリズムは未形式化 |
@@ -46,6 +46,13 @@ $$
 ## AI の利用
 
 研究の方向と公開は著者が決めた。構成と証明、原稿、反例探し、Lean の形式化には OpenAI の ChatGPT と Codex を大きく使った。Anthropic の Claude が論証の査読と、この公開版の準備（原稿の小さな修正を含む）を行った。人間の独立な査読は受けていない。
+
+## v0.1.1 での変更
+
+v0.1.0 に対する独立の AI の点検（2026年12月26日）の指摘による変更。原稿（PDF と TeX。版の表示は 0.1.0 のまま）と Lean のプロジェクトは変えていない。
+
+- VERIFICATION.md §1：存在しない定数名 `Slice.dimS` を、正しい `Slice.Block.dimS` に直した。
+- 主張の表と VERIFICATION.md §2：`Slice.Extremal.finite_iff` の行列は `Classical.choice` で選んだ目録（`Slice.Bounds.Local` を満たす任意のもの）から作ること、同値性はどの目録についても証明されている（`Slice.Bounds.finite`）ので §5.1 の行列にも当てはまることを書き添えた。
 
 ## 引用
 

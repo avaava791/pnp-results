@@ -1,6 +1,6 @@
 # Odd thresholds for parity certificates of XOR powers
 
-**avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed**  
+**avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed**  
 [Manuscript (PDF)](paper/odd-thresholds.pdf) · [TeX source](paper/) · [日本語概要](README_ja.md) · [Verification guide](VERIFICATION.md) · [Citation](CITATION.cff)
 
 ## Abstract
@@ -19,7 +19,7 @@ so $M_R(d)=2^{\Theta(d^2)}$ under either convention (Theorem A). For $f$ given b
 |---|---|---|
 | Lower bound $2R_f(j)\ge j\alpha_f$ and pairing of indecomposable residuals for a witness of minimum total projection dimension (Lemmas 2.1–2.2) | Restated from the earlier result, with proofs included. Lean-checked as part of the upper bound | Manuscript §2. Earlier: [SPECTRA §2](../xor-parity-certificates/SPECTRA.md), [UPPER](../xor-parity-certificates/UPPER.md) |
 | **Upper bound** $\log_2 M_R(d)<\lfloor(d+1)^2/8\rfloor+3$ (Proposition 2.5) | Paper proof. **Lean-checked without hypotheses** in a self-contained finite-bit model (`Slice.Cost.maximum_upper`) | §2, [guide §2](VERIFICATION.md) |
-| Finiteness iff equality at the single odd multiplicity $8\cdot2^{\lfloor(d+1)^2/8\rfloor}-1$, and the rank criterion | Paper proof. Lean-checked (`Slice.WidthTest.finite_iff`, `Slice.Extremal.finite_iff`) | §2, §5.1 |
+| Finiteness iff equality at the single odd multiplicity $8\cdot2^{\lfloor(d+1)^2/8\rfloor}-1$, and the rank criterion | Paper proof. Lean-checked (`Slice.WidthTest.finite_iff`, `Slice.Extremal.finite_iff`). In `Extremal.finite_iff` the matrix comes from a catalogue chosen by `Classical.choice` (any catalogue satisfying `Slice.Bounds.Local`); the equivalence is proved for every such catalogue (`Slice.Bounds.finite`), so it applies to the matrix of §5.1 | §2, §5.1 |
 | Rectangle lemma and carry tags | Paper proof. Lean-checked as standalone lemmas (`Slice.Rectangle.maximal_rectangle`, `Slice.Carry.edge_iff`). Their link to the Boolean construction is on paper | §3 |
 | **Lower bound** $\log_2 M_R(d)\ge d^2/36-O(d\log d)$, with polynomial-size nonuniform circuits and $L_a=L_C$ | Paper proof (§§3–4). In Lean **only conditionally**: `Slice.Cost.growth` assumes `Slice.CounterFamily.Geometry`, and `Slice.FailureRows.growth` assumes `Construction`, both of which state the geometric core of §4. The existence of suitable tables (Lemma 4.1) is not formalized | §§3–4, [guide §2](VERIFICATION.md) |
 | PSPACE membership of finiteness | Paper proof (§5). The rank criterion is Lean-checked. The polynomial-space algorithm is not formalized | §5 |
@@ -61,6 +61,13 @@ On 26 December 2026 (around 03:00–03:10 UTC) we searched arXiv (alphaXiv full-
 The author chose the research direction and approved public release. OpenAI's ChatGPT and Codex were used substantially to develop constructions and proofs, draft and revise the text, look for counterexamples, and write the Lean formalization. Anthropic's Claude reviewed the arguments and prepared this release, including the edits listed below. There has been no independent human peer review.
 
 Changes made for this release, following an AI-assisted review: an explicit remark on truth-table input (§5.1), a statement of which techniques are standard (§1.3), the P vs PSPACE wording (§8), and a more precise description of the Lean hypotheses (§8).
+
+## Changes in v0.1.1
+
+Changes made after an independent AI review of v0.1.0 (26 December 2026). The manuscript (PDF and TeX source, which keeps its version line 0.1.0) and the Lean project are unchanged.
+
+- VERIFICATION.md §1: the constant `Slice.dimS` does not exist; the correct name is `Slice.Block.dimS`.
+- Claims table and VERIFICATION.md §2: a note that the matrix in `Slice.Extremal.finite_iff` is built from a catalogue chosen by `Classical.choice` (any catalogue satisfying `Slice.Bounds.Local`), and that the equivalence is proved for every such catalogue (`Slice.Bounds.finite`), so it applies to the matrix of §5.1.
 
 ## How to cite
 

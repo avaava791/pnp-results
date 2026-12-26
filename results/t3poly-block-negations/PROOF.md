@@ -1,6 +1,6 @@
 # Few NOT gates for monotone compositions of disjoint blocks: construction and proof
 
-avaava791 · v0.1.0 · 26 December 2026 · Not peer-reviewed
+avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed
 
 This note explains the construction that is formalized in [`lean/`](lean/). The Lean statements
 are the authoritative versions; this text is a guide to them. Logarithms are base 2.
@@ -102,8 +102,11 @@ consequences, stated here on paper:
 - if `m` is a constant, the NOT count is `log N − log log N + O(1)`;
 - if `m ≤ (log N)^k`, then `log log m ≤ log log log N + log k`, so the NOT count is at most
   `log N − log log N + log log log N + log k + 3`;
-- the bound of Theorem 2 is below Fischer's `⌈log(N+1)⌉` only when `log log m + 3 < log log N`,
-  i.e. roughly `m < N^(1/8)`; for larger `m` Theorem 2 is true but weaker than Fischer's bound.
+- the bound of Theorem 2 is below Fischer's `⌈log(N+1)⌉` only when
+  `log log m + 3 < log log N`, i.e. roughly `m < N^(1/8)`; for larger `m` Theorem 2 is true but
+  weaker than Fischer's bound. This threshold ignores the rounding term
+  `⌈log₂(N+1)⌉ − log₂N` (between 0 and 1), which also enters the exact comparison, so
+  `m ≈ N^(1/8)` is only a guide obtained by comparing real logarithms.
 
 **Example (paper consequence).** Kardeş's family in [K, Theorem 2.3] is a recursive majority of
 disjoint copies of bipartite perfect matching on `(log n)^(4+O(δ))` bits each. It is block-composed

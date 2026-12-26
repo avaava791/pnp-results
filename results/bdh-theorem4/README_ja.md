@@ -1,11 +1,11 @@
 # PA＋真の Π₁ 文での P ≠ NP の可証性に関する Ben-David–Halevi の特徴づけの Lean による形式化
 
-**avaava791 · v0.1.0 · 2026年12月26日 · 査読なし**  
+**avaava791 · v0.1.1 · 2026年12月26日 · 査読なし**  
 [English README](README.md) · [短報（LaTeX ソース）](paper/bdh_lean.tex) · [Lean プロジェクト](lean/) · [引用](CITATION.cff)
 
 ## 概要
 
-Ben-David と Halevi（Technion TR 714）は、PA に標準自然数で真な Π₁ 文を全て加えた理論 T が P ≠ NP を証明できるのは、多項式時間機械が SAT で誤る速さが PA 可証全域関数（同じことだが、ε₀ 未満の α についての速増加（Wainer）階層の F_α）で抑えられるときに限ることを示した（定理4）。本成果は、この特徴づけを Foundation ライブラリの一階の PA の上で Lean 4 により検証したもの。我々の分け方で (a)〜(d) の全部を、Wainer 形 (d) の両方向も含めて、主張に仮定を置かずに証明した。任意の原始再帰的な誤り関係について示し、1テープの Turing 機械（時計 |N|^k + k）による SAT と、CSLib の決定性多テープ Turing 機械で SAT を多項式時間・多項式空間で判定することの2通りに適用した。監査した定理は 250 個で、`#print axioms` の出力は `propext`・`Classical.choice`・`Quot.sound` の範囲だけ。
+Ben-David と Halevi（Technion TR 714）は、PA に標準自然数で真な Π₁ 文を全て加えた理論 T が P ≠ NP を証明できるのは、多項式時間機械が SAT で誤る速さが PA 可証全域関数（同じことだが、ε₀ 未満の α についての速増加（Wainer）階層の F_α）で抑えられるときに限ることを示した（定理4）。本成果は、この特徴づけを Foundation ライブラリの一階の PA の上で Lean 4 により検証したもの。我々の分け方で (a)〜(d) の全部を、Wainer 形 (d) の両方向も含めて、Wainer の必要十分条件に外部の全域性・支配の仮定（公理）を足さずに証明した。元の定理どおり、(a) は A が真であることを、一般形は誤り関係が原始再帰的であることを仮定する。任意の原始再帰的な誤り関係について示し、1テープの Turing 機械（時計 |N|^k + k）による SAT と、CSLib の決定性多テープ Turing 機械で SAT を多項式時間・多項式空間で判定することの2通りに適用した。監査した定理は 250 個で、`#print axioms` の出力は `propext`・`Classical.choice`・`Quot.sound` の範囲だけ。
 
 [先行研究](#先行研究)の節に書いた範囲で調べた限り、一階の PA の上での初の機械検証である。Ben-David–Halevi にならった抽象的な推論の段（一階の PA と Wainer 階層は扱わない）は、[CSLib Frontier](https://github.com/cslib-community/cslib-frontier) の `BenDavidHaleviBridge`（2026年12月9日に追加）にある。
 
@@ -22,7 +22,7 @@ Ben-David と Halevi（Technion TR 714）は、PA に標準自然数で真な Π
 | 各 `ONote.fastGrowing o` の全域性を PA が証明する（`pa_total`） | Lean で検証（AlphaCentauri から移植） | `lean/ReverseTotal.lean`、`lean/PORT.md` |
 | CSLib の上の多テープ版（`multi_meaning`・`positive_multi`・`negative_multi`・`decided_multi`・`independent_multi`） | Lean で検証、仮定なし | `lean/MultiLight.lean`・`lean/MultiFull.lean` |
 | 旧い入力の符号 `cnfOfNat` には対数個の節しか入らない（`cnfOfNat_length_le`） | Lean で検証。そのせいで「SAT ∈ P」が自明に真になる点は紙の上の議論 | `lean/BDHEncoding.lean` |
-| 1テープ・時計 |N|^k + k の P と標準の P の同値、`cnf2` の多項式時間計算可能性、Cook–Levin | 形式化していない（標準的な議論） | — |
+| 1テープ・時計 \|N\|^k + k の P と標準の P の同値、`cnf2` の多項式時間計算可能性、Cook–Levin | 形式化していない（標準的な議論） | — |
 | 右辺（誤りの上界）の成否、P ≠ NP、独立性 | 主張しない・未解決 | — |
 
 ## 主張しないこと
@@ -48,6 +48,13 @@ Ben-David と Halevi（Technion TR 714）は、PA に標準自然数で真な Π
 ## AI の利用
 
 研究の方向と公開の判断は著者が行った。Lean のコード、検査、文書は AI（Anthropic の Claude、多テープ版と順序数の方向の一部は OpenAI のモデル）で作った。定義の退化の点検は、コードを書いていない AI の読み手が行った。人間の専門家による点検は受けていない。
+
+## v0.1.1 での変更
+
+v0.1.0 に対する独立の AI の点検（2026年12月26日）の指摘による変更。Lean のファイルは変えていない。
+
+- 概要（2言語）と短報：「主張に仮定を置かず」を、「Wainer の必要十分条件に外部の全域性・支配の仮定（公理）を足していない」という正確な言い方に改めた。元の書き方では、(a) が A が真であることを、一般形が誤り関係の原始再帰性を仮定することが隠れていた。
+- 日本語版の主張の表：`|N|^k + k` の縦線を英語版と同じくエスケープし、表の区切りと解釈されないようにした。
 
 ## 引用
 
