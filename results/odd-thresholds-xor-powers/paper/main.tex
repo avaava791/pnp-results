@@ -1,0 +1,64 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in,headheight=14pt]{geometry}
+\usepackage{microtype,booktabs,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163C61}
+\definecolor{sea}{HTML}{05685F}
+\hypersetup{pdftitle={Odd thresholds for parity certificates of XOR powers},
+ pdfauthor={avaava791},colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=ink,
+ bookmarksnumbered=true}
+\newcommand{\F}{\mathbb F_2}
+\DeclareMathOperator{\codim}{codim}
+\newcommand{\score}{\sigma}
+\newcommand{\PSPACE}{\mathsf{PSPACE}}
+\newcommand{\PT}{\mathsf{P}}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title{\bfseries Odd thresholds for parity certificates\\of XOR powers}
+\author{avaava791}
+\date{Version 0.1.0 \quad 26 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the XOR of disjoint copies of a Boolean function, how late can the
+cost per copy first reach its limiting value at an odd multiplicity?
+We measure cost by
+the least codimension of an affine subspace on which the XOR of the copies
+is affine, or constant. Parity equations may mix any of the copies.
+Using half the two-copy affine cost as the benchmark, we prove that the
+largest finite first odd equality on $d$ input bits is $2^{\Theta(d^2)}$
+under either convention. Its base-two logarithm lies between
+$d^2/36-O(d\log d)$ and $(d+1)^2/8+3$.
+The upper bound comes from pairing indecomposable restrictions and
+counting affine sections. For the lower bound we encode a cycle through
+all binary matrices of a given size as the optimal restrictions of a
+single function. For functions given by circuits, finiteness is
+$\PSPACE$-complete. Even when both thresholds coincide and are finite,
+a polynomial-time approximation within $2^{n^\varepsilon}$ in either
+direction, for some fixed $\varepsilon>0$ and circuit description length
+$n$, would imply $\PT=\PSPACE$.
+\end{abstract}
+\input{introduction}
+\input{structure}
+\input{matrices}
+\input{construction}
+\input{membership}
+\input{uniform}
+\input{hardness}
+\input{discussion}
+\input{references}
+\end{document}

@@ -1,0 +1,108 @@
+\section{Encoding a long cycle by matrix graphs}\label{sec:matrices}
+
+An endpoint label consists of a color and a subspace. We first specify
+how a short list of tests on points can select edges indexed by all
+binary matrices. Section~\ref{sec:construction} will realize these edges
+as optimal restrictions of a Boolean function.
+
+\subsection{Forcing a product}
+
+Fix $m\ge1$ and write $U=\F^m$. For a binary $m\times m$ matrix $M$ put
+\[
+ X_M=\{(u,Mu):u\in U\},\qquad
+ Y_M=\{(M^{\mathsf T}v,v):v\in U\}.
+\]
+Consider the following tests on a point $((u,s),(t,v))\in U^2\times U^2$,
+called the core.
+\begin{equation}\label{eq:core}
+ u^{\mathsf T}t+s^{\mathsf T}v=0,\qquad
+ u=0\ \Longrightarrow\ s=0,\qquad v=0\ \Longrightarrow\ t=0 .
+\end{equation}
+
+\begin{lemma}[Rectangles]\label{lem:rectangle}
+Every flat satisfying \eqref{eq:core} has dimension at most $2m$.
+Those of dimension $2m$ are exactly the products $X_M\times Y_M$.
+\end{lemma}
+\begin{proof}
+Regroup the coordinates as $z=(u,v)$ and $w=(t,s)$. For a flat $P$
+let $Z$ be its projection to $z$ and let $K$ be the space of $w$ such
+that $(0,w)\in\operatorname{dir} P$. Subtracting two instances of
+$z^{\mathsf T}w=0$ in a fiber gives $Z\subseteq K^\perp$. Thus
+$\dim P=\dim Z+\dim K\le2m$.
+Equality forces $Z=K^\perp$, even for a translated flat. In particular
+$0\in Z$. The two implications force the fiber at zero to be the single
+zero point. Hence $K=0$, $Z=U^2$ and $w$ depends linearly on $z$.
+The implications give $s=Mu$ and $t=Lv$. Substitution yields
+$u^{\mathsf T}(L+M^{\mathsf T})v=0$ for all $u,v$, proving the claim.
+The displayed products satisfy the tests directly.
+\end{proof}
+
+The dimension condition is essential. For $m=1$ the line $(1,s,0,0)$
+is maximal by inclusion among valid flats and is contained in neither
+valid plane. With $r$ extra unconstrained coordinates, equality at
+dimension $2m+r$ forces the full product with their space by rank-nullity.
+
+\subsection{Tests and changes of coordinates}
+
+A \emph{tag} specifies additional pointwise tests, two colors, and
+invertible linear changes on the two core endpoints. To test an entry
+$M_{ij}=\delta$ on a rectangle, impose the implication
+\begin{equation}\label{eq:entry}
+            u=e_j\ \Longrightarrow\ s_i=\delta .
+\end{equation}
+This works because $u$ ranges over all of $U$. To change the second
+label from $Y_M$ to $Y_{M+D}$ use the shear
+\[
+                   (t,v)\longmapsto(t+D^{\mathsf T}v,v).
+\]
+Consequently one tag can test specified bits and then flip a fixed set
+of bits. We also allow a test $s=Au$ selecting one fixed matrix $A$.
+
+Number the $m^2$ entries in a fixed order starting at zero, least
+significant bit first. Identify matrices with integers $0\le j<B$,
+where $B=2^{m^2}$. Write $S(j)$ for color $S$ on $X_M$ and $R(j)$
+for color $R$ on $Y_M$ when $M$ has value $j$. The third color $W$
+will occur on $Y_0$. In the table below $x=(u,s)$, $y=(t,v)$,
+$y_D=(t+D^{\mathsf T}v,v)$, $J$ is the all-ones matrix and $D_i$
+has ones in positions $0$ through $i$ only. A color applied to a pair
+specifies the argument sent to its table.
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Tag & Extra conditions & Arguments & Edge at dimension $2m$\\
+\midrule
+Identity & None & $S(x),R(y)$ & $S(j)R(j)$\\
+Carry $i$ & Bits below $i$ one, bit $i$ zero
+ & $S(x),R(y_{D_i})$ & $S(j)R(j+1)$\\
+End & $s=Ju$ & $S(x),W(y_J)$ & $S(B-1)W(0)$\\
+Start & $s=0$ & $W(s,u),R(y)$ & $W(0)R(0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each carry condition is a conjunction of tests~\eqref{eq:entry}.
+Every matrix except $J$ enables exactly one carry, at its least zero
+bit. The shear increments the integer there. At Start the swap takes
+$X_0$ to $Y_0$. Lemma~\ref{lem:rectangle} therefore gives exactly the
+edges of a simple cycle on $2B+1$ vertices using $m^2+3$ tags.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.60cm,y=1cm,
+ every node/.style={font=\small},line width=.8pt]
+ \foreach \i/\lab in {0/R(0),1/S(0),2/R(1),3/S(1),4/W(0)} {
+  \node[draw=ink!65,fill=ink!4,rounded corners=3pt,minimum width=1.16cm,
+        minimum height=6.5mm] (v\i) at (\i,0) {$\lab$};}
+ \draw[ink] (v0)--node[above=1pt,font=\scriptsize]{id}(v1);
+ \draw[sea] (v1)--node[above=1pt,font=\scriptsize]{carry}(v2);
+ \draw[ink] (v2)--node[above=1pt,font=\scriptsize]{id}(v3);
+ \draw[sea] (v3)--node[above=1pt,font=\scriptsize]{end}(v4);
+ \draw[sea,rounded corners=5pt] (v4.south)--(4,-.75)--node[below,font=\scriptsize]{start}(0,-.75)--(v0.south);
+\end{tikzpicture}
+\caption{The core graph for $m=1$. Two rectangles share the identity
+tag. The other three tags each give one edge. The Boolean construction
+also uses auxiliary coordinates and endpoint tables.}
+\label{fig:pentagon}
+\end{figure}

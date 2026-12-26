@@ -1,0 +1,121 @@
+\section{Hitting times and approximation}\label{sec:time}
+
+\subsection{Exact length for a transition map}
+
+Let $T$ be a deterministic map given by the rules of
+Section~\ref{sec:uniform}, with initial state $a$ and goal $g$ satisfying
+$T(g)=g$. Write $N$ for the first $i\ge0$ with $T^i(a)=g$, taking
+$N=\infty$ if no such $i$ exists.
+
+\begin{lemma}\label{lem:time}
+The circuit in Proposition~\ref{prop:uniform} satisfies
+\[
+ L_a(F)=L_C(F)=
+ \begin{cases}
+ 2\max\{N,1\}+1 & N<\infty,\\
+ \infty & N=\infty .
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+In an odd balanced list, the two special edges have the same
+multiplicity modulo two by balance at $W(0)$. There are an odd number
+of ordinary edges. Summing degrees on the $S$ side now forces each
+special edge to occur oddly. Delete all special edges. Precisely
+$S(a)$ and $R(g)$ have odd degree. They must be in one connected
+component, so the original list has length at least their ordinary
+graph distance plus two. A shortest path together with the two special
+edges conversely gives an odd balanced list, since the ordinary graph
+is bipartite.
+
+The set of states reaching $g$ is invariant in both directions along
+ordinary edges, using $T(g)=g$. Thus a path is impossible if $N=\infty$.
+Otherwise let $D(M)$ be the first hitting time from $M$ on this component.
+Assign potentials
+\[
+            P(S(M))=2D(M),\qquad P(R(M))=2D(M)+1 .
+\]
+Endpoints of every ordinary edge have potentials differing by one.
+For transitions this uses $D(T(M))=D(M)-1$ away from $g$. Thus the
+distance is at least $|2N-1|$. For $N=0$ use an identity edge.
+For $N>0$ take $N$ forward transition edges interleaved with $N-1$
+reversed identity edges. This attains the lower bound, proving the
+formula by Proposition~\ref{prop:uniform}.
+\end{proof}
+
+For example let $T$ count from $0$ to $B-1$ and then stay there.
+In this orientation the special edges meet $S(0)$ and $R(B-1)$.
+The first hitting time is $B-1$ and the length is $2B-1$. With a
+single successful choice of tables the same graph argument applies
+directly to Proposition~\ref{prop:encode} at width $6(m+b)$. This
+variant gives the same leading lower bound as Theorem~\ref{thm:growth}.
+The cycle in Section~\ref{sec:matrices} uses the opposite ends of the
+ordinary path and has length $2B+1$.
+
+\subsection{A deterministic reduction}
+
+Fix a polynomial-space deterministic decider. Encode configurations
+on a given input by the control state, the tape contents up to the
+space bound, and the head positions. The input can be placed on an
+additional read-only tape included in the initial configuration.
+Use fixed-width codes for the alphabet and control, and binary indices
+for positions. Add separate states to clear the tapes on acceptance,
+reset the heads, and enter a prescribed goal. Read-only input cells
+may instead be left at their known contents in that goal. Make the
+goal and rejection states stationary. Include an initial setup state
+distinct from the goal.
+
+For every control state, tuple of positions and tuple of scanned
+symbols, test all their bits. The changes of state, head addresses and
+scanned symbols are then a fixed XOR mask. There are polynomially many
+rules because the number of tapes is fixed. All other cells keep their
+values. The guards are disjoint. Omitted cases use the identity, so
+we have a total map including on malformed configurations. No
+assumption about predecessors of a reachable configuration is
+necessary in Lemma~\ref{lem:time}. Pad the state to a square number of
+bits by unchanged zero coordinates. The lists of rules and the two
+distinguished matrices are computable in deterministic polynomial time.
+
+By Proposition~\ref{prop:uniform} and Lemma~\ref{lem:time}, the
+resulting circuit has finite threshold exactly on acceptance, for
+both conventions. Together with Section~\ref{sec:membership} this proves
+part 1 of Theorem~\ref{thm:complexity}.
+
+\subsection{A gap between finite values}
+
+Fix a decider for a single $\PSPACE$-complete language, say true quantified
+Boolean formulas~\cite[Theorem 8.9]{Sipser}. For source length $u$, choose
+an integer polynomial $s=s(u)\ge u+2$ such that all accepting runs,
+including setup and cleanup, take at most $2^s$ steps. Such a bound
+follows by counting configurations of the halting decider.
+
+Reserve $s^2$ fresh bits, initially zero and untouched by the old
+rules. On acceptance go directly to cleanup. On rejection enter
+a counter loop until overflow, then run the same cleanup and reach
+the same goal. The counter uses a separate control state, one rule
+per least zero bit and one overflow rule that restores the zeros.
+The acceptance path never needs to scan the extra bits. Both cases
+now have finite equal thresholds. With $K=2^{s+1}+1$ their values
+satisfy
+\[
+ \begin{array}{ll}
+ \text{acceptance} & L_R(F)\le K,\\
+ \text{rejection} & L_R(F)\ge 2^{s^2+1}+1 .
+ \end{array}
+\]
+The rules, circuit and binary $K$ are computable in polynomial time,
+proving part 2.
+
+Choose a fixed integer $k\ge2$ with $n=|F|\le u^k$ for all sufficiently
+large $u$, accounting for every gate, input and wire. Put
+$\varepsilon=1/k$. The approximation factor is at most $2^u$.
+Even after errors in opposite directions the intervals are disjoint.
+On acceptance
+\[
+               Z\le 2^u(2^{s+1}+1)<2^{u+s+2}\le2^{2s}.
+\]
+On rejection $2^uZ\ge2^{s^2+1}+1>2^{u+2s}$, since
+$u+2s\le3s-2\le s^2+1$. Comparing the numerator of $Z$ to its
+denominator shifted left by $2s$ bits therefore decides the source
+problem. Finitely many small inputs can be handled separately.
+This proves part 3 of Theorem~\ref{thm:complexity}.

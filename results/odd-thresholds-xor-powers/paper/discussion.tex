@@ -1,0 +1,46 @@
+\section{Open questions and verification}\label{sec:discussion}
+
+Theorem~\ref{thm:growth} determines the order of $\log_2 M_R(d)$.
+Does $\log_2 M_R(d)/d^2$ converge, and do the affine and constant
+conventions have the same leading constant? The section count includes
+all eligible types, even ones that cannot occur in a shortest odd
+dependence. A sharper count might exploit the incidence restrictions
+on such a dependence. On the construction side, can one choose the
+coefficients deterministically in polynomial time while keeping the
+width $6m+O(\log m)$?
+
+For circuits, the rank test decides existence. It leaves the complexity
+of the binary cutoff problem open beyond the hardness proved here.
+The first hitting time reduction concerns a specific family and gives
+no lower bound on decision time for unrestricted machines. In particular
+the results do not separate $\PT$ and $\PSPACE$. Theorem~\ref{thm:complexity}
+adds one problem to the list of $\PSPACE$-complete problems. As for
+every such problem, a superpolynomial time lower bound for it would be
+equivalent to $\PT\ne\PSPACE$, and we prove no such lower bound.
+
+\paragraph{Verification and assistance.}
+The proofs above are mathematical arguments independent of any code.
+A Lean 4.34.1 formalization using finite binary words verifies the
+upper bound in Theorem~\ref{thm:growth} for the two minimum codimensions,
+including the choice and transport of residual decompositions, the
+count of affine sections and Corollary~\ref{cor:single}. It also proves
+the finite rank criterion. The lower-bound formalization uses the
+alternate counter orientation of Section~\ref{sec:time} and takes
+the local geometric properties of the inner construction as a
+hypothesis: the existence of tables for which every restriction of
+dimension at least $3q$ falls into one of the three cases in the proof
+of Lemma~\ref{lem:classify} (exterior, one tag, two tags) with the
+stated properties. The score bound of Lemma~\ref{lem:classify} is then
+derived formally. For the
+circuit result, the formalization proves the hitting-time formula and
+the numerical gap for the selector of Section~\ref{sec:uniform} under
+hypotheses on its inner tables and field coordinates. These include
+the label separation across seeds of Lemma~\ref{lem:across-seeds},
+which enters as one labelling shared by all successful seeds. The implementation of the four tests by
+specific table families, the space analysis and the uniform circuit
+complexity bounds remain paper arguments. We also checked small
+instances by computer. OpenAI's ChatGPT and Codex
+were used substantially in developing constructions and proofs, drafting
+and revising the text, checking possible counterexamples, and preparing
+the formalizations. Anthropic's Claude assisted with a prior review of
+the arguments and with preparing this release. These checks do not constitute independent peer review.

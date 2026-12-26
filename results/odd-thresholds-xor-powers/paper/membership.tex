@@ -1,0 +1,188 @@
+\section{Deciding finiteness in polynomial space}\label{sec:membership}
+
+Fix $R\in\{a,C\}$. We show that deciding $L_R(f)<\infty$ takes
+deterministic polynomial space on a circuit of description length $n$,
+including its $d$ input gates. The algorithm tests the existence of
+an odd $j$ with $2R_f(j)=j\alpha_f$ by checking the consistency of a
+binary linear system. The system may be exponentially
+large, but a single entry can be computed from short descriptions of
+affine flats.
+
+\subsection{A matrix indexed by residual types}
+
+For each residual type $t$ of an eligible flat, let $v_t$ record the
+multiplicities modulo two of the indecomposable part types in the fixed
+decomposition from Proposition~\ref{prop:parity}. Form a matrix $A$ over
+$\F$ with one row $(v_t,1)$ per residual type. Put $e=(0,\ldots,0,1)$.
+Then
+\[
+ L_R(f)<\infty
+ \quad\Longleftrightarrow\quad
+ e\in\operatorname{rowspan} A
+ \quad\Longleftrightarrow\quad
+ \operatorname{rank} A
+ =\operatorname{rank}\begin{pmatrix}A\\ e\end{pmatrix}.
+\]
+Indeed, the last coordinate requires an odd number of selected rows
+and the others require even multiplicity of every part type. The last
+column is present even if no parts occur. The least number of rows in
+such a sum gives the value of $L_R(f)$, whereas the rank test only
+decides whether a sum exists.
+
+\paragraph{Computing an entry.}
+Encode a flat by an anchor and a basis of its direction space, using
+$O((d+1)^2)$ bits even on $2d$ inputs. Compute $\alpha_f=a_f(2)$
+by enumerating the flats on $2d$ bits and minimizing $\codim P$ over
+those on which the two-copy XOR agrees pointwise with an affine form
+in the basis coordinates. For a flat $P$ on $d$ bits, enumerate its
+internal directions and test their first differences on all points of
+$P$. Retain a basis of the passing directions by elimination. This
+computes $D_f(P)$ and hence tests $\score_f(P)=2d-\alpha_f$.
+For $R=C$ also test zero slope on the basis at the anchor.
+
+Use a fixed elimination order to choose a complement to $D_f(P)$.
+Restriction to this complement through the anchor gives a residual
+function. To compare two residuals of equal width, enumerate affine
+bijections and test the permitted output corrections pointwise
+(affine for $a$, constant for $C$). Keep a flat encoding as a row
+index exactly when it is eligible and no earlier eligible encoding
+gives an equivalent residual. This picks one representative per
+type before any choices of decomposition.
+
+For the representative $g$ on $X$, enumerate bases of complementary
+nonzero spaces $X=U\oplus V$ and test
+\[
+ g(u+v)=g(u)+g(v)+g(0)\qquad(u\in U,\ v\in V).
+\]
+Recurse only on the first successful split. A positive-width residual
+has at most $d$ leaves, and a zero-width residual has none. Each part
+is evaluated by composing coordinate maps and evaluating the original
+circuit, up to constant offsets. A part is named by a row index and a
+leaf position. Use the first such name in each part type as a column
+index, testing equivalence by the same enumeration as above. A matrix
+entry is obtained by counting the matching leaves of the requested
+row modulo two.
+
+In particular, even a part on $d$ inputs has a short name. Its truth
+table is never used as an index. The row and column lists each have
+length at most $2^{O((d+1)^2)}$. Membership in either list can be
+checked by scanning earlier names and comparing functions directly.
+When scanning earlier flat encodings, it suffices to test eligibility
+and equivalence with the given residual. When scanning earlier leaf
+names, check that the leaf belongs to a retained row and compare its
+part directly with the given part. Thus scanning for a first name
+never recurses through a chain of earlier names. Counting retained
+names and rescanning to locate any specified positions gives the
+matrix dimensions and entry access in polynomial space.
+
+\paragraph{Explicit truth tables.}
+For a complete table of length $T=2^d$, we can instead construct $A$
+and use ordinary elimination in time $2^{O((d+1)^2)}$, which is
+$T^{O(\log T)}$ for $T\ge 2$. Indeed, each search over flats, bases
+or affine identifications has at most $2^{O((d+1)^2)}$ candidates,
+and each pointwise test takes $2^{O(d+1)}$ time even with sequential
+table lookup. Only the chosen split generates children, so there are
+at most $2d-1$ nodes for a positive-width residual. Comparing all
+pairs of residuals and all pairs of parts, and then eliminating on
+the explicit matrix, preserves the stated bound.
+Thus finiteness is decidable in quasi-polynomial time in the length of
+an explicit truth table. A $\PSPACE$-hardness result for that input
+format would place $\PSPACE$ in quasi-polynomial time, so we do not
+expect one. The hardness in Theorem~\ref{thm:complexity} concerns
+circuit inputs only.
+
+\subsection{Rank with a polynomial-space entry procedure}
+
+We give the space accounting, since evaluating an entry may itself
+take polynomial space. For related results on determinant vanishing
+with circuit or decision-diagram descriptions see Grenet, Koiran and
+Portier~\cite{GKP} and Lohrey and Schmidt-Schau\ss{}~\cite{LS}.
+We use a weighted rank calculation following Mulmuley~\cite{Mulmuley}
+and a power series version of the characteristic polynomial recursion
+of Berkowitz~\cite{Berkowitz}.
+
+\begin{lemma}\label{lem:entry-rank}
+Suppose $B$ is a binary $p\times q$ matrix, $N=p+q\ge 1$, and an
+entry can be computed in space $s$. Given $p,q$, its rank can be
+computed in deterministic space $s+O(\log^2(N+1))$.
+\end{lemma}
+
+\begin{proof}
+Over $\F[y]$ define
+\[
+ H=\operatorname{diag}(y,y^2,\ldots,y^N)
+   \begin{pmatrix}0&B\\ B^{\mathsf T}&0\end{pmatrix}.
+\]
+We claim that $\deg_x\det(I+xH)=2\operatorname{rank} B$.
+Expand the coefficient of $x^k$ as a sum of
+principal minors of order $k$. The zero diagonal blocks force every
+nonzero term to select equally many row and column indices of $B$.
+For sets $I_0,J_0$ of size $j$ the contribution at $k=2j$ is
+\[
+ y^{\sum_{i\in I_0}i+\sum_{\ell\in J_0}(p+\ell)}
+ \det(B[I_0,J_0])^2 .
+\]
+Write $r=\operatorname{rank} B$. No $j>r$ contributes. At $j=r$
+the nonzero terms correspond to all pairs of a row basis and a
+column basis. Indeed, restriction to basis columns preserves row
+independence since all other columns are linear combinations of them.
+
+Each side has a unique basis of minimum index sum. Scanning rows in
+order and keeping each independent row, the $k$th selected index is
+the first prefix length of rank $k$. It is at most the $k$th index
+in any row basis listed in increasing order, and some inequality
+is strict for every different set of basis rows. The same holds for columns. Thus the least power of $y$ at
+$x^{2r}$ occurs exactly once and survives in characteristic two.
+This includes the empty minor when $r=0$.
+
+\smallskip
+\noindent\emph{Evaluating one coefficient.}
+Work modulo $x^{N+1}$. Let $H_i$ be the trailing principal submatrix
+starting at $i$, with $H_{N+1}$ empty. Write
+\[
+ H_i=\begin{pmatrix}a_i&u_i\\v_i&H_{i+1}\end{pmatrix},
+ \qquad
+ F_i=1+xa_i+\sum_{k=0}^{N-2} x^{k+2}u_i H_{i+1}^k v_i .
+\]
+In the truncated ring $(I+xH_{i+1})^{-1}=\sum_{k=0}^N x^k H_{i+1}^k$.
+Eliminating the top right block gives
+$\det(I+xH_i)=F_i\det(I+xH_{i+1})$. Thus the desired determinant
+is $\prod_{i=1}^N F_i$ in this ring, with empty determinant one.
+The scalar correction vanishes if the trailing block is empty.
+Every term of $x$-degree $a$ uses $a$ entries of $H$, so the required
+$y$-degrees are at most $N^2$.
+
+Recursing through all $N$ eliminations in sequence would give too
+deep a stack. Instead, let $Q_{ij}=\prod_{\ell=i}^j F_\ell$.
+For $i<j$ take $m=\lfloor(i+j)/2\rfloor$ and compute
+\[
+ [x^a y^b]Q_{ij}=
+ \sum_{c=0}^a\sum_{h=0}^b
+ \bigl([x^c y^h]Q_{im}\bigr)
+ \bigl([x^{a-c}y^{b-h}]Q_{m+1,j}\bigr).
+\]
+The two coefficients in each summand are evaluated in succession,
+keeping only the bit from the first call while computing the second.
+At a single factor the terms of $x$-degree zero and
+one are immediate. For $a\ge 2$ use $k=a-2$, loop over the two
+intermediate indices of $u_i H_{i+1}^k v_i$, and split $b$ among
+the three entries. For an entry of a power, split $k$ into its floor
+and ceiling halves and sum over one intermediate index and all splits
+of the requested $y$-degree. The base cases are the identity and
+$H_{i+1}$ itself. At a leaf the original row index determines the
+power of $y$ and one query to $B$ suffices for the bit.
+
+Both bisections together have depth $O(\log(N+1))$. A frame holds a
+constant number of counters bounded by $(N+1)^2$ and a constant number
+of bits. Each coefficient thus uses $O(\log^2(N+1))$ working bits
+in addition to one reusable entry workspace. Scan $0\le a\le N$ and
+$0\le b\le N^2$ and take half the largest $a$ giving a nonzero
+coefficient.
+\end{proof}
+
+Apply Lemma~\ref{lem:entry-rank} to $A$ and to $A$ with $e$ appended.
+Since $\log(N+1)=O((d+1)^2)$ and $d\le n$, the rank comparison fits in
+deterministic polynomial space. With a read-only truth table, the
+same algorithm uses space polynomial in $d+1$ because one lookup
+requires only a position counter. This space bound and the earlier
+time bound for tables concern separate algorithms.

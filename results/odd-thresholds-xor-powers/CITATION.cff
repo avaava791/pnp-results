@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite this research manuscript and its accompanying verification code."
+title: "Odd thresholds for parity certificates of XOR powers"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-26"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/odd-thresholds-xor-powers"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - Boolean functions
+  - parity kill number
+  - affine restrictions
+  - PSPACE-completeness
+  - Lean 4
+references:
+  - type: unpublished
+    title: "Equality in parity certificates for XORs of Boolean functions"
+    authors:
+      - name: "avaava791"
+    year: 2026
+    version: "0.1.0"
+    url: "https://github.com/avaava791/pnp-results/tree/main/results/xor-parity-certificates"
+preferred-citation:
+  type: unpublished
+  title: "Odd thresholds for parity certificates of XOR powers"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/odd-thresholds-xor-powers"

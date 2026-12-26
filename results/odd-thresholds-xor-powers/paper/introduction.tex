@@ -1,0 +1,181 @@
+\section{Introduction}
+
+Take two copies of a Boolean function and equate their inputs bit by
+bit. The two outputs cancel. With an odd number of copies this pairing
+leaves one input unaccounted for. Can equations involving many blocks
+at once close the gap? We show that they can, and that the first time
+they do so may require more copies than there are entries in the truth
+table, by a superpolynomial factor.
+
+\subsection{The two costs}
+
+A \emph{flat} is a nonempty affine subspace over $\F$. For
+$f\colon\F^d\to\F$ and $j\ge1$ let
+\[
+ f^{\oplus j}(x_1,\ldots,x_j)=\sum_{i=1}^j f(x_i),
+ \qquad
+ \begin{aligned}
+ a_f(j)&=\min\{\codim P:f^{\oplus j}|_P\text{ is affine}\},\\
+ C_f(j)&=\min\{\codim P:f^{\oplus j}|_P\text{ is constant}\}.
+ \end{aligned}
+\]
+Here $P\subseteq(\F^d)^j$ can be anywhere in the product. Its codimension
+is the number of independent parity equations defining it. Constants
+are affine and either constant is allowed. In particular $C_f(j)$ is
+the parity kill number of the scalar output $f^{\oplus j}$.
+
+Put $\alpha_f=a_f(2)$. Lemma~\ref{lem:flags} will show that
+\[
+      j\alpha_f/2\le a_f(j)\le C_f(j)\le a_f(j)+1,
+      \qquad a_f(2i)=i\alpha_f.
+\]
+The last inequality in the chain follows by fixing the affine bit if
+it varies. For odd $j$ one may pair all but one copy and fix the remaining
+input. Both costs per copy therefore converge to $\alpha_f/2$ with error
+$O(d/j)$. We study the first \emph{exact} equality at odd multiplicity.
+For $R\in\{a,C\}$ define
+\[
+ \begin{aligned}
+ L_R(f)&=\min\{j\ge 1:j\text{ odd},\ 2R_f(j)=j\alpha_f\},\\
+ M_R(d)&=\max\{L_R(f): f\colon\F^d\to\F,\ L_R(f)<\infty\}.
+ \end{aligned}
+\]
+An empty minimum is infinite. Constant functions make the maximum
+nonempty. For instance a nonconstant linear function has $L_a=1$ and
+$L_C=\infty$. Once there is an odd equality for a convention, it
+persists at every larger odd multiplicity by adjoining optimal pairs.
+For constant output the existence of such a pair will also follow from
+Lemma~\ref{lem:flags}.
+
+\subsection{Results}
+
+\begin{mainthm}[Extremal growth]\label{thm:growth}
+For each $R\in\{a,C\}$,
+\[
+ \frac{d^2}{36}-O(d\log d)\ \le\ \log_2 M_R(d)\
+ <\ \left\lfloor\frac{(d+1)^2}{8}\right\rfloor+3 .
+\]
+In particular $M_R(d)=2^{\Theta(d^2)}$. The lower bound holds even for
+polynomial-size nonuniform circuits with $L_a=L_C<\infty$.
+\end{mainthm}
+
+The exponent comes from the number of ways a subspace can sit inside
+the input space. For the upper bound, we associate a binary vector to
+each type of optimal restriction. An odd equality is equivalent to a
+zero sum of an odd number of these vectors. The key step rules out
+cancellation through arbitrary linear changes across blocks, after a
+minimality choice. Many flats represent the same type, and counting the
+affine sections of each type improves the exponent.
+
+For the lower bound, a single set of pointwise tests supports a distinct
+optimal flat for every binary $m\times m$ matrix. The matrices serve as
+vertices of a graph. A small list of additional tests implements a binary
+counter on their entries, yielding an odd cycle of length $2^{m^2+1}+1$
+on inputs of width $6m+O(\log m)$. The proof must account for
+\emph{all} optimal projections, including ones a proposed witness might
+use to bypass the counter.
+
+\begin{mainthm}[Circuit complexity]\label{thm:complexity}
+Let $F$ be given by a Boolean circuit with explicit input gates and let
+$n$ be its binary description length. For either $R\in\{a,C\}$,
+\begin{enumerate}
+\item deciding whether $L_R(F)<\infty$ is $\PSPACE$-complete under
+deterministic polynomial-time many-one reductions,
+\item given a binary integer $K$, deciding $L_R(F)\le K$ is
+$\PSPACE$-hard even under the promise $L_a(F)=L_C(F)<\infty$,
+\item there exists a fixed $\varepsilon>0$ such that, under the same
+promise, computing in deterministic polynomial time a positive binary
+rational $Z$ satisfying
+\[
+             2^{-n^\varepsilon}L_R(F)\le Z\le 2^{n^\varepsilon}L_R(F)
+\]
+would imply $\PT=\PSPACE$.
+\end{enumerate}
+\end{mainthm}
+
+The decision upper bound uses rank with polynomial-space entry
+access. For hardness we replace the counter by a computation. A
+probabilistic existence proof for the Boolean tables would leave a gap
+in a uniform reduction. We make the seed an input, force every optimal
+projection to choose a successful seed, and ensure that different seeds
+cannot create spurious matches. The length of a shortest odd witness
+then recovers the first hitting time up to a fixed affine change for
+positive times.
+
+\subsection{Related work}
+
+Parity complexity and the parity kill number were studied
+in~\cite{ZS,ODonnell}. The even-copy diagonal appears explicitly in
+O'Donnell et al.~\cite[\S6]{ODonnell}. For general block composition,
+see also Iyer and Whitmeyer~\cite[Theorem 4.9]{IW}. Composition lower
+bounds by themselves do not say when an odd power first attains the
+two-copy rate. The direct-sum theorem of Besselman
+et al.~\cite[Appendix A.1]{Besselman} concerns certificates at a hardest
+prescribed input for a tuple of outputs. Here one chooses the flat and
+requires a single XOR bit to simplify.
+
+For a single block the dimensions $d-C_f(1)$ and $d-a_f(1)$ are the
+normality and weak normality parameters, respectively
+\cite{Charpin,Canteaut,PMP}. A close structural precedent is Leander's
+characterization of normal direct sums of two bent functions via normal
+extensions and isomorphic or complementary cores
+\cite[Theorem 4.4]{Leander}, see also~\cite{Carlet}.
+Chapter~4 of~\cite[p.~30]{Leander} uses subspaces through the origin.
+To apply its Corollary~4.13 to our translated flats we need a common
+point at which to translate the two summands.
+
+\begin{proposition}[Bent functions]
+If $f$ is bent, then $L_C(f)\in\{1,\infty\}$.
+\end{proposition}
+\begin{proof}
+For a bent function $B$ on $b$ bits all Walsh coefficients
+$W_B(s)=\sum_x(-1)^{B(x)+s\cdot x}$ have magnitude $2^{b/2}$.
+Expanding the indicator of a flat gives
+\[
+ \sum_{x\in c+U}(-1)^{B(x)}
+ =\frac{1}{|U^\perp|}\sum_{s\in U^\perp}(-1)^{s\cdot c}W_B(s).
+\]
+Thus a constant flat has dimension at most $b/2$. The same bound
+holds for affine output, since an affine bit on a flat extends to the
+ambient space and adding it preserves bentness. Walsh coefficients
+multiply under direct sums, so the diagonal gives $\alpha_f=d$.
+
+Two flats attaining magnitude $2^{b/2}$ in the display must intersect.
+Indeed, for each such flat all summands in the average equal $W_B(0)$.
+For flats $c+U,c'+U'$ this makes $c+c'$ orthogonal to
+$U^\perp\cap(U')^\perp$, hence a member of $U+U'$.
+
+Suppose $2j+1$ attains constant equality with $j\ge1$. Set
+$B=f\oplus g$ where $g=f^{\oplus 2j}$, and let $J$ be the paired
+diagonal of $g$. The flat $\F^d\times J$ has sign sum $2^{jd}W_f(0)$,
+of extremal magnitude. The constant witness has half the ambient
+dimension and thus meets this flat at some $(u,v)$. After translation
+by $(u,v)$ the witness is linear and $g(v+\cdot)$ still vanishes on
+$J$. Corollary~4.13 of~\cite{Leander} now forces $f(u+\cdot)$ to be
+constant on a linear subspace of dimension $d/2$. Translating back
+gives $L_C(f)=1$.
+\end{proof}
+
+Earlier notes by the author~\cite{Spectra,Upper} developed the two-copy
+bound, an exponential example and a finite upper bound. We include the
+needed arguments here. The matrix construction, the count by affine
+sections and the uniform circuit reduction give the quantitative and
+computational results above. Graphs of linear maps are familiar in
+subspace coding~\cite{Silva}, and first differences on affine sources
+occur in directional affine extractors~\cite{Gryaznov}. We use pointwise
+constraints to force entire matrix graphs, together with separation
+tests for their restrictions.
+
+Succinct representations can change the complexity of graph problems
+\cite{GW,PY,BLT}. A directly relevant result of Karakashian and
+Hen~\cite[Corollary 10]{KH} is $\PSPACE$-completeness of bipartiteness
+for transition graphs of geometrically local Hamiltonians. Our reduction
+has to preserve the shortest odd length through an additional encoding
+by the optimal restrictions of one Boolean circuit. We give the
+transition and length arguments explicitly. Encoding a computation by
+a succinctly described configuration graph and computing a rank with
+polynomial-space entry access are standard techniques, and we claim
+no novelty for them. The problem-specific part is forcing every optimal
+restriction of one function to be an intended edge, also when the
+parity equations mix all copies and different copies use different
+seeds.

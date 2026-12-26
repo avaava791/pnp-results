@@ -1,0 +1,263 @@
+\section{Realizing the graph by optimal restrictions}\label{sec:construction}
+
+We give a construction that also permits a polynomial list of tags
+testing specified entries and applying fixed shears, together with
+identity and the two special tags selecting fixed matrices. We use
+\[
+ h=20+\lceil\log_2((m+2)^{10})\rceil,\qquad b=2h+2,\qquad
+ q=m+b,\qquad d=6q.
+\]
+More generally the proof works for $h\ge3$, even $b\ge2h+2$,
+at most $2^{b/2}$ tags and $20d(h+1)<2^{h-3}$.
+
+\subsection{Inputs and tables}
+
+Identify binary words of the specified widths with field elements by
+fixed linear coordinates. Give each tag a distinct index
+$z\in\mathbb F_{2^{b/2}}$ and choose a binary linear injection
+$\iota\colon\mathbb F_{2^{b/2}}\to\mathbb F_{2^b}$.
+Let $E$ be the set of inputs satisfying all the following conditions.
+
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Field & Bits & Condition for membership in $E$\\
+\midrule
+Tag & $b$ & $(z,z^3)$ for a listed index $z$\\
+Auxiliary words & $2b$ & $(r,\iota(z)r)$ for $r\in\mathbb F_{2^b}$\\
+Core & $4m$ & \eqref{eq:core} and the chosen tag's tests\\
+Endpoint pads & $2b$ & One free $b$-bit word per endpoint\\
+Other coordinates & $2m+b$ & Free\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The tag set contains no affine plane. Projection to $z$ would preserve
+its dimension, but the mixed second difference of the cube in two
+independent directions $a,c$ is $ac(a+c)\ne0$. The auxiliary subspaces
+at two different indices intersect only in zero by injectivity of
+$\iota$.
+
+Use three Boolean tables $A_S,A_R,A_W$ on $2m+b$ bits. At a point
+in $E$ define $f$ to be the sum of the two indicated tables, evaluated
+on the transformed core endpoints with their respective pads. The
+colors on an edge are distinct. Off $E$ use a separate table on the
+entire $d$-bit input. At a single tag with a dimension-$2m$ rectangle,
+freeing all pads, auxiliary and other free coordinates gives a
+dimension-$4q$ flat, called an \emph{edge flat}. Its two endpoint
+arguments vary independently over $q$-dimensional spaces. The remaining
+$2q$ directions are ignored. A label includes the full pad space, which
+is identical for all occurrences of that label.
+
+\subsection{Four local tests}\label{sec:tests}
+
+For a space of directions $U$ let $\Delta_U$ be the product of first
+differences along a basis. Equivalently, $\Delta_U f(x)$ is the sum of
+$f$ over $x+U$. A choice of tables is \emph{successful} if it passes
+the following tests.
+\begin{enumerate}
+\item On every $h$-flat of a color table, the third difference in
+any three independent internal directions is nonzero somewhere.
+\item For distinct colors $i,j$, affine injections $X,Y$ of $\F^h$
+into the two argument spaces, and arbitrary ambient shifts $(a,c)\ne(0,0)$,
+the function
+\[
+       t\longmapsto (\Delta_a A_i)(X(t))+(\Delta_c A_j)(Y(t))
+\]
+is nonconstant.
+\item For such injections, now allowing equal colors, if $i\ne j$
+or $X\ne Y$, then $A_i\circ X+A_j\circ Y$ is not affine.
+\item For every $h$-flat $H$ disjoint from $E$ and every ambient
+direction space $U$ of dimension one or three, $\Delta_U f$ is
+nonconstant on $H$. The translates used here may enter $E$.
+\end{enumerate}
+
+Test 1 extends to larger flats by extending the given directions to an
+$h$-space. In particular a second difference in independent internal
+directions cannot vanish identically. Test 2 applies to two affine
+maps of a common parameter space if both ranks are at least $h$.
+Choose directions successively, each time avoiding the two inverse
+images of the spans already chosen. Two proper linear subspaces cannot
+cover the parameter space. By Test 3 two different endpoint labels
+cannot become equivalent under an affine bijection and addition of
+an affine output bit. Indeed restrict a proposed equivalence to an
+$h$-flat containing a point where the colors or arguments differ.
+
+For Test 4 we need a large exterior slice. Let a flat of dimension at
+least $3q$ contain a point outside $E$. Keep the tag and $(u,s)$ at
+their values there, losing at most $b+2m$ dimensions. A failure of
+the quadratic equation can now be retained by one linear equation.
+A failed axis implication or entry test can be retained by fixing at
+most $m+1$ bits. A failed auxiliary or linear condition needs at most
+one equation, and an unlisted tag needs none. Preserving any one
+violation leaves at least
+$3q-b-2m-(m+1)=2b-1\ge h$ dimensions outside $E$. In particular
+Test 4 works on the whole input space, since some tags are absent.
+
+\begin{lemma}\label{lem:tables}
+Successful tables exist. For the stated default parameters they can be
+evaluated by polynomial-size nonuniform circuits.
+\end{lemma}
+\begin{proof}
+First take independent uniform bits at all table addresses. For a
+specified failure of Test 1 there are $2^{h-3}$ independent coset
+sums required to be zero. In Test 2 each row $t$ uses at most four
+bits after cancellations, with at least one remaining. An address
+occurs in at most two rows by injectivity and the distinct colors.
+Greedily choosing a row and deleting it and all conflicting rows
+leaves at least $2^h/5$ rows on disjoint addresses. In Test 3 at
+least half the rows have different addresses, since the equalizer of
+two different affine maps is empty or a proper flat. Each nonempty
+row conflicts with at most two others, leaving at least $2^{h-1}/3$
+disjoint rows. For Test 4 choose one point per coset of $U$ meeting
+$H$. At least $2^{h-3}$ disjoint cosets remain, each containing a
+fresh exterior bit, even conditional on the interior entries used.
+
+In each case a particular failure, including any claimed constant or
+affine target, has probability at most $2^{-2^{h-3}}$. There are at most
+$2^{20d(h+1)}$ descriptions. Two affine maps take at most $2d(h+1)$
+bits, three ambient directions take $3d$, the correction at most
+$h+1$, and test and color choices fit in eight further bits.
+The union bound applies. For the default values,
+$h\le21+10(m+1)$ gives $d\le200(m+2)$ and $h+1\le20(m+2)$.
+Hence $20d(h+1)\le80000(m+2)^2<2^{17}(m+2)^{10}\le2^{h-3}$.
+The tag capacity also exceeds $m^2+3$.
+
+Each test uses at most $K=16\cdot 2^h$ addresses, counting both
+interior lookups for a translate in Test 4. Encode addresses with
+table prefixes in a field of binary dimension between $d+3$ and
+$2(d+3)$. Evaluate a polynomial of degree below $K$ with independent
+uniform coefficients and take a fixed nonzero binary linear functional.
+Interpolation gives the required independence on any set of at most
+$K$ distinct addresses. Thus some coefficient list succeeds. For the
+default parameters $K$ is polynomial in $m$, as are the bit costs of
+field operations and the tag tests. The coefficients can be hardwired.
+\end{proof}
+
+\subsection{Classification of optimal projections}
+
+\begin{lemma}\label{lem:classify}
+For successful tables, $\score_f(P)\le 6q$ on every flat. Equality
+holds exactly on the whole domain and the edge flats. In each case
+the slope is zero. In particular $\alpha_f=d$.
+\end{lemma}
+\begin{proof}
+Dimensions below $3q$ give strict inequality immediately. If a larger
+flat meets the exterior, Test 4 on the exterior slice excludes every
+nonzero constant-difference direction. Only the whole input reaches
+equality in this case.
+
+Suppose $P\subseteq E$ lies at one tag. Let $s$ be the dimension of
+the joint image in the two endpoint arguments, $a,c$ their individual
+ranks, and $k$ the dimension of the joint kernel. Then
+$k\le2q$ and $s\le2m+2b=2q$ by Lemma~\ref{lem:rectangle} and the
+invertible endpoint changes. We claim
+\[
+                   \score_f(P)\le 2k+2q .
+\]
+If $a,c\ge h$, Test 2 forces every constant-difference direction
+into the kernel. The kernel directions all have zero difference, so
+the score is $s+2k$. If $a<h\le c$, the projection of $D_f(P)$
+to the first endpoint has kernel of dimension at most $k$.
+Indeed a nonzero remaining shift of the second endpoint would have
+constant difference on its image, contrary to Test 1. Thus
+\[
+ \score_f(P)\le (k+a+c)+(k+a)
+ \le 2k+2(h-1)+2m+b < 2k+2q .
+\]
+The opposite case is symmetric. If both ranks are small, the bound
+$2(k+a+c)<2k+2q$ suffices. Equality at $6q$ now requires
+$s=k=2q$. Such a projection contains all ignored directions, its core
+has dimension $2m$, and both pads are freely available. These are
+precisely the edge flats, each of which attains equality.
+
+Finally a flat inside $E$ can meet at most two tags. If it meets two,
+slicing to one loses one dimension and at most one dimension of the
+old constant-difference space. Directions preserving the tag have
+auxiliary components in both slope spaces and hence zero auxiliary
+component. The slice therefore has kernel dimension at most $2q-b$.
+The original score is at most $2+2q+2(2q-b)<6q$. The two-copy formula
+proves the assertion about $\alpha_f$.
+\end{proof}
+
+\subsection{From arbitrary equations to edges}
+
+Call a list of edges \emph{balanced} if every vertex has even degree,
+counting repetitions. For a family of successful choices with the
+same tags, assume that distinct endpoint labels remain inequivalent
+up to affine input bijections and affine output corrections across
+choices. Test 3 suffices for a family of size one.
+
+\begin{proposition}\label{prop:encode}
+An affine equality on any list of $j$ functions from such a family
+implies the existence of a balanced list of $j$ edges. Conversely a
+balanced list of length $j$ gives a constant equality on $j$ copies
+of any one function from the family.
+\end{proposition}
+\begin{proof}
+Keep the list of functions fixed and minimize total projection
+dimension over its affine equality witnesses. Lemmas~\ref{lem:flags}
+and~\ref{lem:classify} leave only whole domains and edge flats.
+A whole domain has no nonzero constant-difference direction, so its
+residual is the function itself. An identity edge flat has codimension
+$2q$ and $2q$ independent value-preserving directions. The proper-flat
+exclusion of Lemma~\ref{lem:pairing} rules out the whole domain.
+Equivalently, cutting a whole projection to this edge costs $2q$
+dimensions and the ignored directions restore all of them.
+
+On an edge the residual is the sum of two endpoint restrictions.
+Each is indecomposable. A split would give two independent directions
+with identically zero mixed second difference, contradicting Test 1
+after extending to three directions. Lemma~\ref{lem:pairing} pairs these
+parts, and label separation forces each pair to have the same vertex.
+This proves balance for the full list of edges. No assumption was made
+on the supports of the original parity equations.
+
+Conversely pair the incidences at each vertex. Use a common free
+$q$-bit argument for each matched pair. A common choice of tables
+makes the paired values cancel. The product structure gives an
+injective parametrization with $qj$ argument dimensions and $2qj$
+independent ignored dimensions. Its constant output is zero and
+its codimension is $3qj=j\alpha_f/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:growth}]
+On a simple cycle, even degree forces every edge multiplicity to have
+the same parity. For an odd list all are odd, and taking each edge
+once suffices. Applying Proposition~\ref{prop:encode} to the cycle in
+Section~\ref{sec:matrices} gives
+\[
+           L_a(f)=L_C(f)=2^{m^2+1}+1,\qquad d=6(m+b).
+\]
+For any sufficiently large input width $d$, choose the largest $m$
+with $6(m+b(m))\le d$ and append unused bits. Projecting away unused
+coordinates cannot increase the codimension and taking a full inverse
+image preserves it. Both costs are unchanged. Since $b(m)=O(\log m)$,
+maximality gives $m=d/6-O(\log d)$. Lemma~\ref{lem:tables} gives the
+circuit size claim, and Proposition~\ref{prop:upper} gives the upper
+bound.
+\end{proof}
+
+\begin{example}[A finite parameter choice]\label{ex:1024}
+Take $m=124$, $h=22$, $b=46$. The construction uses $15\,379$ tags,
+well within capacity, and
+$20\cdot1020\cdot23=469\,200<524\,288=2^{19}$. The resulting
+$1\,020$-bit function has $\alpha_f=1\,020$ and both thresholds
+$2^{15377}+1$.
+
+To keep the half-width benchmark while reaching $1\,024$ bits, add
+$y_1z_1+y_2z_2$ on fresh variables. Here is the exact padding argument,
+related to~\cite[Lemma 25]{Canteaut}. For any bit $g(x)$, adding $yz$
+increases either one-block cost by one. One direction follows by
+setting $y=0$. For the other, consider a witness of dimension $s$ for
+$g(x)+yz$. If its projection to $(y,z)$ has dimension at most one,
+fix that projection at a loss of at most one dimension. Otherwise
+a pure $z$ direction would have varying derivative $y$, impossible for
+affine output. Cut to $y=0$ and project injectively to $x$.
+In either case $g$ has a witness of dimension at least $s-1$.
+
+On $j$ copies this operation applied to the $2j$ fresh pairs increases
+the cost by $2j$. Thus the padded function has $\alpha=1\,024$ and
+both thresholds $2^{15377}+1$. This is an existence statement. The
+proof does not produce a specific successful coefficient list.
+\end{example}

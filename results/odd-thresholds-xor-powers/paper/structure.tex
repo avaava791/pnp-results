@@ -1,0 +1,294 @@
+\section{Structure of equality witnesses}\label{sec:structure}
+
+We first allow a list of different functions, possibly of different widths.
+
+\subsection{The two-copy bound}
+
+For $u$ in the direction space of a flat $P$, write
+$\Delta_u f(x)=f(x+u)+f(x)$ and put
+\[
+ D_f(P)=\{u\in\operatorname{dir}P:\Delta_u f\text{ is constant on }P\},
+ \qquad
+ \score_f(P)=\dim P+\dim D_f(P).
+\]
+Composing translations shows that $D_f(P)$ is a subspace and that the
+constant values define a linear functional $\lambda_P$ on it. We call
+$\lambda_P$ the slope, with $f$ understood.
+
+\begin{lemma}[Two flags]\label{lem:flags}
+For a function on $d$ bits,
+$\alpha_f=a_f(2)=2d-\max_P\score_f(P)$.
+If $\sum_i f_i(x_i)$ is affine on a flat $Z$ in the product of the
+input spaces, then
+\[
+  2\codim Z\ \ge\ \sum_i\alpha_{f_i}.
+\]
+At equality, each projection $P_i$ of $Z$ maximizes $\score_{f_i}$.
+The directions of $Z$ supported on input block $i$ alone project there
+onto exactly $D_{f_i}(P_i)$. If the sum is constant on $Z$, all these
+slopes vanish.
+\end{lemma}
+
+\begin{proof}
+Write $Z=x+W$ and order the coordinates arbitrarily. Let $L_i$ be the
+image in coordinate $i$ of the vectors of $W$ vanishing after $i$.
+Define $R_i$ using the vectors vanishing before $i$. Taking kernels
+along the prefix and suffix filtrations gives
+$\sum_i\dim L_i=\dim W=\sum_i\dim R_i$.
+For $u\in L_i$ and $v\in R_i$, the two lifts can have common support
+only at $i$. Their mixed second difference of the sum vanishes on $Z$.
+Thus $\Delta_u\Delta_v f_i=0$ everywhere on $P_i$.
+
+For $w\in L_i\cap R_i$, the function $\Delta_w f_i$ is invariant
+under translations by either space. In particular it is constant on
+$Q_i=x_i+(L_i+R_i)$. Consequently
+\[
+ \dim L_i+\dim R_i
+ =\dim Q_i+\dim(L_i\cap R_i)
+ \le\score_{f_i}(Q_i)\le\max_P\score_{f_i}(P).
+\]
+Summing proves the bound with $2d_i-\max_P\score_{f_i}(P)$ in place
+of $\alpha_{f_i}$, where $d_i$ is the width of $f_i$. For two copies
+of $f$, the flat of pairs $(z,z+w)$ with $z\in P$ and $w\in D_f(P)$
+has dimension $\score_f(P)$ and sum $\lambda_P(w)$. This gives the
+reverse bound for the pair and proves the formula for $\alpha_f$.
+
+At equality every local inequality is tight in every order. Putting
+$i$ first gives $R_i=\operatorname{dir}P_i$, and $L_i$ consists of the
+directions available in that coordinate alone. Hence $Q_i=P_i$ and
+$L_i=D_{f_i}(P_i)$. A constant sum is unchanged along every such direction.
+\end{proof}
+
+Repeating an optimal pair gives $a_f(2j)=j\alpha_f$. If any positive
+number of copies attains the common lower bound with constant output,
+the last assertion and the pair construction give $C_f(2)=\alpha_f$
+as well. Also $\alpha_f\le d$ by the diagonal.
+
+\subsection{Residual functions and minimal projections}
+
+Fix the output convention $R\in\{a,C\}$. An \emph{equality witness}
+for a list is a flat with the required output and codimension
+$\frac12\sum_i\alpha_{f_i}$. Call a flat $P$ for $f$ \emph{eligible}
+if it maximizes $\score_f$ and, for $R=C$, has zero slope.
+Choose an origin in $P$ and a complement to $D_f(P)$ in its direction
+space. In the resulting coordinates,
+\[
+             f|_P(x,y)=g_P(x)+\lambda_P(y),\qquad y\in D_f(P).
+\]
+We call $g_P$ the \emph{residual} of $P$. Two functions have the same
+\emph{type} if an affine bijection of their domains makes their sum
+affine for $R=a$, or constant for $R=C$. The type of $g_P$ is independent
+of the choices. Changing the affine section of the quotient adds the
+slope evaluated on an affine map, which is zero for $R=C$.
+
+Split each residual into a sum of functions on independent groups of
+coordinates, allowing invertible affine changes of input. Equivalently,
+a split at an origin uses a direct sum $X=U\oplus V$ of nonzero spaces
+such that $g(u+v)=g(u)+g(v)+g(0)$ for all $u\in U$, $v\in V$.
+Continue until every positive-width part is indecomposable. Constants
+can be ignored, and a zero-width residual contributes no parts.
+
+\begin{lemma}[Pairing]\label{lem:pairing}
+Among equality witnesses for a fixed list and output convention, choose
+one with minimum sum of projection dimensions. For any such splitting
+of its residuals, the parts can be paired by type. Moreover, neither
+a residual nor one of its parts can have a proper flat of codimension
+$t>0$ with $t$ independent internal translations preserving its value
+throughout the flat.
+\end{lemma}
+
+\begin{proof}
+Write $s_i=\dim P_i$, $u_i=\dim D_{f_i}(P_i)$ and $r_i=s_i-u_i$.
+By Lemma~\ref{lem:flags}, the witness contains all the $D_{f_i}(P_i)$
+directions independently. Quotienting them out leaves a flat $Y$ of
+dimension $\frac12\sum_i r_i$, since $2\dim Z=\sum_i(s_i+u_i)$.
+Its projections onto individual residual spaces are surjective and the
+residual sum has the required output property by taking a section.
+No nonzero direction of $Y$ is supported on just one residual. Indeed
+one could lift it and cancel the other components using the independent
+directions, contradicting Lemma~\ref{lem:flags}. Surjectivity onto each
+part and the absence of single-part directions follow as well.
+
+Suppose a residual or part has the proper flat in the statement.
+Cutting $Y$ to that flat costs precisely $t$ dimensions by surjectivity.
+Adjoin the $t$ preserving directions supported on that factor alone.
+They are independent modulo the cut direction space. The output is
+unchanged along them, so the affine or constant output extends to the
+enlarged flat. Restore all the $D_{f_i}(P_i)$ directions freely. No projection
+has grown beyond its original flat and the affected projection has
+strictly decreased. This contradicts minimality.
+
+Every residual $g$ of width $b$ satisfies
+\begin{equation}\label{eq:residual-score}
+             \dim Q+\dim D_g(Q)\le b
+             \qquad\text{for every flat }Q.
+\end{equation}
+A violation would lift to a higher score on the original input by
+restoring its $u_i$ free coordinates, adding at least $2u_i$ to the
+left side. Every part satisfies the same bound with its own width,
+by taking the product with the full spaces of the other parts.
+
+Consider a part $g$ on a space $X$ of dimension $b$. Suppose $H\le X$
+has codimension $t>0$, and $I\le H$ has dimension $t$ with
+$\Delta_w g$ constant on each coset of $H$ for every $w\in I$.
+The slopes give a map $X/H\to I^*$. Two distinct cosets with the same
+slope would have an affine union of dimension $b-t+1$ over $\F$,
+with all $t$ directions still of constant difference. This contradicts
+\eqref{eq:residual-score}. The map is therefore injective, hence bijective
+since both sets have size $2^t$. The coset of zero slope contradicts
+the proper-flat exclusion just proved.
+
+It follows that some third difference of $g$ is nonzero somewhere.
+Otherwise for any $w\ne0$ the first difference $\Delta_w g$ would be
+affine, since all its second differences vanish. It is nonconstant by
+\eqref{eq:residual-score} on $X$. Its linear part has a hyperplane
+kernel containing $w$ by periodicity. Taking that kernel for $H$ and
+the span of $w$ for $I$ gives the excluded case $t=1$.
+
+Now apply the two flags to the parts of $Y$ in any order.
+For each part the left and right spaces $L,R'$ have dimensions summing
+to at most its width by \eqref{eq:residual-score}. All these bounds
+are equalities since the widths sum to $2\dim Y$. The mixed differences
+vanish everywhere on $X$ by surjectivity. For $H=L+R'$ and $I=L\cap R'$
+we have $\codim H=\dim I$, and every $\Delta_w g$ for $w\in I$ is
+constant on each coset of $H$. The preceding argument forces $I=0$.
+Thus $X=L\oplus R'$. If both summands were nonzero, the mixed identities
+would split $g$. In every order exactly one side is full at each part.
+
+Fix one order. Put the parts with full right space in $A$ and the
+others in $B$. Projection of $Y$ onto $A$ is injective, since the first
+nonzero component of a direction supported on $B$ would give a nonzero
+right space there. The last nonzero component proves injectivity onto
+$B$ as well. The sum of right dimensions is $\dim Y$, so the product of
+the spaces indexed by $A$ has dimension $\dim Y$. The left dimensions give
+the same statement for $B$. Hence $Y$ is the graph
+of an affine isomorphism from $A$ to $B$, with linear part $M$.
+
+For a nonzero block $M_{ji}$, order the parts starting with
+$A\setminus\{i\}$, then $j$, then $i$. The right spaces at $j$ and $i$
+are respectively the image and kernel of $M_{ji}$. Indeed the preceding
+source coordinates vanish and passing $j$ imposes precisely the kernel
+condition. Since the block is nonzero, its image is full and its kernel
+must be zero. Hence the block is an isomorphism.
+If row $j$ has two nonzero blocks, vary the two source coordinates
+separately on the graph, and take a third direction varying only $j$
+on the target side via the inverse map. On the source side the first two
+directions have disjoint supports. On the target side their supports can
+meet the third
+only at $j$. The three components there can be prescribed arbitrarily by
+the block isomorphisms and the inverse graph map.
+The third difference of the total output then forces every third
+difference of part $j$ to vanish throughout its domain, a contradiction.
+Surjectivity now forces exactly one nonzero block per row and prevents two
+rows from using the same column. Injectivity rules out an unused column.
+Varying one matched pair with all other coordinates
+fixed proves equality of its two types.
+\end{proof}
+
+\begin{example}
+Minimality is essential. For $f(x,y)=xy$ the maximum score is two,
+so $\alpha_f=2$. The points $((a,t),(a+b,t),(b,t))$ give a constant
+equality witness on three copies. Its projections are full, with three
+indecomposable residuals. Setting the second bit of each copy to zero
+gives an equality witness with smaller projections.
+\end{example}
+
+\subsection{Odd dependence and counting}
+
+Fix $f$ and write $\alpha=\alpha_f$. Let $L_R(f)$ be the least positive
+odd $j$ with $2R_f(j)=j\alpha$, or infinity if none exists.
+For each eligible residual type choose a representative and fix one
+full splitting into indecomposable parts. These choices can be transported
+to every flat of the same type.
+An affine output correction splits into linear corrections on the
+parts and a constant, and the constant-output convention allows only
+a constant correction. Adding a linear term preserves the splitting
+identity in both directions. Thus no uniqueness of splitting is needed.
+
+\begin{proposition}[Parity criterion]\label{prop:parity}
+Let $\mathcal T$ be the set of eligible residual types and let $v_t$
+record, modulo two, the multiplicities of the indecomposable part types
+of $t\in\mathcal T$. Then
+\[
+ L_R(f)=\min\left\{|J|:J\subseteq\mathcal T,\quad
+               |J|\text{ odd},\quad \sum_{t\in J}v_t=0\right\},
+\]
+where the empty minimum is infinite. Equivalently, finiteness means
+that $(0,1)$ belongs to the binary span of the vectors $(v_t,1)$.
+The formula also holds with one index per eligible flat and independent
+splitting choices for each flat.
+\end{proposition}
+
+\begin{proof}
+Given an odd equality, minimize the sum of projection dimensions for
+that multiplicity. Lemma~\ref{lem:pairing} gives zero total vector.
+Retain just the indices occurring an odd number of times, obtaining
+an odd subset of no greater size. Conversely select one flat per chosen
+index and pair all parts by type. For each pair take the graph of the
+affine bijection witnessing its type, even if the two parts are in
+one occurrence. Take the product of these graphs and restore all
+constant-difference directions independently. Their slopes vanish
+when $R=C$. The required output holds. Assign half of each graph dimension
+to each of its two ends. An occurrence of residual width $r_i$ and free
+dimension $u_i$ then contributes
+$u_i+r_i/2=d-\alpha/2$ to the total dimension. Lemma~\ref{lem:flags}
+gives equality. The same two arguments apply to either indexing.
+\end{proof}
+
+\begin{proposition}\label{prop:upper}
+If $L_R(f)$ is finite, then
+\[
+ L_R(f)<8\cdot 2^{\lfloor(\alpha+1)^2/8\rfloor}
+       \le 8\cdot 2^{\lfloor(d+1)^2/8\rfloor}.
+\]
+\end{proposition}
+
+\begin{proof}
+Integrality forces $\alpha$ even. By Proposition~\ref{prop:parity} it
+suffices to count residual types. For an eligible flat of codimension
+$c$ the residual width and number of free directions are
+$r=\alpha-2c$ and $u=d-\alpha+c$. For one flat of each type take all
+graphs $y=A(x)$ of affine maps $\F^r\to\F^u$ in the residual coordinates.
+They give $2^{(r+1)u}$ distinct affine $r$-flats realizing that type,
+since the correction $\lambda_P(A(x))$ is affine and vanishes for $R=C$.
+Different types cannot share any such flat, because its restriction has
+a well-defined type under affine reparametrization.
+
+There are $2^{d-r}\binom{d}{r}_2$ affine $r$-flats in total. Counting
+ordered bases gives
+\[
+ \binom{d}{r}_2
+ =2^{r(d-r)}\prod_{i=1}^r\frac{1-2^{-(d-r+i)}}{1-2^{-i}}
+ \le 4\cdot 2^{r(d-r)}.
+\]
+Indeed the denominator is at least $(1-2^{-1})(1-\sum_{i\ge2}2^{-i})=1/4$.
+Dividing by the number of graphs bounds the count for this $c$ by
+$4\cdot2^{F(c)}$, where $F(c)=(r+1)(d-r-u)=c(\alpha+1-2c)$.
+
+Let $c_0$ be the nearest integer to $(\alpha+1)/4$. Then
+$\alpha+1-4c_0=\pm1$ and $F(c_0)=\lfloor(\alpha+1)^2/8\rfloor$.
+The losses at $c_0\pm i$ for $i\ge1$ are $2i^2-i$ and $2i^2+i$ in some
+order, at least $3i-2$ and $3i$, respectively. Extending the sum to all
+integers yields
+\[
+ |\mathcal T|\le 4\cdot 2^{F(c_0)}
+ \left(1+\sum_{i\ge1}(2^{2-3i}+2^{-3i})\right)
+ =\frac{48}{7}\,2^{F(c_0)}.
+\]
+The last bound in the statement uses $\alpha\le d$.
+\end{proof}
+
+\begin{corollary}[One test at a prescribed multiplicity]\label{cor:single}
+Set $J_d=8\cdot 2^{\lfloor(d+1)^2/8\rfloor}-1$. For either convention,
+\[
+ L_R(f)<\infty \quad\Longleftrightarrow\quad 2R_f(J_d)=J_d\alpha_f .
+\]
+\end{corollary}
+\begin{proof}
+The forward implication follows from Proposition~\ref{prop:upper}
+and persistence under adding pairs. Conversely $J_d$ itself is odd.
+\end{proof}
+The multiplicity can be written with $O((d+1)^2)$ bits. Testing this
+one equality by enumerating all joint witnesses would still involve
+an enormous ambient space. Section~\ref{sec:membership} uses the
+smaller incidence matrix from Proposition~\ref{prop:parity}.

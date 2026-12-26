@@ -1,0 +1,304 @@
+\section{A uniform circuit construction}\label{sec:uniform}
+
+The choice of successful tables in Proposition~\ref{prop:encode}
+is existential. We make their seed part of the input to a larger
+circuit. Two issues arise. A joint witness may use different seeds on
+different copies, and our circuit checks just one proposed failure
+of the tests on a given input. We first separate endpoint labels across
+all seeds. We then force optimal projections to expose every possible
+test of a single seed.
+
+\subsection{Tags and endpoint coordinates}
+
+Consider a polynomial list of rules on the $m^2$ entries of a binary
+matrix $M$, with matrices given by their full bit strings. Each rule
+tests specified entries and adds a fixed matrix
+$D$ to $M$ when the tests pass. To specify a deterministic map $T$ we
+use disjoint guards with the identity as default. Use the identity
+tag and one tag per rule, with the corresponding tests and shear
+$(t,v)\mapsto(t+D^{\mathsf T}v,v)$. Thus the ordinary edges are
+$S(M)R(M)$ and $S(M)R(T(M))$. We also allow the two special edges
+$S(a)W(0)$ and $W(0)R(g)$ for specified matrices $a,g$. For the
+first, impose $s=au$ and use $(t+a^{\mathsf T}v,v)$ at $W$.
+For the second, impose $s=gu$ and use $(s+gu,u)$ at $W$.
+These are invertible changes of the respective endpoint coordinates.
+The extra test on a single endpoint is linear, so the rectangle
+argument applies. Either occurrence of
+$W(0)$ uses the same graph. The proof also applies to a union of
+the allowed rule edges without disjointness.
+
+For each color $c$ fix the order of the two core words \emph{after}
+the tag's coordinate change. Write the arguments of its table as
+$(u,v,z)$, with $z$ the free $b$-bit pad. On an endpoint with label
+$c(M)$ they have the form $(u,Au,z)$, where $A=M$ for $S$ and
+$A=M^{\mathsf T}$ for $R,W$, using the reversed core order for the
+latter colors. Here $u,v$ are local coordinates of one argument.
+
+\subsection{Separating labels across seeds}
+
+Let $J$ index the $m^2$ matrix positions, the three colors and two
+additional indices. Assign the integers $2,\ldots,|J|+1$ bijectively
+to these indices, writing $r_j$ for the integer of $j$. In the pad allocate disjoint blocks of
+$1+2r_j$ bits, using $O(m^4)$ bits altogether, and put
+\[
+ H_j=z_j\sum_{\nu=1}^{r_j}p_{j\nu}q_{j\nu}.
+\]
+Let $H_*$ be the sum for the two additional indices. Add to each
+table of color $c$ the fixed Boolean function
+\[
+ P_c(u,v,z)=
+ \left(\prod_{k=1}^m u_k\right)(H_*+H_c)
+ +\sum_{i,j=1}^m v_i\left(\prod_{k\ne j}u_k\right)H_{(i,j)} .
+\]
+This formula uses only the argument of the table. It does not require
+knowing which matrix graph contains that argument.
+
+\begin{lemma}\label{lem:across-seeds}
+Suppose that, for each fixed seed, the uncorrected endpoint tables
+have Boolean degree at most $m+2$. If two corrected endpoint
+restrictions agree under an affine bijection up to addition of an
+affine function, then their labels agree, even for different seeds.
+\end{lemma}
+
+\begin{proof}
+In the substitution $v=Au$, a term $A_{ik}u_k$ with $k\ne j$ in
+the summand indexed by $(i,j)$ repeats a variable and loses a degree
+since $u_k^2=u_k$. Hence the top degree is $m+3$. In the exterior
+algebra of the covector space $E$ of the free coordinates $(u,z)$,
+the top component is
+\[
+ \Omega=(u_1\wedge\cdots\wedge u_m)\wedge H,\qquad
+ H=\sum_{j\in I}H_j,
+\]
+where products in $H_j$ now denote wedges. The active set $I$ consists of
+the two additional indices, the color and precisely the positions of
+the ones of $A$. Under a linear substitution, squarefree terms of
+top degree transform by the corresponding minors, since signs disappear
+over $\F$ and repeated variables reduce the degree. Translations and
+affine output corrections leave the top component unchanged. We recover $I$
+from the isomorphism class of $\Omega$.
+
+First,
+\[
+ U=\langle u_1,\ldots,u_m\rangle
+   =\{\lambda\in E:\lambda\wedge\Omega=0\}.
+\]
+For a nonzero coordinate of $\lambda$ outside $U$, choose an active
+block disjoint from that coordinate, then choose any cubic monomial
+in the block. The two additional blocks guarantee such a choice. In the resulting product
+the three coordinates of that block must come from its cubic, by
+disjointness of blocks. Hence this monomial cannot cancel. Factoring
+out the unique nonzero volume element of $U$ now determines $H$ in
+$\bigwedge^3(E/U)$. Indeed, wedging with that volume element kills
+exactly the span of monomials containing a factor from $U$ in an
+adapted basis.
+
+For $\lambda\in(E/U)^*$ consider the alternating form
+$\iota_\lambda H$ obtained by contraction. On an active block with
+$z_j(\lambda)=1$ its rank is at least $2r_j$, by restriction to the
+other $2r_j$ coordinates. If $z_j(\lambda)=0$, contraction gives
+$z_j$ wedged with the contraction of the nondegenerate form
+$\sum_\nu p_{j\nu}\wedge q_{j\nu}$. This has rank two for each of
+the $2^{2r_j}-1$ nonzero choices of the remaining coordinates, and
+rank zero for the zero choice. Ranks add across the blocks. Inactive
+and unused coordinates multiply both counts below by the same factor.
+It follows that
+\[
+ \frac{\#\{\lambda:\operatorname{rank}(\iota_\lambda H)=2\}}
+      {\#\{\lambda:\operatorname{rank}(\iota_\lambda H)=0\}}
+       =\sum_{j\in I}(4^{r_j}-1).
+\]
+Each summand exceeds the sum of all possible smaller summands.
+Changes of basis permute the contracting vectors and preserve ranks.
+The ratio therefore determines $I$, and the color fixes the convention
+for recovering $M$ from $A$.
+\end{proof}
+
+\subsection{Checking a proposed failure}
+
+Take $h=20+\lceil\log_2((m+2)^{10})\rceil$. Choose $b$ as the least
+power of two at least $2h+2$ that accommodates the blocks above and
+satisfies $2^{b/2}\ge \#\{\text{tags}\}$. Set $q=m+b$ and $d=6q$.
+We may assume
+\[
+ h+4<m+3,\qquad 20d(h+1)<2^{h-3}.
+\]
+Indeed, enlarge $m$ if needed, first to at least the number of tags.
+Then $b=O(m^4)$ and both inequalities hold for all sufficiently
+large $m$. Padding takes polynomial time. Put the old entries in a
+fixed submatrix, leave the added entries unchanged by every rule,
+and extend the two special matrices by zeros. Projecting away the
+added entries maps each edge to an old edge, and extension by zeros
+lifts every old edge. Both maps preserve lengths and even degrees of
+edge lists, counting multiplicity.
+
+Use the field whose binary dimension is the least power of two at
+least $d+3$.
+Encode each table address injectively using a table prefix and the
+argument bits with zero padding, so the encoding is affine for a fixed
+table. A seed $\sigma$ specifies $K=16\cdot 2^h$ coefficients of a
+univariate polynomial of degree less than $K$ over this field.
+At an address evaluate the polynomial and take a fixed nonzero
+binary linear functional. Add $P_c$ to the endpoint tables as
+above, leaving the exterior table unchanged. Denote the resulting
+$d$-bit function by $f_\sigma$.
+
+For fixed coefficients the Boolean degree before correction is at
+most $h+4$. An exponent below $K$ has at most $h+4$ one bits, and
+each Frobenius power is binary linear. Lemma~\ref{lem:across-seeds}
+therefore applies. Call $\sigma$ good if its corrected tables pass
+the four tests of the construction. With independent uniform
+coefficients, interpolation makes any $K$ distinct table entries
+independent and uniform, a property preserved by the fixed corrections.
+One test reads at most $K$ distinct entries, counting the two interior
+lookups at each of at most eight translates per point in the exterior
+test. Thus the same union bound gives a good seed. In particular, for
+each good seed the maximum score of $f_\sigma$ is $d$ and
+$\alpha_{f_\sigma}=d$.
+
+There is a uniformly constructible predicate $V$ with
+\[
+ \sigma\text{ good}\quad\Longleftrightarrow\quad
+ V(\sigma,\xi)=1\quad\text{for every }\xi\in\F^\ell,
+ \qquad \ell=O(d(h+1)).
+\]
+A proposed failure specifies the test, affine maps or a flat in basis
+coordinates, colors, shifts and any claimed affine or constant output.
+Check all independence and rank conditions by elimination and enumerate
+the $2^h$ parameter values. For the exterior test also check that
+every point of the designated flat is exterior. Set $V=0$ precisely
+for a well-formed description verifying a failure. Since $2^h$ is
+polynomial in $m$, these loops give a polynomial-size circuit.
+
+For uniformity, every required field dimension is a power of two.
+Starting from $\F$, double a field by adjoining a root of $X^2+X+c$,
+where $c$ has absolute trace one. In dimension $s$ the trace
+$\sum_{i=0}^{s-1}X^{2^i}$ is a nonzero polynomial of degree below
+$2^s$ and a binary linear map into $\F$. Scanning a binary basis
+therefore finds $c$ by repeated squaring. Every $x^2+x$ has trace
+zero, so the quadratic is irreducible. Each doubling uses a constant
+number of smaller field operations per multiplication, giving
+polynomial time for arithmetic and construction of the tower. This
+also supplies the fields for the tags and the selector below.
+
+\subsection{Forcing a successful seed}
+
+Pad the coefficient string by ignored bits to length $p$, the least
+power of two at least both its original length and $d+3$. Put
+$k=3p+d+1$ and take the least even $t>6p+d$. Use a selector
+\[
+ \omega=(\sigma,\tau,u,v,Z),\qquad
+ Z=((A_i,B_i))_{i=1}^{\ell},\qquad w=4p+2k\ell,
+\]
+of width $w$. Its first four words are elements of the field of
+size $2^p$, and $A_i,B_i\in\F^k$. Define $\xi_i=A_i^{\mathsf T} B_i$.
+The selector is valid when $\tau=\sigma^3$, $v=\sigma u$ and
+$V(\sigma,\xi)=1$. For $x\in\F^d$ and $z=(z_1,z_2)$ with both
+halves of width $t/2$, set
+\[
+ F(\omega,x,z)=
+ \begin{cases}
+ f_\sigma(x)&\text{if }\omega\text{ is valid},\\
+ z_1^{\mathsf T}z_2&\text{otherwise}.
+ \end{cases}
+\]
+The circuit evaluates a single challenge $\xi$ on each input.
+
+\paragraph{Large flats of valid selectors.}
+On any flat of the challenge coordinates $Z$ of codimension less than
+$k$, every $\xi$ occurs. Indeed, the projection to the first pair has
+dimension greater than $k$. Constancy of its inner product would make
+the direction space isotropic for the nondegenerate polar form, so
+its dimension would be at most $k$. Fix the pair at an attained point
+giving the desired bit. The codimension in the remaining coordinates
+does not increase, since the fiber loses only the projection dimension
+while the ambient space loses the entire pair. Repeat for each pair.
+
+Suppose a flat $X$ of valid selectors has codimension $c\le 3p+d/2$.
+Its projection to $(\sigma,\tau)$ has at most two points, since the
+second difference of the cube in independent directions $a,b$ is
+$ab(a+b)\ne0$. With two points, fixing one costs one dimension.
+The common fiber directions in $(u,v)$ lie in the intersection of
+the two graphs $v=\sigma u$, hence vanish. This gives
+$\dim X\le 1+w-4p$, contradicting $4p-1>3p+d/2$. There is a single
+seed. Fix the first four words at any attained values. The remaining
+challenge flat has codimension at most $c<k$, so all challenges occur
+and the seed is good. Thus $X$ lies in a single slice
+\[
+ W_\sigma=\{(\sigma,\sigma^3,u,\sigma u,Z):u,Z\text{ arbitrary}\},
+ \qquad \codim W_\sigma=3p .
+\]
+
+\paragraph{The maximum score.}
+The full input width is $D=w+d+t$. We claim that
+\[
+ \max_P\score_F(P)=B=2(w-3p)+d+2t,
+ \qquad \alpha_F=2D-B=6p+d ,
+\]
+and that every maximizing flat projects into a single good slice.
+For a good seed, $W_\sigma$ times the entire $(x,z)$ space attains
+$B$, since the full $x$ space has score $d$ and all other free
+directions have zero slope.
+
+Let $P$ project to a selector flat $X$ of codimension $c$ and let
+its fiber direction space in $(x,z)$ have dimension $s$. If $X$
+contains an invalid point, restrict to the fiber at that point.
+Every direction in $D_F(P)$ with zero selector component must be in
+the radical of the polar form restricted to this fiber direction
+space, by constancy of its difference there. The ambient polar form
+has radical of dimension $d$, from the ignored $x$ coordinates. The
+fiber directions project to dimension at least $s-d$ in the
+nondegenerate quotient of dimension $t$. Their orthogonal complement
+there has dimension at most $t-s+d$. Lifting back gives at most
+$2d+t-s$ dimensions for the kernel. Hence
+\[
+ \score_F(P)\le (w-c+s)+(w-c+2d+t-s)
+ =B-(t-6p-d+2c)<B.
+\]
+If $X$ is wholly valid but $c>3p+d/2$, then
+$\score_F(P)\le 2(w-c+d+t)<B$. Otherwise $X\subseteq W_\sigma$
+for a good seed. On projecting $P$ to its $x$-flat $Q$, the kernel
+has dimension at most $w-3p+t$ and the constant-difference directions
+map into $D_{f_\sigma}(Q)$. Consequently
+\[
+ \score_F(P)\le 2(w-3p+t)+\score_{f_\sigma}(Q)\le B.
+\]
+This proves the claim, using Lemma~\ref{lem:flags} for $\alpha_F$.
+
+\begin{proposition}[Uniform realization]\label{prop:uniform}
+From any such list of tags one can construct a Boolean circuit $F$
+in deterministic polynomial time with
+\[
+ L_a(F)=L_C(F)=\min\{|L|:L\text{ is an odd balanced list of allowed edges}\}.
+\]
+Balanced means that every vertex has even degree, counting repetitions.
+The empty minimum is infinite.
+\end{proposition}
+
+\begin{proof}
+Suppose an affine equality holds on an odd number $j$ of copies. By
+Lemma~\ref{lem:flags} each individual projection maximizes the score,
+so its selector belongs to a good slice $W_{\sigma_i}$. Project the
+joint witness to the $j$ inner arguments $x_i$. Its dimension is at
+least
+\[
+ j(D-\alpha_F/2)-j(w-3p+t)=jd/2 .
+\]
+The sum of the $f_{\sigma_i}(x_i)$ is affine there by taking an affine
+section of this projection. Lemma~\ref{lem:flags} applied to this list
+of functions bounds the dimension above by $jd/2$, giving equality.
+Lemma~\ref{lem:across-seeds} supplies the common label separation
+required by Proposition~\ref{prop:encode}. Applying that proposition after minimizing
+the projections for the fixed list of inner functions gives a balanced
+list of exactly $j$ edges. Constant equality implies affine equality
+at the same cost.
+
+Conversely, take an odd balanced list of length $j$ and use one
+good seed throughout. Proposition~\ref{prop:encode} gives a constant
+inner witness of codimension $jd/2$. Restore $W_\sigma$ and all $z$
+coordinates independently in each copy. The resulting constant
+witness costs $j(3p+d/2)=j\alpha_F/2$. Both constructions of witnesses
+are existential. The algorithm producing $F$ only writes the field
+arithmetic, tag, table, verification and selector circuits described
+above, all of polynomial size.
+\end{proof}
