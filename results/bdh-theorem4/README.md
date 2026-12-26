@@ -1,7 +1,7 @@
 # A Lean formalization of the Ben-David–Halevi characterization of the provability of P ≠ NP in PA + true Π₁ sentences
 
 **avaava791 · v0.1.1 · 26 December 2026 · Not peer-reviewed**  
-[Short note (LaTeX source)](paper/bdh_lean.tex) · [日本語概要](README_ja.md) · [Lean project](lean/) · [Citation](CITATION.cff)
+[Short note (PDF)](paper/bdh_lean.pdf) · [LaTeX source](paper/bdh_lean.tex) · [日本語概要](README_ja.md) · [Lean project](lean/) · [Citation](CITATION.cff)
 
 ## Abstract
 

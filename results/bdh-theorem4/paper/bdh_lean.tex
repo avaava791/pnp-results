@@ -34,6 +34,11 @@
 \newunicodechar{“}{{\mathsym “}}
 \newunicodechar{”}{{\mathsym ”}}
 
+% Allow long Lean identifiers to break after underscores, and give the line breaker some slack.
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
+\setlength{\emergencystretch}{3em}
+
 \newtheorem{theorem}{Theorem}
 \newtheorem{definition}{Definition}
 \theoremstyle{remark}

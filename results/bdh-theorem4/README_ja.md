@@ -1,7 +1,7 @@
 # PA＋真の Π₁ 文での P ≠ NP の可証性に関する Ben-David–Halevi の特徴づけの Lean による形式化
 
 **avaava791 · v0.1.1 · 2026年12月26日 · 査読なし**  
-[English README](README.md) · [短報（LaTeX ソース）](paper/bdh_lean.tex) · [Lean プロジェクト](lean/) · [引用](CITATION.cff)
+[English README](README.md) · [短報（PDF）](paper/bdh_lean.pdf) · [LaTeX ソース](paper/bdh_lean.tex) · [Lean プロジェクト](lean/) · [引用](CITATION.cff)
 
 ## 概要
 
