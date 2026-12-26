@@ -1,0 +1,5 @@
+import BDHFiniteLevels
+
+#print axioms PNPProvability.primrec_fastGrowing_ofNat
+#print axioms PNPProvability.condition_of_fastGrowing_finite
+#print axioms PNPProvability.pa1Provable_D_of_fastGrowing_finite

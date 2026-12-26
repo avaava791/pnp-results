@@ -12,6 +12,7 @@ P対NP問題に向けた長期の研究（回路の下界、証明複雑性、P�
 |---|---|---|---|---|---|
 | 1 | 2026-11-29 | 誤りつきの疎な線形方程式系＋カウンタの 3-CNF に対する tree-like Res(⊕) の指数下界（v0.1.1） | 証明複雑性 | 紙の上で証明、一部を Lean 4 で形式化、計算機援用の部分の一部は独立に未検証、未査読 | 別のリポジトリ：[avaava791/h1-treelike-resxor](https://github.com/avaava791/h1-treelike-resxor)、DOI [10.5281/zenodo.24644947](https://doi.org/10.5281/zenodo.24644947) |
 | 2 | 2026-12-26 | ブール関数の XOR 合成におけるパリティ証明書の等号条件（v0.1.0） | ブール関数論 | 紙上証明、条件付きマッチング補題を Lean 4 で検証、有限例の検算、未査読 | [日本語概要と原稿](results/xor-parity-certificates/README_ja.md) |
+| 3 | 2026-12-26 | PA＋真の Π₁ 文での P ≠ NP の可証性に関する Ben-David–Halevi の特徴づけの Lean による形式化（v0.1.0） | P対NPの証明可能性 | 既知の定理の Lean 4 による機械検証（監査した定理 250 個、標準の公理だけ）、未査読 | [日本語概要と短報](results/bdh-theorem4/README_ja.md) |
 
 新しい成果は `results/<名前>/` のフォルダとして足す（雛形は [`results/_template/`](results/_template/)）。
 

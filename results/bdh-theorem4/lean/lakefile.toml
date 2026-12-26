@@ -1,0 +1,57 @@
+# Ben-David–Halevi Theorem 4 (single-tape and multi-tape versions) as one Lake project.
+#
+# goodstein-independence (GoodsteinPA) cc0bfad5 is not required as a package: the 54 modules used by
+# GoodsteinPA.WainerGeneral are included under GoodsteinPA/ (three of them with changed import lines
+# only). Requiring the whole package would build Foundation.FirstOrder.Incompleteness.Second and its
+# dependencies, which need more memory than a standard GitHub-hosted runner (8 GB) has.
+# Foundation and AlphaCentauri are pinned to the versions in the upstream lake-manifest.json.
+name = "BDHLean"
+defaultTargets = ["GoodsteinPAVendored", "BDH", "CslibVendored", "Multitape"]
+
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation.git"
+rev = "33f9f6859650a440dad9fd14aaa300553ba65e44"
+
+[[require]]
+name = "AlphaCentauri"
+git = "https://github.com/FormalizedFormalLogic/AlphaCentauri.git"
+rev = "a633ba63cdebffabd00f793f6e19deb53adfad0a"
+
+# Part of GoodsteinPA/ from goodstein-independence cc0bfad5 (see README.md).
+[[lean_lib]]
+name = "GoodsteinPAVendored"
+globs = ["GoodsteinPA.+"]
+
+[[lean_lib]]
+name = "BDH"
+roots = [
+  "BDHCore", "BDHEncoding", "BDHTheorem4", "BDHProvablyTotal", "BDHLength", "BDHMain",
+  "BDHFiniteLevels", "BDHWainerConditional", "BDHWainer", "BDHTheorem4Wainer",
+  "InfinitePA", "Recoding", "OwnIndex", "FirstFailure", "WainerBridge", "Omega", "WainerForward",
+  "ReverseTable", "ReverseNotation", "ReverseMachine", "ReverseInduction", "ReverseTotal",
+  "BDHReverse", "EpsilonLevels", "BDHOrdinal", "DiagonalCheck", "ClockBridge", "ErrorRate",
+  "Formula", "TypedCNF",
+]
+
+# Eight files from CSLib 8a8ad748 (for Lean 4.34.0, `by lia` replaced by `by omega` in lines 170-171 of
+# Nondeterministic.lean). CSLib itself targets a newer toolchain and is not required. See README.md.
+[[lean_lib]]
+name = "CslibVendored"
+roots = [
+  "Cslib.Foundations.Lint.Basic", "Cslib.Tactic.GrindAttrs", "Cslib.Init",
+  "Cslib.Computability.Machines.Turing.MultiTape.Configuration",
+  "Cslib.Computability.Machines.Turing.MultiTape.Nondeterministic",
+  "Cslib.Computability.Machines.Turing.MultiTape.Space",
+  "Cslib.Computability.Machines.Turing.MultiTape.Deterministic",
+  "Cslib.Foundations.Data.Nat.PolynomialBound",
+]
+
+# Multi-tape version.
+[[lean_lib]]
+name = "Multitape"
+roots = [
+  "Clock", "Catalogue", "FiniteTests", "Questions",
+  "RawMachine", "Controls", "MachineSemantics", "CatalogueBridge", "CatalogueRows",
+  "RawCombinators", "MultiInput", "BitBounds", "Generic", "MultiLight", "GenericFull", "MultiFull",
+]

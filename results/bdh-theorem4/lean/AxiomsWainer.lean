@@ -1,0 +1,6 @@
+import BDHTheorem4Wainer
+
+#print axioms PNPProvability.fastGrowing_bound_of_condition
+#print axioms PNPProvability.bdh_d
+#print axioms PNPProvability.bdh_d_of
+#print axioms PNPProvability.pa_proves_PneNP_gives_counterexample_bound

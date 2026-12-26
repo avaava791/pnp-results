@@ -1,0 +1,540 @@
+# Fully qualified names and types of the 250 theorems in EXPECTED_THEOREMS.txt (output of `#check @<name>` via `lake env lean`, Lean 4.34.0).
+@PNPProvability.pa1Provable_iff : ∀ {φ : FFL.FirstOrder.Sentence ℒₒᵣ},
+  PNPProvability.PA1Provable φ ↔ ∃ π, PNPProvability.TruePi1 π ∧ 𝗣𝗔 ⊢ π 🡒 φ
+@PNPProvability.PA1Provable.sound : ∀ {φ : FFL.FirstOrder.Sentence ℒₒᵣ}, PNPProvability.PA1Provable φ → ℕ↓[ℒₒᵣ] ⊧ φ
+PNPProvability.condition_of_pa1Provable : ∀ (E : FFL.FirstOrder.Semisentence ℒₒᵣ 2),
+  ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 E →
+    ∀ (Err : ℕ → ℕ → Prop),
+      (∀ (N m : ℕ), (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E ↔ Err m N) →
+        PNPProvability.PA1Provable (∀¹ ∃¹ E) → PNPProvability.BDHCondition Err
+PNPProvability.pa1Provable_of_condition : ∀ (E : FFL.FirstOrder.Semisentence ℒₒᵣ 2) (Err : ℕ → ℕ → Prop),
+  (∀ (N m : ℕ), (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E ↔ Err m N) →
+    ∀ (E' : FFL.FirstOrder.Semisentence ℒₒᵣ 2),
+      ℬ[<, ℒₒᵣ].Hierarchy 𝚷 1 E' →
+        (∀ (N m : ℕ), (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E → (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E') →
+          (∀ (V : Type) [inst : FFL.ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (N m : V),
+              (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E' → (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E) →
+            PNPProvability.BDHCondition Err → PNPProvability.PA1Provable (∀¹ ∃¹ E)
+PNPProvability.pa1Provable_exists_forall_not : ∀ (E : FFL.FirstOrder.Semisentence ℒₒᵣ 2),
+  ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 E →
+    ∀ (Err : ℕ → ℕ → Prop),
+      (∀ (N m : ℕ), (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E ↔ Err m N) →
+        (∃ m, ∀ (N : ℕ), ¬Err m N) → PNPProvability.PA1Provable (∃¹ ∀¹ ∼E)
+@PNPProvability.BDHCondition.forall_exists : ∀ {Err : ℕ → ℕ → Prop},
+  PNPProvability.BDHCondition Err → ∀ (m : ℕ), ∃ N, Err m N
+PNPProvability.errSigma_spec : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2) (N m : ℕ),
+  (FFL.FirstOrder.Semiformula.Evalb ![N, m]) (PNPProvability.errSigma Err hErr) ↔ Err m N
+PNPProvability.errPi_spec : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2) (N m : ℕ),
+  (FFL.FirstOrder.Semiformula.Evalb ![N, m]) (PNPProvability.errPi Err hErr) ↔ Err m N
+PNPProvability.errPi_imp_errSigma : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2) (V : Type)
+  [inst : FFL.ORingStructure V] [V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (N m : V),
+  (FFL.FirstOrder.Semiformula.Evalb ![N, m]) (PNPProvability.errPi Err hErr) →
+    (FFL.FirstOrder.Semiformula.Evalb ![N, m]) (PNPProvability.errSigma Err hErr)
+PNPProvability.bdh_a_of : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2),
+  (∃ m, ∀ (N : ℕ), ¬Err m N) → PNPProvability.PA1Provable (PNPProvability.sentenceAOf Err hErr)
+PNPProvability.bdh_b_of : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2),
+  PNPProvability.PA1Provable (PNPProvability.sentenceDOf Err hErr) ↔ PNPProvability.BDHCondition Err
+PNPProvability.bdh_c_of : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2),
+  PNPProvability.PA1Provable (PNPProvability.sentenceAOf Err hErr) ∨
+      PNPProvability.PA1Provable (PNPProvability.sentenceDOf Err hErr) ↔
+    (∃ m, ∀ (N : ℕ), ¬Err m N) ∨ PNPProvability.BDHCondition Err
+PNPProvability.not_both_of : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2),
+  ¬(PNPProvability.PA1Provable (PNPProvability.sentenceAOf Err hErr) ∧
+      PNPProvability.PA1Provable (PNPProvability.sentenceDOf Err hErr))
+PNPProvability.pa1Provable_D_of_any_definition : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2)
+  (E : FFL.FirstOrder.Semisentence ℒₒᵣ 2),
+  ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 E →
+    (∀ (N m : ℕ), (FFL.FirstOrder.Semiformula.Evalb ![N, m]) E ↔ Err m N) →
+      PNPProvability.PA1Provable (∀¹ ∃¹ E) → PNPProvability.PA1Provable (PNPProvability.sentenceDOf Err hErr)
+@PNPProvability.condition_iff_provablyTotal_bound : ∀ {Err : ℕ → ℕ → Prop},
+  PNPProvability.BDHCondition Err ↔ ∃ f, 𝗣𝗔.ProvablyTotal f ∧ ∀ (k m : ℕ), m ≤ k → ∃ N ≤ f ![k], Err m N
+@PNPProvability.condition_iff_conditionLen : ∀ {Err : ℕ → ℕ → Prop},
+  PNPProvability.BDHCondition Err ↔ PNPProvability.BDHConditionLen Err
+@PNPProvability.condition_of_primrec_eventual_bound : ∀ {Err : ℕ → ℕ → Prop} (g : ℕ → ℕ),
+  Primrec g → ∀ (M : ℕ), (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ g k, Err m N) → PNPProvability.BDHCondition Err
+PNPProvability.errSAT2_primrec : PrimrecPred fun p => PNPProvability.ErrSAT2 p.1 p.2
+PNPProvability.not_errSAT2_nil_of_unsat : ∀ (k N : ℕ),
+  ¬PNPProvability.Satisfiable (PNPProvability.cnf2 N) → ¬PNPProvability.ErrSAT2 (Nat.pair (Encodable.encode []) k) N
+PNPProvability.errSAT2_nil_zero : ∀ (k : ℕ), PNPProvability.ErrSAT2 (Nat.pair (Encodable.encode []) k) 0
+PNPProvability.cnf2_encode2 : ∀ (x : PNPProvability.CNF),
+  PNPProvability.cnf2 (PNPProvability.encode2 x) = (List.map List.reverse x).reverse
+PNPProvability.satisfiable_cnf2_encode2 : ∀ (x : PNPProvability.CNF),
+  PNPProvability.Satisfiable (PNPProvability.cnf2 (PNPProvability.encode2 x)) ↔ PNPProvability.Satisfiable x
+PNPProvability.size_encode2 : ∀ (x : PNPProvability.CNF),
+  (PNPProvability.encode2 x).size = 2 * (PNPProvability.cnfTokens x).length
+PNPProvability.length_cnfTokens : ∀ (x : PNPProvability.CNF),
+  (PNPProvability.cnfTokens x).length =
+    (List.map (fun C => (List.map (fun l => (Nat.digits 2 l).length + 1) C).sum + 1) x).sum
+PNPProvability.cnfOfNat_length_le : ∀ (N : ℕ), 2 ^ List.length (PNPProvability.cnfOfNat N) ≤ 4 * N.size + 4
+PNPProvability.pa1Provable_D_of_errSATDef : PNPProvability.PA1Provable (∀¹ ∃¹ PNPProvability.errSATDef) →
+  PNPProvability.PA1Provable (PNPProvability.sentenceDOf PNPProvability.ErrSAT PNPProvability.errSAT_primrec)
+PNPProvability.bdh_a_errSATDef : (∃ m, ∀ (N : ℕ), ¬PNPProvability.ErrSAT m N) →
+  PNPProvability.PA1Provable (∃¹ ∀¹ ∼PNPProvability.errSATDef)
+PNPProvability.bdh_a : (∃ m, ∀ (N : ℕ), ¬PNPProvability.ErrSAT2 m N) →
+  PNPProvability.PA1Provable PNPProvability.sentenceA
+PNPProvability.bdh_b : PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  PNPProvability.BDHCondition PNPProvability.ErrSAT2
+PNPProvability.bdh_c : PNPProvability.PA1Provable PNPProvability.sentenceA ∨
+    PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  (∃ m, ∀ (N : ℕ), ¬PNPProvability.ErrSAT2 m N) ∨ PNPProvability.BDHCondition PNPProvability.ErrSAT2
+PNPProvability.not_both : ¬(PNPProvability.PA1Provable PNPProvability.sentenceA ∧
+    PNPProvability.PA1Provable PNPProvability.sentenceD)
+PNPProvability.bdh_b_provablyTotal : PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  ∃ f, 𝗣𝗔.ProvablyTotal f ∧ ∀ (k m : ℕ), m ≤ k → ∃ N ≤ f ![k], PNPProvability.ErrSAT2 m N
+PNPProvability.bdh_b_length : PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  PNPProvability.BDHConditionLen PNPProvability.ErrSAT2
+PNPProvability.bdh_c_length : PNPProvability.PA1Provable PNPProvability.sentenceA ∨
+    PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  (∃ m, ∀ (N : ℕ), ¬PNPProvability.ErrSAT2 m N) ∨ PNPProvability.BDHConditionLen PNPProvability.ErrSAT2
+PNPProvability.primrec_fastGrowing_ofNat : ∀ (n : ℕ), Primrec (↑n).fastGrowing
+@PNPProvability.condition_of_fastGrowing_finite : ∀ {Err : ℕ → ℕ → Prop} (n M : ℕ),
+  (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ (↑n).fastGrowing k, Err m N) → PNPProvability.BDHCondition Err
+PNPProvability.pa1Provable_D_of_fastGrowing_finite : ∀ (n M : ℕ),
+  (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ (↑n).fastGrowing k, PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PA1Provable PNPProvability.sentenceD
+PNPProvability.fastGrowing_bound_of_condition' : PNPProvability.WainerStatement →
+  ∀ {Err : ℕ → ℕ → Prop},
+    PNPProvability.BDHCondition Err → ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, Err m N
+PNPProvability.bdh_d' : PNPProvability.WainerStatement →
+  PNPProvability.PA1Provable PNPProvability.sentenceD →
+    ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N
+@PNPProvability.fastGrowing_bound_of_condition : ∀ {Err : ℕ → ℕ → Prop},
+  PNPProvability.BDHCondition Err → ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, Err m N
+PNPProvability.bdh_d : PNPProvability.PA1Provable PNPProvability.sentenceD →
+  ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N
+PNPProvability.bdh_d_of : ∀ (Err : ℕ → ℕ → Prop) (hErr : PrimrecPred fun p => Err p.1 p.2),
+  PNPProvability.PA1Provable (PNPProvability.sentenceDOf Err hErr) →
+    ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, Err m N
+PNPProvability.pa_proves_PneNP_gives_counterexample_bound : 𝗣𝗔 ⊢ ∀¹ ∃¹ PNPProvability.errSATDef →
+  ∃ o, o.NF ∧ ∃ M, ∀ (m : ℕ), M ≤ m → ∃ N ≤ o.fastGrowing m, PNPProvability.ErrSAT m N
+@FFL.FirstOrder.Arithmetic.CourseOfValues.Construction.result_eq : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] {k : ℕ} {p : FFL.FirstOrder.Arithmetic.CourseOfValues.Blueprint k}
+  (c : FFL.FirstOrder.Arithmetic.CourseOfValues.Construction V p) {v : Fin k → V} (n : V),
+  c.result v n = c.val v n (c.table v n)
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.fundamentalSequence_quote : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (x : ℕ) (o : ONote),
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.fundamentalSequence ↑x ⌜o⌝ =
+    FFL.FirstOrder.Arithmetic.OrdinalNotation.quoteFundamentalSequence x o.fundamentalSequence
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.pi₂_fundamentalSequence_appendTerm : ∀ {V : Type u_1}
+  [inst : FFL.ORingStructure V] [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (γ β k x : V),
+  π₂
+      FFL.FirstOrder.Arithmetic.OrdinalNotation.fundamentalSequence x
+        (FFL.FirstOrder.Arithmetic.OrdinalNotation.appendTerm γ β (k + 1)) =
+    FFL.FirstOrder.Arithmetic.OrdinalNotation.appendTerm (FFL.FirstOrder.Arithmetic.OrdinalNotation.appendTerm γ β k)
+      (π₂ FFL.FirstOrder.Arithmetic.OrdinalNotation.fundamentalSequence x β)
+      (if β = 0 then 0
+      else if π₁ FFL.FirstOrder.Arithmetic.OrdinalNotation.fundamentalSequence x β = 1 then x + 1 else 1)
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.fastGrowing_quote_iff : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗜𝚺₁] (o : ONote) (x : ℕ) {y : V},
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.FastGrowing ⌜o⌝ (↑x) y ↔ y = ↑(o.fastGrowing x)
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.progressive_jump : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {P : V → Prop},
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.Expressed P →
+    FFL.FirstOrder.Arithmetic.OrdinalNotation.Progressive P →
+      FFL.FirstOrder.Arithmetic.OrdinalNotation.Progressive (FFL.FirstOrder.Arithmetic.OrdinalNotation.Jump P)
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.append_standard : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {P : V → Prop} (α : ONote),
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.Expressed P →
+    FFL.FirstOrder.Arithmetic.OrdinalNotation.Progressive P →
+      ∀ (γ : V), P γ → P (FFL.FirstOrder.Arithmetic.OrdinalNotation.appendNotation γ α)
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.progressive_standard : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔] {P : V → Prop} (α : ONote),
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.Expressed P →
+    FFL.FirstOrder.Arithmetic.OrdinalNotation.Progressive P → P ⌜α⌝
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.FastGrowing.progressive_returns : ∀ {V : Type u_1}
+  [inst : FFL.ORingStructure V] [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔],
+  FFL.FirstOrder.Arithmetic.OrdinalNotation.Progressive FFL.FirstOrder.Arithmetic.OrdinalNotation.FastGrowing.Returns
+@FFL.FirstOrder.Arithmetic.OrdinalNotation.FastGrowing.standard_returns : ∀ {V : Type u_1} [inst : FFL.ORingStructure V]
+  [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔] (o : ONote), FFL.FirstOrder.Arithmetic.OrdinalNotation.FastGrowing.Returns ⌜o⌝
+PNPProvability.WainerPA.graph_standard : ∀ (o : ONote) (w : Fin 2 → ℕ),
+  (FFL.FirstOrder.Semiformula.Evalb w) ↑(FFL.FirstOrder.Arithmetic.fastGrowingGraph o) ↔ w 0 = o.fastGrowing (w 1)
+PNPProvability.WainerPA.functional : ∀ (o : ONote),
+  𝗣𝗔.ProvablyFunctionalVia (fun w => o.fastGrowing (w 0)) (FFL.FirstOrder.Arithmetic.fastGrowingGraph o)
+PNPProvability.WainerPA.pa_total : ∀ (o : ONote),
+  𝗣𝗔 ⊢ FFL.FirstOrder.Arithmetic.totalitySentence (FFL.FirstOrder.Arithmetic.fastGrowingGraph o)
+PNPProvability.WainerPA.provably_total : ∀ (o : ONote), 𝗣𝗔.ProvablyTotal fun w => o.fastGrowing (w 0)
+@PNPProvability.condition_of_codeBound : ∀ {E : ℕ → ℕ → Prop},
+  PNPProvability.CodeBound E → PNPProvability.BDHCondition E
+@PNPProvability.condition_of_length_level : ∀ {E : ℕ → ℕ → Prop} (o : ONote) (M : ℕ),
+  (∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ o.fastGrowing k ∧ E m N) → PNPProvability.BDHCondition E
+@PNPProvability.condition_of_lengthBound : ∀ {E : ℕ → ℕ → Prop},
+  PNPProvability.LengthBound E → PNPProvability.BDHCondition E
+PNPProvability.bdh_d_reverse : ∀ (o : ONote) (M : ℕ),
+  (∀ k ≥ M, ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PA1Provable PNPProvability.sentenceD
+PNPProvability.bdh_d_length_reverse : ∀ (o : ONote) (M : ℕ),
+  (∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ o.fastGrowing k ∧ PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PA1Provable PNPProvability.sentenceD
+PNPProvability.allPA_reverse : PNPProvability.LengthBound PNPProvability.ErrSAT2 →
+  PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA
+PNPProvability.WainerPA.notationFor_spec : ∀ (a : PNPProvability.WainerPA.Index),
+  (PNPProvability.WainerPA.notationFor a).NF ∧ (PNPProvability.WainerPA.notationFor a).repr = ↑a
+PNPProvability.WainerPA.notationFor_repr : ∀ (o : ONote) (ho : o.NF),
+  PNPProvability.WainerPA.notationFor ⟨o.repr, ⋯⟩ = o
+PNPProvability.WainerPA.level_total : ∀ (a : PNPProvability.WainerPA.Index),
+  𝗣𝗔.ProvablyTotal fun v => PNPProvability.WainerPA.level a (v 0)
+PNPProvability.WainerPA.length_index : ∀ (E : ℕ → ℕ → Prop),
+  PNPProvability.LengthBound E ↔ ∃ a M, ∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.WainerPA.level a k ∧ E m N
+PNPProvability.WainerPA.reverse_index : ∀ (a : PNPProvability.WainerPA.Index) (M : ℕ),
+  (∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.WainerPA.level a k ∧ PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA
+PNPProvability.dominated_all : ∀ (o : ONote), PNPProvability.DominatedInPA o
+PNPProvability.codeBound_iff_condition : ∀ (E : ℕ → ℕ → Prop),
+  PNPProvability.CodeBound E ↔ PNPProvability.BDHCondition E
+PNPProvability.lengthBound_iff_condition : ∀ (E : ℕ → ℕ → Prop),
+  PNPProvability.LengthBound E ↔ PNPProvability.BDHCondition E
+PNPProvability.bdh_d_iff_of : ∀ (E : ℕ → ℕ → Prop) (hE : PrimrecPred fun p => E p.1 p.2),
+  PNPProvability.PA1Provable (PNPProvability.sentenceDOf E hE) ↔ PNPProvability.CodeBound E
+PNPProvability.bdh_d_iff : PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  ∃ o, o.NF ∧ ∃ M, ∀ k ≥ M, ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N
+PNPProvability.bdh_d_length_iff : PNPProvability.PA1Provable PNPProvability.sentenceD ↔
+  ∃ o, o.NF ∧ ∃ M, ∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ o.fastGrowing k ∧ PNPProvability.ErrSAT2 m N
+PNPProvability.ordinal_iff : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔ PNPProvability.OrdinalEnvelope
+PNPProvability.ordinal_length_iff : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.LengthBound PNPProvability.ErrSAT2
+PNPProvability.decision_criterion : PNPProvability.DecidedHere ↔
+  PNPProvability.CorrectMachine ∨ PNPProvability.LengthBound PNPProvability.ErrSAT2
+PNPProvability.undecided_criterion : PNPProvability.IndependentHere ↔
+  (∀ (m : ℕ), ∃ N, PNPProvability.ErrSAT2 m N) ∧
+    ∀ (o : ONote), o.NF → ∀ (M : ℕ), ∃ k ≥ M, ∃ m ≤ k, ∀ (N : ℕ), N.size ≤ o.fastGrowing k → ¬PNPProvability.ErrSAT2 m N
+PNPProvability.epsilon_iff : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  ∃ a M, ∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.WainerPA.level a k ∧ PNPProvability.ErrSAT2 m N
+PNPProvability.epsilon_decision_iff : PNPProvability.PAall ⊢ PNPProvability.sentenceA ∨
+    PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  (∃ m, ∀ (N : ℕ), ¬PNPProvability.ErrSAT2 m N) ∨
+    ∃ a M, ∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.WainerPA.level a k ∧ PNPProvability.ErrSAT2 m N
+@PNPProvability.ClockBridge.clock_cofinal : ∀ {t : ℕ → ℕ},
+  PNPProvability.ClockBridge.Poly t → ∃ e, ∀ (n : ℕ), t n ≤ PNPProvability.ClockBridge.fuel e n
+PNPProvability.ClockBridge.fuel_poly : ∀ (e : ℕ), PNPProvability.ClockBridge.Poly (PNPProvability.ClockBridge.fuel e)
+@PNPProvability.ClockBridge.run_mono : ∀ {T : PNPProvability.TM.Table} {t u q : ℕ} {l : List ℕ},
+  PNPProvability.TM.run T t l = some q → t ≤ u → PNPProvability.TM.run T u l = some q
+PNPProvability.ClockBridge.correct_iff_poly : PNPProvability.CorrectMachine ↔ PNPProvability.ClockBridge.WithinPoly
+PNPProvability.ClockBridge.actual_decision : PNPProvability.DecidedHere ↔
+  PNPProvability.ClockBridge.WithinPoly ∨
+    ∃ a M, ∀ k ≥ M, ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.WainerPA.level a k ∧ PNPProvability.ErrSAT2 m N
+@PNPProvability.ClockBridge.fuel_mono : ∀ {a b : ℕ},
+  a ≤ b → ∀ (n : ℕ), PNPProvability.ClockBridge.fuel a n ≤ PNPProvability.ClockBridge.fuel b n
+@PNPProvability.ClockBridge.reindex : ∀ {E E' : ℕ → ℕ → Prop} (r : ℕ → ℕ),
+  Primrec r → (∀ (m N : ℕ), E (r m) N → E' m N) → PNPProvability.BDHCondition E → PNPProvability.BDHCondition E'
+PNPProvability.ClockBridge.logIndex_pr : Primrec PNPProvability.ClockBridge.logIndex
+PNPProvability.ClockBridge.inflate_pr : Primrec PNPProvability.ClockBridge.inflate
+PNPProvability.ClockBridge.log_error_pr : PrimrecPred fun p => PNPProvability.ClockBridge.LogError p.1 p.2
+PNPProvability.ClockBridge.inflated_dominates : ∀ (m : ℕ),
+  (Nat.unpair m).2 ≤ (PNPProvability.ClockBridge.inflate m).size
+PNPProvability.ClockBridge.inflated_error : ∀ (m N : ℕ),
+  PNPProvability.ClockBridge.LogError (PNPProvability.ClockBridge.inflate m) N → PNPProvability.ErrSAT2 m N
+PNPProvability.ClockBridge.correct_log_iff : (∃ m, ∀ (N : ℕ), ¬PNPProvability.ClockBridge.LogError m N) ↔
+  PNPProvability.CorrectMachine
+PNPProvability.ClockBridge.condition_log_iff : PNPProvability.BDHCondition PNPProvability.ClockBridge.LogError ↔
+  PNPProvability.BDHCondition PNPProvability.ErrSAT2
+PNPProvability.ClockBridge.negative_log_iff : PNPProvability.PA1Provable
+    (PNPProvability.sentenceDOf PNPProvability.ClockBridge.LogError PNPProvability.ClockBridge.log_error_pr) ↔
+  PNPProvability.PA1Provable PNPProvability.sentenceD
+PNPProvability.ClockBridge.positive_log_iff : PNPProvability.PA1Provable
+    (PNPProvability.sentenceAOf PNPProvability.ClockBridge.LogError PNPProvability.ClockBridge.log_error_pr) ↔
+  PNPProvability.PA1Provable PNPProvability.sentenceA
+PNPProvability.ClockBridge.length_log_iff : PNPProvability.LengthBound PNPProvability.ClockBridge.LogError ↔
+  PNPProvability.LengthBound PNPProvability.ErrSAT2
+PNPProvability.Rate.first_le : ∀ (E : PNPProvability.Rate.Rows) (m b : ℕ),
+  PNPProvability.Rate.first E m ≤ ↑b ↔ PNPProvability.Rate.failsBy E m b
+PNPProvability.Rate.rate_le : ∀ (E : PNPProvability.Rate.Rows) (k b : ℕ),
+  PNPProvability.Rate.rate E k ≤ ↑b ↔ ∀ m ≤ k, ∃ N, N.size ≤ b ∧ E m N
+PNPProvability.Rate.rate_top : ∀ (E : PNPProvability.Rate.Rows) (k : ℕ),
+  PNPProvability.Rate.rate E k = ⊤ ↔ ∃ m ≤ k, ∀ (N : ℕ), ¬E m N
+PNPProvability.Rate.dominated_iff : ∀ (E : PNPProvability.Rate.Rows),
+  PNPProvability.Rate.Dominated E ↔ PNPProvability.LengthBound E
+PNPProvability.Rate.negative_rate : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.Rate.Dominated PNPProvability.ErrSAT2
+PNPProvability.Rate.positive_rate : PNPProvability.PAall ⊢ PNPProvability.sentenceA ↔
+  ∃ k, PNPProvability.Rate.rate PNPProvability.ErrSAT2 k = ⊤
+PNPProvability.Rate.negative_rate_log : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.Rate.Dominated PNPProvability.ClockBridge.LogError
+PNPProvability.Rate.decision_rate : PNPProvability.DecidedHere ↔
+  PNPProvability.ClockBridge.WithinPoly ∨ PNPProvability.Rate.Dominated PNPProvability.ClockBridge.LogError
+PNPProvability.Rate.independent_rate : PNPProvability.IndependentHere ↔
+  (∀ (k : ℕ), PNPProvability.Rate.rate PNPProvability.ErrSAT2 k ≠ ⊤) ∧
+    ∀ (a : PNPProvability.WainerPA.Index) (M : ℕ),
+      ∃ k ≥ M, ↑(PNPProvability.WainerPA.level a k) < PNPProvability.Rate.rate PNPProvability.ErrSAT2 k
+@PNPProvability.infinite_iff : ∀ {φ : FFL.FirstOrder.Sentence ℒₒᵣ},
+  PNPProvability.PAall ⊢ φ ↔ PNPProvability.PA1Provable φ
+PNPProvability.negative_sentence : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.PAall ⊢ PNPProvability.sentenceD
+PNPProvability.positive_iff : PNPProvability.PAall ⊢ PNPProvability.sentenceA ↔ PNPProvability.CorrectMachine
+PNPProvability.negative_iff : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.BDHConditionLen PNPProvability.ErrSAT2
+PNPProvability.decided_iff : PNPProvability.PAall ⊢ PNPProvability.sentenceA ∨
+    PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  PNPProvability.CorrectMachine ∨ PNPProvability.BDHConditionLen PNPProvability.ErrSAT2
+@PNPProvability.provablyTotal_add_const : ∀ {f : (Fin 1 → ℕ) → ℕ},
+  𝗣𝗔.ProvablyTotal f → ∀ (c : ℕ), 𝗣𝗔.ProvablyTotal fun v => f v + c
+@PNPProvability.eventual_bound : ∀ {Err : ℕ → ℕ → Prop} {f : (Fin 1 → ℕ) → ℕ},
+  𝗣𝗔.ProvablyTotal f → ∀ (M : ℕ), (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ f ![k], Err m N) → PNPProvability.BDHCondition Err
+PNPProvability.no_negative_iff : ¬PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔ PNPProvability.Escapes
+PNPProvability.finite_failures : ¬PNPProvability.CorrectMachine →
+  ∀ (a : ℕ), ∃ b, ∀ m ≤ a, ∃ N ≤ b, PNPProvability.ErrSAT2 m N
+PNPProvability.independence_iff : PNPProvability.IndependentHere ↔
+  (∀ (m : ℕ), ∃ N, PNPProvability.ErrSAT2 m N) ∧ PNPProvability.FreshPrefixes
+PNPProvability.Recoding.written_le_tokens : ∀ (ts : List ℕ),
+  (PNPProvability.cnfTokens (PNPProvability.cnfOfTokens ts)).length ≤ ts.length
+PNPProvability.Recoding.written_le_half : ∀ (N : ℕ),
+  (PNPProvability.cnfTokens (PNPProvability.cnf2 N)).length ≤ N.size / 2
+PNPProvability.Recoding.reencode_le : ∀ (N : ℕ), (PNPProvability.encode2 (PNPProvability.cnf2 N)).size ≤ N.size
+PNPProvability.Recoding.decode_section2 : ∀ (x : PNPProvability.CNF),
+  PNPProvability.cnf2 (PNPProvability.Recoding.section2 x) = x
+PNPProvability.Recoding.section2_rightInverse : Function.RightInverse PNPProvability.Recoding.section2
+  PNPProvability.cnf2
+PNPProvability.Recoding.size_section2 : ∀ (x : PNPProvability.CNF),
+  (PNPProvability.Recoding.section2 x).size = 2 * (PNPProvability.cnfTokens x).length
+@PNPProvability.Recoding.section2_shortest : ∀ {x : PNPProvability.CNF} {N : ℕ},
+  PNPProvability.cnf2 N = x → (PNPProvability.Recoding.section2 x).size ≤ N.size
+PNPProvability.Recoding.normalize_spec : ∀ (N : ℕ),
+  PNPProvability.cnf2 (PNPProvability.Recoding.normalize N) = PNPProvability.cnf2 N ∧
+    PNPProvability.Recoding.normalize (PNPProvability.Recoding.normalize N) = PNPProvability.Recoding.normalize N ∧
+      (PNPProvability.Recoding.normalize N).size ≤ 2 * (N.size / 2) ∧ 2 * (N.size / 2) ≤ N.size
+@PNPProvability.majorant : ∀ {f : PNPProvability.NumFun},
+  PNPProvability.PT f → ∃ g, PNPProvability.PT g ∧ ∀ (k m : ℕ), m ≤ k → f ![m] ≤ g ![k]
+@PNPProvability.pointwise_iff : ∀ {Err : ℕ → ℕ → Prop},
+  PNPProvability.BDHCondition Err ↔ ∃ f, PNPProvability.PT f ∧ ∀ (m : ℕ), ∃ N ≤ f ![m], Err m N
+PNPProvability.neg_own_length : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  ∃ f, PNPProvability.PT f ∧ ∀ (m : ℕ), ∃ N, N.size ≤ f ![m] ∧ PNPProvability.ErrSAT2 m N
+PNPProvability.independent_own : PNPProvability.IndependentHere ↔
+  (∀ (m : ℕ), ∃ N, PNPProvability.ErrSAT2 m N) ∧ PNPProvability.OwnPrefixes
+@PNPProvability.scan_pr : ∀ {E : ℕ → ℕ → Prop}, (PrimrecPred fun p => E p.1 p.2) → Primrec₂ (PNPProvability.scan E)
+PNPProvability.scan_spec : ∀ (E : ℕ → ℕ → Prop) (m n : ℕ),
+  PNPProvability.scan E m n ≤ n ∧
+    (∀ i < PNPProvability.scan E m n, ¬E m i) ∧ (¬E m (PNPProvability.scan E m n) → PNPProvability.scan E m n = n)
+@PNPProvability.scan_first : ∀ {E : ℕ → ℕ → Prop} {m n : ℕ},
+  (∃ i ≤ n, E m i) → E m (PNPProvability.scan E m n) ∧ ∀ i < PNPProvability.scan E m n, ¬E m i
+@PNPProvability.scan_total : ∀ {E : ℕ → ℕ → Prop},
+  (PrimrecPred fun p => E p.1 p.2) →
+    ∀ {f : PNPProvability.NumFun}, PNPProvability.PT f → PNPProvability.PT fun v => PNPProvability.scan E (v 0) (f v)
+@PNPProvability.first_failure_iff : ∀ {E : ℕ → ℕ → Prop},
+  (PrimrecPred fun p => E p.1 p.2) →
+    (PNPProvability.BDHCondition E ↔ ∃ g, PNPProvability.PT g ∧ ∀ (m : ℕ), E m (g ![m]) ∧ ∀ i < g ![m], ¬E m i)
+PNPProvability.actual_first_failure : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔
+  ∃ g, PNPProvability.PT g ∧ ∀ (m : ℕ), PNPProvability.ErrSAT2 m (g ![m]) ∧ ∀ i < g ![m], ¬PNPProvability.ErrSAT2 m i
+GoodsteinPA.Wainer.pa_provable_pi2_eventually_witnessed_below_fastGrowing : ∀ (φ : FFL.FirstOrder.Semisentence ℒₒᵣ 2),
+  ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 φ →
+    𝗣𝗔 ⊢ ∀¹ ∃¹ φ →
+      ∃ o, o.NF ∧ ∃ M, ∀ (m : ℕ), M ≤ m → ∃ N ≤ o.fastGrowing m, (FFL.FirstOrder.Semiformula.Evalb ![N, m]) φ
+PNPProvability.wainerStatement_holds : PNPProvability.WainerStatement
+PNPProvability.ordinal_forward : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA → PNPProvability.OrdinalEnvelope
+PNPProvability.supported_reverse : ∀ (o : ONote),
+  PNPProvability.DominatedInPA o →
+    ∀ (M : ℕ),
+      (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N) →
+        PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA
+PNPProvability.full_iff_if_dominated : (∀ (o : ONote), o.NF → PNPProvability.DominatedInPA o) →
+  (PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA ↔ PNPProvability.OrdinalEnvelope)
+PNPProvability.independent_of_all_levels : (∀ (m : ℕ), ∃ N, PNPProvability.ErrSAT2 m N) →
+  (∀ (o : ONote), o.NF → ∀ (M : ℕ), ∃ k ≥ M, ∃ m ≤ k, ∀ N ≤ o.fastGrowing k, ¬PNPProvability.ErrSAT2 m N) →
+    PNPProvability.IndependentHere
+@PNPProvability.OmegaStage.levelInduction : ∀ {V : Type u_1} [inst : FFL.ORingStructure V] [inst_1 : V↓[ℒₒᵣ] ⊧* 𝗣𝗔]
+  (a k : V), PNPProvability.OmegaStage.Done a k
+PNPProvability.OmegaStage.computes : ∀ (a k x r : ℕ),
+  PNPProvability.OmegaStage.Path (PNPProvability.OmegaStage.state x a k r) ⟪(↑a).fastGrowing^[k] x, r⟫
+PNPProvability.OmegaStage.diagonal : ∀ (x : ℕ),
+  PNPProvability.OmegaStage.omegaNote.fastGrowing x = (↑(x + 1)).fastGrowing x
+PNPProvability.OmegaStage.omega_normal : PNPProvability.OmegaStage.omegaNote.NF
+PNPProvability.OmegaStage.omega_repr : PNPProvability.OmegaStage.omegaNote.repr = Ordinal.omega0
+PNPProvability.OmegaStage.graphMeaning : ∀ (w : Fin 2 → ℕ),
+  (FFL.FirstOrder.Semiformula.Evalb w) ↑PNPProvability.OmegaStage.omegaGraph ↔
+    w 0 = PNPProvability.OmegaStage.omegaNote.fastGrowing (w 1)
+PNPProvability.OmegaStage.omega_functional : 𝗣𝗔.ProvablyFunctionalVia
+  (fun w => PNPProvability.OmegaStage.omegaNote.fastGrowing (w 0)) PNPProvability.OmegaStage.omegaGraph
+PNPProvability.OmegaStage.pa_total : 𝗣𝗔 ⊢
+  FFL.FirstOrder.Arithmetic.totalitySentence PNPProvability.OmegaStage.omegaGraph
+PNPProvability.OmegaStage.omega_total : 𝗣𝗔.ProvablyTotal fun w => PNPProvability.OmegaStage.omegaNote.fastGrowing (w 0)
+@PNPProvability.OmegaStage.condition_at_omega : ∀ {Err : ℕ → ℕ → Prop} (M : ℕ),
+  (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ PNPProvability.OmegaStage.omegaNote.fastGrowing k, Err m N) →
+    PNPProvability.BDHCondition Err
+PNPProvability.OmegaStage.reverse_at_omega : ∀ (M : ℕ),
+  (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ PNPProvability.OmegaStage.omegaNote.fastGrowing k, PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA
+@PNPProvability.OmegaStage.condition_at_omega_len : ∀ {Err : ℕ → ℕ → Prop} (M : ℕ),
+  (∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.OmegaStage.omegaNote.fastGrowing k ∧ Err m N) →
+    PNPProvability.BDHCondition Err
+PNPProvability.OmegaStage.reverse_at_omega_len : ∀ (M : ℕ),
+  (∀ (k : ℕ),
+      M ≤ k → ∀ m ≤ k, ∃ N, N.size ≤ PNPProvability.OmegaStage.omegaNote.fastGrowing k ∧ PNPProvability.ErrSAT2 m N) →
+    PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA
+PNPProvability.WainerRecheck.via_upstream : PNPProvability.PA1Provable PNPProvability.sentenceD →
+  ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N
+PNPProvability.WainerRecheck.via_bridge : PNPProvability.PAall ⊢ ∼PNPProvability.sentenceA →
+  ∃ o, o.NF ∧ ∃ M, ∀ (k : ℕ), M ≤ k → ∀ m ≤ k, ∃ N ≤ o.fastGrowing k, PNPProvability.ErrSAT2 m N
+PNPProvability.Boundary.no_diagonal_bound : ¬∃ f, PNPProvability.PT f ∧ ∀ (k : ℕ), ONote.fastGrowingε₀ k ≤ f ![k]
+PNPProvability.Boundary.no_diagonal_total : ¬PNPProvability.PT fun v => ONote.fastGrowingε₀ (v 0)
+PNPProvability.Boundary.tower_pr : Primrec PNPProvability.Boundary.towerCode
+PNPProvability.Boundary.diagonal_computable : Computable ONote.fastGrowingε₀
+PNPProvability.Boundary.diagonal_code : ∃ c, ∀ (m : ℕ), c.eval m = Part.some (ONote.fastGrowingε₀ m)
+PNPProvability.Boundary.late_pr : ∀ (c : Nat.Partrec.Code), PrimrecPred fun p => PNPProvability.Boundary.Late c p.1 p.2
+@PNPProvability.Boundary.late_large : ∀ {c : Nat.Partrec.Code},
+  (∀ (m : ℕ), c.eval m = Part.some (ONote.fastGrowingε₀ m)) →
+    ∀ {m N : ℕ}, PNPProvability.Boundary.Late c m N → ONote.fastGrowingε₀ m ≤ N
+@PNPProvability.Boundary.late_exists : ∀ {c : Nat.Partrec.Code},
+  (∀ (m : ℕ), c.eval m = Part.some (ONote.fastGrowingε₀ m)) → ∀ (B m : ℕ), ∃ N ≥ B, PNPProvability.Boundary.Late c m N
+PNPProvability.Boundary.splice_pr : ∀ (B : ℕ) {R : PNPProvability.Boundary.Error},
+  PNPProvability.Boundary.PR R → PNPProvability.Boundary.PR (PNPProvability.Boundary.splice B R)
+PNPProvability.Boundary.agrees : ∀ (B : ℕ) (R : PNPProvability.Boundary.Error),
+  PNPProvability.Boundary.Agrees B (PNPProvability.Boundary.splice B R)
+PNPProvability.Boundary.independent_control : ∀ (B : ℕ),
+  ∃ E,
+    ∃ (h : PNPProvability.Boundary.PR E),
+      PNPProvability.Boundary.Agrees B E ∧
+        (∀ (m : ℕ), ∃ N, E m N) ∧
+          ¬PNPProvability.PA1Provable (PNPProvability.sentenceAOf E h) ∧
+            ¬PNPProvability.PA1Provable (PNPProvability.sentenceDOf E h)
+PNPProvability.Boundary.positive_control : ∀ (B : ℕ),
+  ∃ E,
+    ∃ (h : PNPProvability.Boundary.PR E),
+      PNPProvability.Boundary.Agrees B E ∧ PNPProvability.PA1Provable (PNPProvability.sentenceAOf E h)
+PNPProvability.Boundary.negative_control : ∀ (B : ℕ),
+  ∃ E,
+    ∃ (h : PNPProvability.Boundary.PR E),
+      PNPProvability.Boundary.Agrees B E ∧ PNPProvability.PA1Provable (PNPProvability.sentenceDOf E h)
+PNP.encode_inj : Function.Injective PNP.encodeCNF
+PNP.satBit_true : ∀ (φ : PNP.Formula), PNP.satBit φ = true ↔ PNP.Satisfiable φ
+PNP.formula_onto : Function.Surjective PNP.formula
+PNPProvability.TypedCNF.pack_unpack : ∀ (l : ℕ), PNPProvability.TypedCNF.pack (PNPProvability.TypedCNF.unpack l) = l
+PNPProvability.TypedCNF.unpack_pack : ∀ (p : PNP.Literal),
+  PNPProvability.TypedCNF.unpack (PNPProvability.TypedCNF.pack p) = p
+PNPProvability.TypedCNF.raw_typed : ∀ (x : PNPProvability.CNF),
+  PNPProvability.TypedCNF.raw (PNPProvability.TypedCNF.typed x) = x
+PNPProvability.TypedCNF.typed_raw : ∀ (φ : PNP.Formula),
+  PNPProvability.TypedCNF.typed (PNPProvability.TypedCNF.raw φ) = φ
+PNPProvability.TypedCNF.decode_encode : ∀ (φ : PNP.Formula),
+  PNPProvability.TypedCNF.decode (PNPProvability.TypedCNF.encode φ) = φ
+PNPProvability.TypedCNF.sat_typed : ∀ (x : PNPProvability.CNF),
+  PNP.Satisfiable (PNPProvability.TypedCNF.typed x) ↔ PNPProvability.Satisfiable x
+PNPProvability.TypedCNF.sat_decode : ∀ (N : ℕ),
+  PNP.Satisfiable (PNPProvability.TypedCNF.decode N) ↔ PNPProvability.Satisfiable (PNPProvability.cnf2 N)
+PNPProvability.TypedCNF.sat_encode : ∀ (φ : PNP.Formula),
+  PNPProvability.Satisfiable (PNPProvability.cnf2 (PNPProvability.TypedCNF.encode φ)) ↔ PNP.Satisfiable φ
+PNPProvability.TypedCNF.encode_bounds : ∀ (φ : PNP.Formula),
+  (PNPProvability.TypedCNF.encode φ).size ≤ 2 * (PNP.encodeCNF φ).length ∧
+    (PNP.encodeCNF φ).length ≤ 5 * (PNPProvability.TypedCNF.encode φ).size
+PNPProvability.TypedCNF.decode_bound : ∀ (N : ℕ), (PNP.encodeCNF (PNPProvability.TypedCNF.decode N)).length ≤ 5 * N.size
+MultiBridge.desc_onto : ∀ (p : MultiBridge.Desc), MultiBridge.desc (Encodable.encode p) = p
+@MultiBridge.probe_cons : ∀ {A B : Type} [inst : DecidableEq A] (x y : A) (b d : B) (l : List (A × B)),
+  MultiBridge.probe x ((y, b) :: l) d = if x = y then b else MultiBridge.probe x l d
+MultiBridge.one_tick : MultiBridge.ok (MultiBridge.result (MultiBridge.printer 1 true) []) true
+MultiBridge.timeout : ¬MultiBridge.ok (MultiBridge.result (MultiBridge.printer 0 true) []) true
+MultiBridge.wrong_bit : ¬MultiBridge.ok (MultiBridge.result (MultiBridge.printer 4 false) []) true
+MultiBridge.beyond_left : MultiBridge.ok (MultiBridge.result MultiBridge.roundTrip []) false
+MultiBridge.erase : MultiBridge.readCell
+    (MultiBridge.writeMove (MultiBridge.writeMove MultiBridge.empty (some (some true), none)) (some none, none)) =
+  none
+MultiBridge.no_write : MultiBridge.readCell
+    (MultiBridge.writeMove (MultiBridge.writeMove MultiBridge.empty (some (some true), none)) (none, none)) =
+  some true
+MultiBridge.input_boundaries : (MultiBridge.move 0 1 (some true), MultiBridge.move 1 0 (some false),
+    MultiBridge.inSym [false] 0, MultiBridge.inSym [true] 2) =
+  (1, 0, none, none)
+@MultiBridge.probe_pr : ∀ {α β γ : Type} [inst : Primcodable α] [inst_1 : Primcodable β] [inst_2 : Primcodable γ]
+  [inst_3 : DecidableEq β] {f : α → β} {l : α → List (β × γ)} {d : α → γ},
+  Primrec f → Primrec l → Primrec d → Primrec fun a => MultiBridge.probe (f a) (l a) (d a)
+MultiBridge.desc_pr : Primrec MultiBridge.desc
+MultiBridge.canon_pr : Primrec MultiBridge.canon
+MultiBridge.shift_pr : Primrec₂ MultiBridge.shift
+MultiBridge.read_pr : Primrec MultiBridge.readCell
+MultiBridge.write_pr : Primrec₂ MultiBridge.writeMove
+MultiBridge.symbol_pr : Primrec₂ MultiBridge.inSym
+MultiBridge.move_pr : Primrec fun p => MultiBridge.move p.1 p.2.1 p.2.2
+MultiBridge.read_all_pr : Primrec₂ MultiBridge.readAll
+MultiBridge.change_pr : Primrec fun p => MultiBridge.changeAll p.1 p.2.1 p.2.2
+MultiBridge.init_pr : Primrec MultiBridge.initial
+MultiBridge.fetch_pr : Primrec fun p => MultiBridge.fetch p.1 p.2.1 p.2.2
+MultiBridge.act_pr : Primrec fun p => MultiBridge.act p.1 p.2.1 p.2.2.1 p.2.2.2
+MultiBridge.step_pr : Primrec₂ fun pw => MultiBridge.step pw.1 pw.2
+MultiBridge.power_pr : Primrec₂ fun x1 x2 => x1 ^ x2
+MultiBridge.result_pr : Primrec₂ MultiBridge.result
+MultiBridge.ok_pr : PrimrecRel MultiBridge.ok
+MultiBridge.canon_iff : ∀ (x y : MultiBridge.Pos),
+  MultiBridge.canon x = MultiBridge.canon y ↔ MultiBridge.value x = MultiBridge.value y
+MultiBridge.shift_value : ∀ (p : MultiBridge.Pos) (d : MultiBridge.Dir),
+  MultiBridge.value (MultiBridge.shift p d) = MultiBridge.value p + ↑(MultiBridge.sign d)
+@MultiBridge.move_eq : ∀ {n : ℕ} (i : Fin (n + 2)) (d : MultiBridge.Dir),
+  MultiBridge.move n (↑i) d = ↑(Turing.moveInputPos i (MultiBridge.sign d))
+@MultiBridge.input_eq : ∀ {k : ℕ} {w : List Bool} {Q : Type} (z : Turing.Cfg k Bool Q w),
+  MultiBridge.inSym w ↑z.inputPos = z.inputSymbol
+MultiBridge.empty_rel : MultiBridge.TapeRel MultiBridge.empty 0 fun x => none
+@MultiBridge.read_eq : ∀ {t : MultiBridge.Tape} {p : ℤ} {f : ℤ → MultiBridge.Cell},
+  MultiBridge.TapeRel t p f → MultiBridge.readCell t = f p
+@MultiBridge.write_rel : ∀ {t : MultiBridge.Tape} {p : ℤ} {f : ℤ → MultiBridge.Cell},
+  MultiBridge.TapeRel t p f →
+    ∀ (o : MultiBridge.Op),
+      MultiBridge.TapeRel (MultiBridge.writeMove t o) (p + ↑(MultiBridge.sign o.2)) (MultiBridge.put f p o.1)
+@MultiBridge.map_range_get : ∀ {k : ℕ} {α : Type} (g : ℕ → α) (i : Fin k) (d : α),
+  (List.map g (List.range k)).getD (↑i) d = g ↑i
+MultiBridge.init_rel : ∀ (p : MultiBridge.Core) (w : List Bool),
+  MultiBridge.Rel (MultiBridge.initial p) ((MultiBridge.actual p).initCfg w)
+@MultiBridge.read_all_eq : ∀ {k n : ℕ} {w : List Bool} {s : MultiBridge.Snap} {z : Turing.Cfg k Bool (Fin (n + 1)) w},
+  MultiBridge.Rel s z → MultiBridge.readAll k s.2.2.1 = List.ofFn z.workTapeSymbols
+@MultiBridge.act_rel : ∀ {k n : ℕ} {w : List Bool} {s : MultiBridge.Snap} {z : Turing.Cfg k Bool (Fin (n + 1)) w},
+  MultiBridge.Rel s z →
+    ∀ (a : MultiBridge.Instr),
+      MultiBridge.Rel (MultiBridge.act (k, n) w.length s a) ((MultiBridge.action k n a).apply z)
+@MultiBridge.step_rel : ∀ {w : List Bool} (p : MultiBridge.Core) (s : MultiBridge.Snap)
+  (z : Turing.Cfg p.1.1 Bool (Fin (p.1.2 + 1)) w),
+  MultiBridge.Rel s z → MultiBridge.Rel (MultiBridge.step p w s) (Turing.MultiTapeTM.step z)
+MultiBridge.run_rel : ∀ (p : MultiBridge.Core) (w : List Bool) (t : ℕ),
+  MultiBridge.Rel ((MultiBridge.step p w)^[t] (MultiBridge.initial p))
+    (Turing.MultiTapeTM.runFrom ((MultiBridge.actual p).initCfg w) t)
+MultiBridge.ok_spec : ∀ (p : MultiBridge.Desc) (w : List Bool) (b : Bool),
+  MultiBridge.ok (MultiBridge.result p w) b ↔
+    PNP.Ended (Turing.MultiTapeTM.runFrom ((MultiBridge.actual p.1).initCfg w) (PNP.clock p.2.1 p.2.2 w.length)) b
+MultiBridge.sign_encode : ∀ (d : SignType), MultiBridge.sign (MultiBridge.encodeDir d) = d
+@MultiBridge.next_val : ∀ {n : ℕ} (q : Fin (n + 1)), MultiBridge.nextQ n ↑q = q
+@MultiBridge.action_instr : ∀ {k n : ℕ} (a : Turing.Action k Bool (Fin (n + 1))),
+  MultiBridge.action k n (MultiBridge.instrOf a) = a
+@MultiBridge.key_inj : ∀ {k n : ℕ}, Function.Injective MultiBridge.keyOf
+@MultiBridge.lookup_agrees : ∀ {k n : ℕ} (t : PNP.Table k (n + 1)) (x : PNP.Read k (n + 1)),
+  MultiBridge.action k n (MultiBridge.probe (MultiBridge.keyOf x) (MultiBridge.rulesOf t) MultiBridge.halt) =
+    PNP.lookup t x
+@MultiBridge.machine_eq : ∀ {k n : ℕ} (u : Fin (n + 1)) (t : PNP.Table k (n + 1)),
+  MultiBridge.actual (MultiBridge.coreOf u t) = PNP.machine u t
+@MultiBridge.check_eq : ∀ {k n : ℕ} (u : Fin (n + 1)) (t : PNP.Table k (n + 1)) (c d : ℕ) (φ : PNP.Formula),
+  MultiBridge.ok (MultiBridge.result (MultiBridge.coreOf u t, c, d) (PNP.encodeCNF φ)) (PNP.satBit φ) ↔
+    PNP.check ⟨k, ⟨n + 1, (u, t, c, d)⟩⟩ φ = true
+MultiBridge.catalogue_exact : PNP.Statement ↔ ∃ m, ∀ (φ : PNP.Formula), ¬MultiBridge.fail m φ
+MultiBridge.old_to_new : ∀ (a : ℕ), ∃ m, ∀ (x : ℕ), PNP.test a x = false ↔ MultiBridge.fail m (PNP.formula x)
+MultiBridge.new_to_old : ∀ (m : ℕ), ∃ a, ∀ (x : ℕ), PNP.test a x = false ↔ MultiBridge.fail m (PNP.formula x)
+MultiBridge.decode_pr : Primrec PNPProvability.TypedCNF.decode
+MultiBridge.input_pr : Primrec fun N => PNP.encodeCNF (PNPProvability.TypedCNF.decode N)
+MultiBridge.sat_pr : Primrec fun N => PNP.satBit (PNPProvability.TypedCNF.decode N)
+MultiBridge.transfer : ∀ (fail : ℕ → PNP.Formula → Prop),
+  PNPProvability.BDHCondition (MultiBridge.Errors fail) ↔ PNPProvability.BDHCondition (MultiBridge.BitErrors fail)
+MultiBridge.envelope_iff : ∀ (fail : ℕ → PNP.Formula → Prop),
+  MultiBridge.Envelope fail ↔ PNPProvability.CodeBound (MultiBridge.BitErrors fail)
+MultiBridge.models : ∀ (fail : ℕ → PNP.Formula → Prop) (h : PrimrecPred fun p => MultiBridge.Errors fail p.1 p.2),
+  ℕ↓[ℒₒᵣ] ⊧ PNPProvability.sentenceAOf (MultiBridge.Errors fail) h ↔ ∃ m, ∀ (N : ℕ), ¬MultiBridge.Errors fail m N
+MultiBridge.positive : ∀ (fail : ℕ → PNP.Formula → Prop) (h : PrimrecPred fun p => MultiBridge.Errors fail p.1 p.2),
+  PNPProvability.PAall ⊢ PNPProvability.sentenceAOf (MultiBridge.Errors fail) h ↔
+    ∃ m, ∀ (N : ℕ), ¬MultiBridge.Errors fail m N
+MultiBridge.negative : ∀ (fail : ℕ → PNP.Formula → Prop) (h : PrimrecPred fun p => MultiBridge.Errors fail p.1 p.2),
+  PNPProvability.PAall ⊢ ∼PNPProvability.sentenceAOf (MultiBridge.Errors fail) h ↔
+    PNPProvability.BDHCondition (MultiBridge.BitErrors fail)
+MultiBridge.reverse : ∀ (fail : ℕ → PNP.Formula → Prop) (h : PrimrecPred fun p => MultiBridge.Errors fail p.1 p.2),
+  MultiBridge.Envelope fail → PNPProvability.PAall ⊢ ∼PNPProvability.sentenceAOf (MultiBridge.Errors fail) h
+MultiBridge.fail_pr : PrimrecPred fun p => MultiBridge.Errors MultiBridge.fail p.1 p.2
+MultiBridge.exact_statement : PNP.Statement ↔ ∃ m, ∀ (N : ℕ), ¬MultiBridge.Errors MultiBridge.fail m N
+MultiBridge.multi_meaning : ℕ↓[ℒₒᵣ] ⊧ MultiBridge.multiA ↔ PNP.Statement
+MultiBridge.positive_multi : PNPProvability.PAall ⊢ MultiBridge.multiA ↔ PNP.Statement
+MultiBridge.negative_condition : PNPProvability.PAall ⊢ ∼MultiBridge.multiA ↔
+  PNPProvability.BDHCondition (MultiBridge.BitErrors MultiBridge.fail)
+MultiBridge.envelope_suffices : MultiBridge.Envelope MultiBridge.fail → PNPProvability.PAall ⊢ ∼MultiBridge.multiA
+MultiBridge.no_both : ¬(PNPProvability.PAall ⊢ MultiBridge.multiA ∧ PNPProvability.PAall ⊢ ∼MultiBridge.multiA)
+MultiBridge.negative_iff_envelope : ∀ (fail : ℕ → PNP.Formula → Prop)
+  (h : PrimrecPred fun p => MultiBridge.Errors fail p.1 p.2),
+  PNPProvability.PAall ⊢ ∼PNPProvability.sentenceAOf (MultiBridge.Errors fail) h ↔ MultiBridge.Envelope fail
+MultiBridge.negative_multi : PNPProvability.PAall ⊢ ∼MultiBridge.multiA ↔
+  ∃ a M, ∀ k ≥ M, ∀ m ≤ k, ∃ φ, (PNP.encodeCNF φ).length ≤ PNPProvability.WainerPA.level a k ∧ MultiBridge.fail m φ
+MultiBridge.decided_multi : PNPProvability.PAall ⊢ MultiBridge.multiA ∨ PNPProvability.PAall ⊢ ∼MultiBridge.multiA ↔
+  PNP.Statement ∨ MultiBridge.Envelope MultiBridge.fail
+MultiBridge.independent_multi : ¬PNPProvability.PAall ⊢ MultiBridge.multiA ∧
+    ¬PNPProvability.PAall ⊢ ∼MultiBridge.multiA ↔
+  (∀ (m : ℕ), ∃ φ, MultiBridge.fail m φ) ∧
+    ∀ (a : PNPProvability.WainerPA.Index) (M : ℕ),
+      ∃ k ≥ M,
+        ∃ m ≤ k,
+          ∀ (φ : PNP.Formula), (PNP.encodeCNF φ).length ≤ PNPProvability.WainerPA.level a k → ¬MultiBridge.fail m φ

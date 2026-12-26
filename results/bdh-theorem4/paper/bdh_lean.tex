@@ -1,0 +1,435 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage{newunicodechar}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{TeX Gyre Pagella}
+\setmonofont{DejaVu Sans Mono}[Scale=0.76]
+\newfontfamily\mathsym{DejaVu Math TeX Gyre}[Scale=0.76]
+\newfontfamily\arrowsym{Inter}[Scale=0.76]
+\newfontfamily\jafont{IPAGothic}
+% Unicode symbols that DejaVu Sans Mono lacks (Lean/Foundation notation)
+\newunicodechar{𝗣}{{\mathsym 𝗣}}
+\newunicodechar{𝗔}{{\mathsym 𝗔}}
+\newunicodechar{𝗜}{{\mathsym 𝗜}}
+\newunicodechar{𝚺}{{\mathsym 𝚺}}
+\newunicodechar{𝚷}{{\mathsym 𝚷}}
+\newunicodechar{ℬ}{{\mathsym ℬ}}
+\newunicodechar{ℒ}{{\mathsym ℒ}}
+\newunicodechar{ₒ}{{\arrowsym ₒ}}
+\newunicodechar{ᵣ}{{\arrowsym ᵣ}}
+\newunicodechar{ᴬ}{{\mathsym ᴬ}}
+\newunicodechar{₁}{{\arrowsym ₁}}
+\newunicodechar{₀}{{\arrowsym ₀}}
+\newunicodechar{🡒}{{\arrowsym 🡒}}
+\newunicodechar{⊧}{{\mathsym ⊧}}
+\newunicodechar{⊢}{{\mathsym ⊢}}
+\newunicodechar{⋀}{{\mathsym ⋀}}
+\newunicodechar{∼}{{\mathsym ∼}}
+\newunicodechar{“}{{\mathsym “}}
+\newunicodechar{”}{{\mathsym ”}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\fvset{fontsize=\small,frame=leftline,framerule=0.6pt,rulecolor=\color{gray},xleftmargin=1em}
+
+\title{A Lean formalization of the Ben-David--Halevi characterization\\
+of the provability of P $\neq$ NP in PA + true $\Pi_1$ sentences}
+\author{avaava791}
+\date{December 2026 (short note, draft)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Ben-David and Halevi (Technion TR~714) characterized when Peano arithmetic extended by
+all true $\Pi_1$ sentences proves P\,$\neq$\,NP: exactly when the rate at which
+polynomial-time machines fail on SAT is bounded by a PA-provably total function, equivalently by
+a function $F_\alpha$ of the fast-growing (Wainer) hierarchy with $\alpha<\varepsilon_0$.
+We machine-check this characterization in Lean~4 over the genuine first-order Peano arithmetic of
+the \textsf{Foundation} library, in all four parts that we label (a)--(d), with both directions of
+the Wainer form (d) and without additional hypotheses. It is proved for any primitive recursive
+error relation and instantiated twice: for SAT with single-tape Turing machines and clock
+$|N|^k+k$, and for SAT decided in polynomial time and space by the deterministic multi-tape
+Turing machines of \textsf{CSLib}. The Lean project contains 250 audited statements;
+\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. Within the searches described in Section~\ref{sec:related}, this is the
+first machine-checked formalization of the theorem over first-order PA; an abstract version of the
+Ben-David--Halevi deduction steps, without first-order PA or the Wainer hierarchy, is
+\texttt{BenDavidHaleviBridge} in \textsf{CSLib Frontier}~\cite{CSF}. This is a verification of a known theorem. We make no claim about the truth,
+provability or independence of P\,$\neq$\,NP, and we do not show that the bounds on the
+right-hand side of the characterization hold or fail.
+\end{abstract}
+
+\section{Introduction}
+
+Let $T$ denote PA together with every $\Pi_1$ sentence that is true in the standard model
+$\mathbb N$. Ben-David and Halevi~\cite{BDH} proved, in their Theorem~4, that $T$ proves (an
+arithmetical form of) P\,$\neq$\,NP if and only if a certain ``approximation rate'' of SAT by
+polynomial-time machines is dominated by a PA-provably total function; see also the account in
+Aaronson's survey~\cite{Aaronson}. In the form used here, the rate is $g(k)=$ the least $b$ such that
+every machine of index $\le k$ errs on some input $\le b$. The labels (a)--(d) below are ours.
+The interest of the theorem lies in its converse reading: if P vs.\ NP were independent of $T$,
+SAT would be ``almost easy'' on extremely long stretches of input lengths.
+
+This note describes a Lean~4 formalization of that characterization. The arithmetic is a deep
+embedding: formulas, the theory $\mathsf{PA}$, the provability relation $\vdash$, the standard
+model and the completeness theorem are those of Foundation~\cite{Foundation}. The fast-growing
+bound for PA-provable $\Pi_2$ sentences is the Wainer-type theorem of the goodstein-independence
+project~\cite{GI}; the PA-provable totality of each $F_\alpha$ ($\alpha<\varepsilon_0$) is ported
+from AlphaCentauri~\cite{AC}; the passage from primitive recursive functions to
+$\mathrm{I}\Sigma_1$-provably total ones is the easy direction of Parsons' theorem in
+AlphaCentauri. Our contribution is the glue: the definition of $T$, the arithmetization of the
+error relations, the two directions of each part of Theorem~4, and the two instantiations with SAT.
+An abstract form of the deduction steps of Ben-David and Halevi, not instantiated with first-order
+PA and without the fast-growing hierarchy, was formalized shortly before this note in
+\texttt{BenDavidHaleviBridge} of \textsf{CSLib Frontier}~\cite{CSF}; Section~\ref{sec:related}
+compares the two.
+
+\paragraph{What is formalized.}
+(a) If the ``SAT\,$\in$\,P'' sentence $A$ is true, $T\vdash A$.
+(b) $T\vdash D$ (the ``SAT\,$\notin$\,P'' sentence) iff there is a $\Sigma_1$ formula
+$\theta(b,k)$ with $\mathrm{PA}\vdash\forall k\,\exists b\,\theta(b,k)$ whose truth in $\mathbb N$
+guarantees that every machine of index $\le k$ errs on some input $\le b$; equivalently, iff such a
+bound is given at every $k$ by a PA-provably total function; equivalently, with input length in place
+of input code.
+(c) $T$ decides the question iff $A$ is true or the condition in (b) holds.
+(d) $T\vdash D$ iff, for some $\alpha<\varepsilon_0$ and all large $k$, every machine $m\le k$ errs on
+some input of length at most $F_\alpha(k)$.
+
+\section{Setting}
+
+\paragraph{Arithmetic.} Foundation provides the language $\mathcal L_{\mathrm{OR}}$ of ordered
+rings, the theory $\mathsf{PA}$ (PA$^-$ plus full induction), the classes
+\texttt{Bounding.Hierarchy ℬ[<, ℒₒᵣ]} of $\Sigma_n/\Pi_n$ formulas (closed under bounded
+quantifiers), Tarskian semantics, soundness, and the completeness theorem in the form
+\texttt{Arithmetic.complete}: a sentence true in every model of $T$ is provable in $T$.
+
+\begin{definition}[PA plus true $\Pi_1$ sentences]\mbox{}
+\begin{Verbatim}
+def TruePi1 (σ : Sentence ℒₒᵣ) : Prop :=
+  Bounding.Hierarchy ℬ[<, ℒₒᵣ] 𝚷 1 σ ∧ ℕ↓[ℒₒᵣ] ⊧ σ
+
+def PA1Provable (φ : Sentence ℒₒᵣ) : Prop :=
+  ∃ Γ : List (Sentence ℒₒᵣ), (∀ σ ∈ Γ, TruePi1 σ) ∧ 𝗣𝗔 ⊢ (⋀Γ 🡒 φ)
+
+def PAall : Theory ℒₒᵣ := 𝗣𝗔 ∪ {σ | TruePi1 σ}
+
+theorem infinite_iff {φ : Sentence ℒₒᵣ} :
+    (PAall ⊢ φ) ↔ PA1Provable φ
+\end{Verbatim}
+\end{definition}
+\noindent
+\texttt{infinite\_iff} (compactness of proofs) identifies the finite-list form with provability in
+the infinite theory $T=$\,\texttt{PAall}. \texttt{pa1Provable\_iff} shows that one true $\Pi_1$
+sentence suffices, and \texttt{PA1Provable.sound} that $T$ is sound for $\mathbb N$.
+
+\subsection{Single-tape SAT}
+
+A machine index $m=\langle c,k\rangle$ codes the transition table $c$ of a single-tape Turing
+machine (natural-number symbols, $0$ blank; output = halting state) and an exponent $k$. The input
+tape is the binary expansion of $N$, of length $|N|$. With a decoder
+$\mathrm{cnf2}:\mathbb N\to\mathrm{CNF}$,
+\begin{Verbatim}
+noncomputable def ErrSAT2 (m N : ℕ) : Prop :=
+  clockedRun m N ≠ some (if Satisfiable (cnf2 N) then 1 else 0)
+\end{Verbatim}
+where \texttt{clockedRun} runs $c$ for $|N|^k+k$ steps; ``SAT $\in$ P'' is
+$\exists m\,\forall N\,\neg\mathrm{ErrSAT2}(m,N)$.
+
+\paragraph{A degenerate encoding and its repair.} An earlier version used
+$\mathrm{cnf}(N)=$\,\texttt{Denumerable.ofNat} \texttt{(List (List ℕ))} $N$. Mathlib codes the tail of
+a list by the second component of $\mathrm{unpair}$, which is at most $\sqrt N$; so each additional
+clause roughly doubles the bit length. We prove in Lean
+\begin{Verbatim}
+theorem cnfOfNat_length_le (N : ℕ) : 2 ^ (cnfOfNat N).length ≤ 4 * Nat.size N + 4
+\end{Verbatim}
+i.e.\ an input of length $n$ has at most $\log_2(n+1)+2$ clauses. Satisfiability of a CNF with $C$
+clauses can be decided in time polynomial in $2^C$ and the input length, so under this encoding
+``SAT $\in$ P'' holds for a trivial reason (this last step is a standard argument, not formalized).
+The defect was found by an independent reader of the code.
+
+The decoder \texttt{cnf2} of \texttt{ErrSAT2} reads the tape as 2-bit tokens: $0,1$ (binary digits
+of a literal, most significant first), $2$ (end of a literal), $3$ (end of a clause). It is
+primitive recursive, and every CNF has a code whose length is twice its written size:
+\begin{Verbatim}
+theorem cnf2_encode2 (x : CNF) : cnf2 (encode2 x) = (x.map List.reverse).reverse
+theorem satisfiable_cnf2_encode2 (x : CNF) : Satisfiable (cnf2 (encode2 x)) ↔ Satisfiable x
+theorem size_encode2 (x : CNF) : Nat.size (encode2 x) = 2 * (cnfTokens x).length
+\end{Verbatim}
+The decoded CNF has at most $|N|/2$ clauses plus literal occurrences. Not proved in Lean: the
+equivalence of single-tape machines with clock $|N|^k+k$ with other definitions of P, the
+polynomial-time computability of \texttt{cnf2}, and Cook--Levin.
+
+\subsection{Multi-tape SAT over CSLib}
+
+The second instantiation uses the deterministic multi-tape machines \texttt{MultiTapeTM} of
+CSLib~\cite{CSLib} and a binary encoding \texttt{encCNF} of typed CNF formulas:
+\begin{Verbatim}
+def Statement : Prop :=
+  ∃ t s : ℕ → ℕ, Cslib.PolynomiallyBounded t ∧ Cslib.PolynomiallyBounded s ∧
+    MultiTapeTM.DecidableInTimeAndSpace {φ | Satisfiable φ} encCNF
+      (fun φ => t (encCNF φ).length) (fun φ => s (encCNF φ).length)
+\end{Verbatim}
+We enumerate finite transition tables with a clock $c(n+1)^d$ by natural numbers in a primitive
+recursive way and let \texttt{fail m φ} mean that machine $m$ does not output exactly
+\texttt{[satBit φ]} on \texttt{PNP.encodeCNF φ} within its clock (time-outs count as errors). Every
+CSLib machine with a polynomial clock is represented, so
+\begin{Verbatim}
+theorem catalogue_exact : PNP.Statement ↔ ∃ m, ∀ φ, ¬ fail m φ
+\end{Verbatim}
+The sentence \texttt{multiA} is the arithmetization (below) of $\exists m\,\forall N\,\neg
+\mathrm{fail}(m,\mathrm{decode}(N))$, where \texttt{decode} reads the 2-bit tokens above as a typed CNF.
+
+\section{Arithmetizing the error relation}
+
+A $\Sigma_1$ formula chosen through a general representation theorem (via
+\texttt{Classical.epsilon}) is correct in $\mathbb N$, but nothing is known about it in non-standard
+models of PA, and the direction ($\Leftarrow$) of (b) fails for some such formulas. We therefore take
+the characteristic function $\chi$ of a primitive recursive $\mathrm{Err}$ and apply the easy direction
+of Parsons' theorem (\texttt{provablyFunctional\_of\_primrec}) to get a $\Sigma_1$ graph $G(y,N,m)$ of
+$\chi$ whose totality $\mathrm{I}\Sigma_1$ proves. With section variables
+\texttt{(Err : ℕ → ℕ → Prop)} and \texttt{(hErr : PrimrecPred fun p : ℕ × ℕ ↦ Err p.1 p.2)},
+\begin{Verbatim}
+noncomputable def errSigma : Semisentence ℒₒᵣ 2 := “N m. !(errGraph Err hErr).val 1 N m”
+noncomputable def sentenceDOf : Sentence ℒₒᵣ := ∀¹ ∃¹ (errSigma Err hErr)
+noncomputable def sentenceAOf : Sentence ℒₒᵣ := ∃¹ ∀¹ ∼(errSigma Err hErr)
+\end{Verbatim}
+$D_{\mathrm{Err}}:=$\,\texttt{sentenceDOf} means $\forall m\,\exists N\,\mathrm{Err}(m,N)$ and
+$A_{\mathrm{Err}}:=$\,\texttt{sentenceAOf} means $\exists m\,\forall N\,\neg\mathrm{Err}(m,N)$. For
+the single-tape version, \texttt{sentenceA} and \texttt{sentenceD} are these sentences for
+\texttt{ErrSAT2}; for the multi-tape version \texttt{multiA} is \texttt{sentenceAOf} for
+$\mathrm{Err}(m,N):=\mathrm{fail}(m,\mathrm{decode}(N))$.
+
+\section{Main results}
+
+\begin{definition}[the condition of Theorem 4(b)]
+Variables of $\theta$: \texttt{\#0} $=b$, \texttt{\#1} $=k$.
+\begin{Verbatim}
+def BDHCondition (Err : ℕ → ℕ → Prop) : Prop :=
+  ∃ θ : Semisentence ℒₒᵣ 2, Bounding.Hierarchy ℬ[<, ℒₒᵣ] 𝚺 1 θ ∧
+    𝗣𝗔 ⊢ (∀¹ ∃¹ θ : Sentence ℒₒᵣ) ∧
+    ∀ k b : ℕ, ℕ ⊧/![b, k] θ → ∀ m ≤ k, ∃ N ≤ b, Err m N
+\end{Verbatim}
+\end{definition}
+
+The statements below are copied from the Lean sources. Ordinals below $\varepsilon_0$ appear either
+as Cantor normal forms \texttt{o : ONote} with \texttt{o.NF}, or literally as
+\texttt{WainerPA.Index := \{α : Ordinal.\{0\} // α < ε₀\}} with
+\texttt{WainerPA.level a := ONote.fastGrowing (notationFor a)}.
+
+\begin{theorem}[single-tape SAT, parts (a)--(c)]\mbox{}
+\begin{Verbatim}
+theorem bdh_a (h : ∃ m, ∀ N, ¬ ErrSAT2 m N) : PA1Provable sentenceA
+theorem bdh_b : PA1Provable sentenceD ↔ BDHCondition ErrSAT2
+theorem bdh_c :
+    (PA1Provable sentenceA ∨ PA1Provable sentenceD) ↔
+      (∃ m, ∀ N, ¬ ErrSAT2 m N) ∨ BDHCondition ErrSAT2
+theorem bdh_b_provablyTotal :
+    PA1Provable sentenceD ↔ ∃ f : (Fin 1 → ℕ) → ℕ, ArithmeticTheory.ProvablyTotal 𝗣𝗔 f ∧
+      ∀ k, ∀ m ≤ k, ∃ N ≤ f ![k], ErrSAT2 m N
+\end{Verbatim}
+The same statements hold for every primitive recursive \texttt{Err}
+(\texttt{bdh\_a\_of}, \texttt{bdh\_b\_of}, \texttt{bdh\_c\_of}).
+\end{theorem}
+
+\begin{theorem}[single-tape SAT, part (d), both directions]\mbox{}
+\begin{Verbatim}
+theorem bdh_d_iff :
+    PA1Provable sentenceD ↔
+    ∃ o : ONote, o.NF ∧ ∃ M : ℕ, ∀ k ≥ M, ∀ m ≤ k, ∃ N ≤ fastGrowing o k, ErrSAT2 m N
+
+theorem epsilon_iff : (PAall ⊢ ∼sentenceA) ↔
+    ∃ a : WainerPA.Index, ∃ M : ℕ, ∀ k ≥ M, ∀ m ≤ k,
+      ∃ N, Nat.size N ≤ WainerPA.level a k ∧ ErrSAT2 m N
+
+theorem epsilon_decision_iff :
+    ((PAall ⊢ sentenceA) ∨ (PAall ⊢ ∼sentenceA)) ↔
+    (∃ m, ∀ N, ¬ ErrSAT2 m N) ∨
+      ∃ a : WainerPA.Index, ∃ M : ℕ, ∀ k ≥ M, ∀ m ≤ k,
+        ∃ N, Nat.size N ≤ WainerPA.level a k ∧ ErrSAT2 m N
+\end{Verbatim}
+\end{theorem}
+In \texttt{bdh\_d\_iff} the bound is on the input number~$N$; in \texttt{epsilon\_iff} it is on
+its bit length \texttt{Nat.size N}. The two forms are related through PA-provably total changes of
+scale, so they characterize the same provability, but we do not claim that they give the same least
+ordinal~$\alpha$. The same remark applies to \texttt{negative\_multi}, whose bound is on the length
+of the bit string given to the machine.
+
+\begin{theorem}[multi-tape SAT over CSLib]\mbox{}
+\begin{Verbatim}
+theorem multi_meaning : (ℕ↓[ℒₒᵣ] ⊧ multiA) ↔ PNP.Statement
+theorem positive_multi : (PAall ⊢ multiA) ↔ PNP.Statement
+theorem negative_multi : (PAall ⊢ ∼multiA) ↔
+    ∃ a : WainerPA.Index, ∃ M : ℕ, ∀ k ≥ M, ∀ m ≤ k, ∃ φ : PNP.Formula,
+      (PNP.encodeCNF φ).length ≤ WainerPA.level a k ∧ fail m φ
+theorem independent_multi :
+    (¬ (PAall ⊢ multiA) ∧ ¬ (PAall ⊢ ∼multiA)) ↔
+      (∀ m, ∃ φ, fail m φ) ∧
+      ∀ a : WainerPA.Index, ∀ M : ℕ, ∃ k ≥ M, ∃ m ≤ k, ∀ φ : PNP.Formula,
+        (PNP.encodeCNF φ).length ≤ WainerPA.level a k → ¬ fail m φ
+\end{Verbatim}
+\end{theorem}
+
+\begin{remark}
+\texttt{independent\_multi} is a characterization: it states what independence from $T$ would
+amount to. Neither side is proved or refuted. The same holds for the right-hand sides of
+\texttt{bdh\_b}, \texttt{bdh\_d\_iff}, \texttt{epsilon\_iff} and \texttt{negative\_multi}.
+\end{remark}
+
+\section{Proof outline}
+
+All arithmetic arguments are model-theoretic: to show $\mathsf{PA}\vdash\sigma$ we prove
+$V\models\sigma$ for an arbitrary model $V$ of PA and apply completeness.
+
+\paragraph{(a).} If $\forall N\,\neg\mathrm{Err}(a,N)$, the sentence
+$\pi:\equiv\forall N\,\neg E(N,\underline a)$ is $\Pi_1$ and true, and
+$\pi\to\exists m\,\forall N\,\neg E(N,m)$ is valid.
+
+\paragraph{(b), $\Rightarrow$.} From $\mathsf{PA}\vdash\pi\to D$ with $\pi$ true $\Pi_1$, put
+$\theta(b,k):\equiv\neg\pi\lor\forall m\le k\,\exists N\le b\,E(N,m)$, a $\Sigma_1$ formula. In a model
+$V$ of PA, either $V\models\neg\pi$, or $V\models\forall m\,\exists N\,E$ and then
+$\forall k\,\exists b\,\forall m\le k\,\exists N\le b\,E(N,m)$ follows by induction on $k$ in $V$. In
+$\mathbb N$ the disjunct $\neg\pi$ is false.
+
+\paragraph{(b), $\Leftarrow$.} Given $\theta$, the sentence
+$\pi:\equiv\forall k\,\forall b\,(\neg\theta(b,k)\lor\exists N\le b\,E'(N,k))$ is $\Pi_1$ because
+$E'(N,m):\equiv\forall y\,(G(y,N,m)\to y=1)$ is $\Pi_1$, and it is true in $\mathbb N$. In a model of
+$\mathsf{PA}+\pi$, every $m$ has $b$ with $\theta(b,m)$, hence $N\le b$ with $E'(N,m)$, hence $E(N,m)$ by
+the PA-provable implication $E'\to E$, which uses the $\mathrm{I}\Sigma_1$-provable totality of $G$.
+
+\paragraph{Classical and length forms.} The graph of a provably total $f$ serves as $\theta$;
+conversely, a function is read off $\theta$ by $\Delta_0$ minimization. $N\le b$ implies $|N|\le b$, and
+an $\mathrm{I}\Sigma_1$-provably total graph of $b\mapsto 2^b$ converts length bounds back.
+
+\paragraph{(d), $\Rightarrow$.} Apply
+\texttt{GoodsteinPA.Wainer.pa\_provable\_pi2\_eventually\_witnessed\_below\_fastGrowing} of
+goodstein-independence to $\theta$; the upstream theorem is invoked as a proof term, not assumed.
+
+\paragraph{(d), $\Leftarrow$.} For each \texttt{o : ONote} we prove
+\begin{Verbatim}
+theorem pa_total (o : ONote) : 𝗣𝗔 ⊢ totalitySentence (fastGrowingGraph o)
+\end{Verbatim}
+by porting AlphaCentauri's argument (Gentzen's jump for transfinite induction below $\varepsilon_0$
+in PA, and a $\Sigma_1$ graph of $F_o$ computed by a machine) to the pinned library versions. Then the
+graph of $k\mapsto F_o(k)$, adjusted to hold for all $k$, is a PA-provably total bound, and (b) applies.
+
+\paragraph{Multi-tape.} \texttt{catalogue\_exact} reduces \texttt{PNP.Statement} to the
+$\Sigma_2$ form over the enumeration. A primitive recursive simulation of the bounded run (finite
+tables, work-tape positions as pairs of naturals, clocked iteration) provides the hypothesis
+\texttt{hErr}, and a length transfer between \texttt{Nat.size N} and
+\texttt{(PNP.encodeCNF (decode N)).length} (factor~5 one way, factor~2 the other) moves the Wainer
+bound to the real input length of the machine.
+
+\section{What was checked}
+
+\begin{itemize}
+\item Lean 4.34.0, Foundation \texttt{33f9f68}, AlphaCentauri \texttt{a633ba6}, mathlib
+\texttt{5ed2965}. From goodstein-independence \texttt{cc0bfad} we include the 54 modules that
+\texttt{GoodsteinPA.WainerGeneral} needs; three of them differ from upstream only in their import
+lines, so that a dependency of about 11.6\,GiB of peak memory is not built. From CSLib \texttt{8a8ad74}
+we include the eight files used by the multi-tape version; two occurrences of \texttt{by lia} are
+replaced by \texttt{by omega} for this toolchain. Licenses (Apache-2.0) and provenance are kept.
+\item The whole project builds with \texttt{lake build} on a standard GitHub-hosted runner (2 cores,
+8\,GB; peak memory about 7\,GiB, about 17 minutes with the Mathlib cache).
+\item No \texttt{sorry}, \texttt{admit}, new axioms, \texttt{native\_decide},
+\texttt{implemented\_by} or \texttt{@[extern]}. \texttt{\#print axioms} on all 250 listed statements:
+223 depend on \texttt{[propext, Classical.choice, Quot.sound]}, 14 on \texttt{[propext, Quot.sound]},
+9 on \texttt{[propext]}, and 4 on no axioms.
+\item The type of every main theorem above has no hypothesis arguments; in particular part (d) does
+not assume the upstream Wainer theorem or the totality of the $F_\alpha$.
+\item Independent readers of the code checked the single-tape definitions for faithfulness and
+degeneracy (trivially true or false statements, variable order); the first such check found the
+degenerate encoding of Section~2.1.
+\end{itemize}
+
+\section{Limitations}
+
+\begin{itemize}
+\item This is a verification of a known theorem. We do not prove or refute the right-hand sides
+(the error bounds), P\,$\neq$\,NP, or the independence of P vs.\ NP from $T$.
+\item The theory is PA plus all true $\Pi_1$ sentences, not PA alone.
+\item Single-tape version: P is defined by single-tape machines with clock $|N|^k+k$ and output by
+halting state; its equivalence with other formal definitions of P is not proved.
+\item Multi-tape version: \texttt{PNP.Statement} is SAT for typed CNF formulas under
+\texttt{encCNF}, decided in polynomial time and polynomial space by CSLib machines. Its relation to
+P\,$=$\,NP needs Cook--Levin, which is not formalized here.
+\item The sentences use the Parsons-based formula \texttt{errSigma}; for an arbitrary $\Sigma_1$
+definition of the error relation we prove (a) and only one implication of (b).
+\item We trust the upstream libraries as built here.
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+
+We searched GitHub (code, repository and pull-request search), arXiv (through alphaXiv), the web,
+and the source trees of the libraries we build on, in December 2026.
+\begin{itemize}
+\item \textsf{CSLib Frontier}~\cite{CSF} contains \texttt{BenDavidHaleviBridge} (added in December
+2026). It formalizes abstract deduction steps after Ben-David--Halevi over machine-grounded
+$\Pi_1^0$/$\Sigma_2^0$ sentences and an abstract interface for deductive systems with their true-$\Pi_1$
+extension, including the equivalence of SAT\,$\notin$\,P with non-derivability of a
+``SAT\,$\in$\,P'' sentence for any sound relation admitting existential introduction, and
+Levin-search block-infinitely-often upper bounds under explicit bridge hypotheses. By its own
+description it is not instantiated with first-order PA and does not involve the fast-growing
+hierarchy. Our part (a) and \texttt{positive\_multi} follow the same idea in first-order PA; we found
+no counterpart there of (b), (d), \texttt{negative\_multi} or \texttt{independent\_multi}.
+\item Wainer's classification of the PA-provably total functions is formalized in
+goodstein-independence~\cite{GI} (the upper bound we use), in a fork by T.~Morris~\cite{Morris}
+(\texttt{wainer\_classification}, both halves), and in AlphaCentauri~\cite{AC} (totality of each
+$F_\alpha$ and the Buchholz--Wainer bound~\cite{BW}). AlphaCentauri also defines PA plus the true
+$\Pi_1$ sentences for another purpose. None of these mentions SAT or Ben-David--Halevi. Our part (d)
+combines these known results with (b).
+\end{itemize}
+Within these searches, this note gives the first machine-checked formalization of Theorem~4 over
+first-order PA; we found no earlier one of (b)--(d) in any setting. This claim is limited to the
+searches described and does not establish priority; for (a) and \texttt{positive\_multi}, the same
+idea appears abstractly in \textsf{CSLib Frontier}.
+
+\section*{Availability}
+The Lean project (sources, the list of audited statements and their types, licenses of the included
+upstream files) accompanies this note in the directory \texttt{lean/}.
+
+\begin{thebibliography}{9}
+\bibitem{BDH} S.~Ben-David and S.~Halevi. \emph{On the independence of P versus NP.}
+Technical Report 714, Technion, 1992.
+\bibitem{Aaronson} S.~Aaronson. \emph{Is P versus NP formally independent?}
+Bulletin of the EATCS 81 (2003), 109--136.
+\bibitem{BW} W.~Buchholz and S.~Wainer. \emph{Provably computable functions and the fast growing
+hierarchy.} In: Logic and Combinatorics, Contemporary Mathematics 65 (1987), 179--198.
+\bibitem{Foundation} FormalizedFormalLogic. \emph{Foundation}, Lean~4 library for mathematical logic.
+\url{https://github.com/FormalizedFormalLogic/Foundation}.
+\bibitem{AC} FormalizedFormalLogic. \emph{AlphaCentauri}.
+\url{https://github.com/FormalizedFormalLogic/AlphaCentauri}.
+\bibitem{GI} FormalizedFormalLogic. \emph{goodstein-independence}.
+\url{https://github.com/FormalizedFormalLogic/goodstein-independence}.
+\bibitem{Morris} T.~Morris. \emph{goodstein-independence} (fork), \texttt{GoodsteinPA/WainerLower}.
+\url{https://github.com/gotrevor/goodstein-independence}.
+\bibitem{CSLib} \emph{CSLib}, the Lean computer science library.
+\url{https://github.com/leanprover/cslib}.
+\bibitem{CSF} \emph{CSLib Frontier}, module
+\texttt{Computability/Complexity/ProofSystem/BenDavidHaleviBridge}.
+\url{https://github.com/cslib-community/cslib-frontier}.
+\end{thebibliography}
+
+\clearpage
+\section*{\jafont 日本語の要約}
+{\jafont\XeTeXlinebreaklocale "ja"\XeTeXlinebreakskip=0pt plus 1pt
+Ben-David と Halevi（Technion TR 714）は、PA に「標準自然数で真な $\Pi_1$ 文」を全て加えた理論 $T$ が P≠NP を証明できることを、多項式時間機械が SAT で誤る速さが PA 可証全域関数（同じことだが $\varepsilon_0$ 未満の Wainer 階層 $F_\alpha$）で抑えられることと同値だと示した（定理 4）。本稿は、この特徴づけを、Foundation ライブラリの本物の一階 PA の上で Lean 4 により検証した記録である。
+
+\textbf{示したこと。}任意の原始再帰的な誤り関係について、(a) $A$（ある機械が決して誤らない）が真なら $T \vdash A$。(b) $T \vdash D$（全ての機械がどこかで誤る）は、PA が全域性を証明する $\Sigma_1$ 式 $\theta(b,k)$ で、$\theta(b,k)$ が真なら番号 $k$ 以下の全機械が $b$ 以下の入力で誤るものがあることと同値。PA 可証全域関数による上界、入力の長さで測った版とも同値。(c) $T$ が決める $\iff$ $A$ が真、または (b) の条件。(d) $T \vdash D$ $\iff$ ある $\alpha<\varepsilon_0$ について、十分大きい全ての $k$ で番号 $k$ 以下の全機械が長さ $F_\alpha(k)$ 以下の入力で誤る（両方向、追加の仮定なし）。これを、1 テープ機械・時計 $|N|^k+k$ による SAT（ErrSAT2）と、CSLib の決定性多テープ機械で多項式時間・多項式空間で SAT を判定すること（PNP.Statement）の 2 つに適用した。
+
+\textbf{検査の範囲。}監査した 250 個の定理の依存公理は propext、Classical.choice、Quot.sound の範囲だけで、sorry などの禁止事項はない。プロジェクト全体を GitHub の標準ランナー（8 GB）で lake build した。
+
+\textbf{限界。}既知の定理の機械検証であり、P 対 NP の解決、独立性、非独立性を主張しない。右辺の誤りの上界が成り立つかどうかは示していない。理論は PA 単独ではなく、真の $\Pi_1$ 文を全て加えたもの。1 テープ版の P の定義と他の定義との同値、Cook–Levin は形式化していない。
+
+\textbf{先行研究。}CSLib Frontier の BenDavidHaleviBridge は BDH にならった抽象的な推論の段を形式化しているが、一階の PA への具体化と Wainer 階層は扱っていない。Wainer の分類自体は goodstein-independence、T. Morris のフォーク、AlphaCentauri に先行の形式化がある。調べた範囲では、本稿は BDH 定理4 の一階 PA 上の初の機械検証である（(b)〜(d) の形式化は、どの枠組みでも見つからなかった）。検索の範囲に限った判断で、優先権を確定するものではない。
+}
+\end{document}
