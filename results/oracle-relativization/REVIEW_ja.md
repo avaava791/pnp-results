@@ -18,8 +18,20 @@
 - [writing と finish](lean/Padding.lean#L409) はアドレスを書いた後に問い合わせがちょうど1回行われることを示します。polyTime は入力より先に時計の指数を固定します。表の生成や番号そのものが短いという主張はありません。
 - [lengthBound](lean/Padding.lean#L18) は空の問い合わせバッファから t ステップで発行できる質問が長さ t 未満であることを示します。localRun で短い語への依存だけを残し、Rel.fixed で自己参照を解消します。
 
+## 計算可能なオラクル（Computable.lean）
+
+Padding.lean と Machine.lean ではオラクルを Classical.choose で取り出していました。[Computable.lean](lean/Computable.lean) では両方を `noncomputable` のない通常の定義 `Word → Bool` として与え、同じ結論を証明し直しています。
+
+- decodeC は番号の逆写像を再帰で計算します。decodeCode が code の左逆であることを示します。
+- 選択列は時計の長さまでしか効かないことを runChoices と acceptsPicks で示し、非決定性の受理を有限の探索に直します（languageSpec）。
+- oracleA は語の長さについての再帰で定義し、自分より短い語だけを参照します。oracleAFixed が、一致側の作用素の固定点であることを示します。
+- oracleB は明示的な段階関数 nextC で作ります。入力長は 2^(d+cut+5) と具体的に決め、未質問の語は一定の順で最初のものを取ります。長さ |w| の語は段階 |w|+1 で確定します。
+- `#print axioms oracleA` と `#print axioms oracleB` はどちらも `[propext, Quot.sound]` で、定義は Classical.choice に依存しません。
+
+これは Lean の中での計算可能性です。Mathlib の Computable との対応は証明していません。また評価は非常に遅く、時間の上界は主張しません。
+
 ## 限界と再現
 
-標準的なオラクル機械との多項式時間を保つ同値性、オラクルの再帰性、オラクルなしの P 対 NP は未証明です。簡易例 Example は独立した教材で、最終定理では使いません。
+標準的なオラクル機械との多項式時間を保つ同値性、Mathlib の Computable との対応、オラクルの計算時間の上界、オラクルなしの P 対 NP は未証明です。簡易例 Example は独立した教材で、最終定理では使いません。
 
 このディレクトリで cd lean の後に bash verify.sh を実行してください。Lean 4.12.0 と Std を使い、ビルドと公理ログの照合を行います。

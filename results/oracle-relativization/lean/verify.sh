@@ -8,6 +8,7 @@ lake build 2>&1 | tee build.log
   lake env lean Oracle.lean
   lake env lean Machine.lean
   lake env lean Padding.lean
+  lake env lean Computable.lean
 } 2>&1 | tee actual-axioms.txt
 if grep -E 'sorryAx|declaration uses .sorry.|error:' actual-axioms.txt; then
   exit 1

@@ -23,7 +23,8 @@ theorem twoOracles : ∃ a b, a ≠ b ∧ Det a = NonDet a ∧ Det b ≠ NonDet 
 | A padded reader can be implemented in polynomially many machine steps | Lean-checked | [writing and finish](lean/Padding.lean#L409), [reader](lean/Padding.lean#L514) |
 | The same model satisfies Padding and has both oracle outcomes | Lean-checked | [localRun through twoOracles](lean/Padding.lean#L569) |
 | Standard relativization result | Cited | Baker, Gill and Solovay (1975) |
-| Equivalence with standard oracle Turing machine classes and recursiveness of the two oracles | Open formalization tasks | See limitations below |
+| Both outcomes hold for two oracles given as ordinary, computable Lean definitions | Lean-checked | [oracleA, oracleB, twoComputable](lean/Computable.lean) |
+| Equivalence with standard oracle Turing machine classes, correspondence with Mathlib's `Computable`, and time bounds for the oracles | Open formalization tasks | See limitations below |
 
 ## Definitions
 
@@ -37,9 +38,27 @@ Every question in the indexed computation is strictly shorter than its address. 
 
 For separation, hit(a) accepts x if a contains a word of length |x|. A finite program guesses that word and queries it. Each deterministic program has an input length where its clock is below the number of words. After recording its actual adaptive trace, we can make hit disagree without changing the trace. Freezing all words below a cutoff protects this disagreement in the limit.
 
+## Computable oracles
+
+[Computable.lean](lean/Computable.lean) removes `Classical.choose` from both constructions and proves the two outcomes again for the resulting definitions.
+
+- `decodeC` inverts the program code by recursion instead of choice.
+- A choice stream only matters up to the clock (`runChoices`, `acceptsPicks`), so nondeterministic acceptance becomes a finite search (`languageSpec`).
+- `oracleA` is defined by recursion on word length, asking itself only about shorter words. `oracleAFixed` shows it is a fixed point of the operator from the equality proof.
+- `oracleB` runs an explicit stage function. Each stage uses an explicit input length 2^(d+cut+5) and the first unqueried word in a fixed order. Stage |w|+1 already decides w.
+
+```lean
+theorem twoComputable :
+    toO oracleA ≠ toO oracleB ∧
+    Det (toO oracleA) = NonDet (toO oracleA) ∧
+    Det (toO oracleB) ≠ NonDet (toO oracleB)
+```
+
+`#print axioms oracleA` and `#print axioms oracleB` both give `[propext, Quot.sound]`.
+
 ## What is not claimed
 
-No result on unrelativized P versus NP or its independence follows. No equivalence with a library definition or a standard machine model is asserted. The fixed point proof does not establish PSPACE completeness. The use of classical selection for program decoding and stage choices leaves effective oracle construction unverified. The small prefix example in Oracle.lean is a separate illustration.
+No result on unrelativized P versus NP or its independence follows. No equivalence with a library definition or a standard machine model is asserted. The fixed point proof does not establish PSPACE completeness. [Computable.lean](lean/Computable.lean) gives both oracles as ordinary Lean definitions of type `Word → Bool`, accepted by the compiler, whose `#print axioms` lists no `Classical.choice`. This shows effectiveness inside Lean only. It is not a proof in Mathlib's `Computable` framework, and no time bound is claimed: evaluating either oracle is astronomically slow. The small prefix example in Oracle.lean is a separate illustration.
 
 ## Lean
 
@@ -51,7 +70,7 @@ elan toolchain install "$(cat lean-toolchain)"
 bash verify.sh
 ```
 
-The script runs lake build and checks all three sources directly, comparing the output of #print axioms to [axioms.txt](lean/axioms.txt). The only listed axioms are propext, Classical.choice and Quot.sound. The toolchain and Lake manifest are pinned in the same directory.
+The script runs lake build and checks all four sources directly, comparing the output of #print axioms to [axioms.txt](lean/axioms.txt). The only listed axioms are propext, Classical.choice and Quot.sound; the two oracle definitions use only propext and Quot.sound. The toolchain and Lake manifest are pinned in the same directory.
 
 ## Prior work and novelty check
 
@@ -59,7 +78,7 @@ Baker, Gill and Solovay, [Relativizations of the P=?NP Question](https://doi.org
 
 ## Use of AI
 
-The author requested the formalization, suggested the padded self-reference approach and identified the audit questions. OpenAI Codex prepared and tested the Lean files and documentation. Independent review is pending.
+The author requested the formalization, suggested the padded self-reference approach and identified the audit questions. OpenAI Codex prepared and tested the Lean files and documentation. Anthropic Claude reviewed them and wrote Computable.lean. Independent review is pending.
 
 ## How to cite
 
