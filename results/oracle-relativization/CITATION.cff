@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this review draft with its commit hash."
+title: "Oracle relativization for a clocked tape model"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/avaava791/pnp-results"

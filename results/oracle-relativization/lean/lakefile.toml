@@ -1,0 +1,12 @@
+name = "oracle"
+version = "0.1.0"
+defaultTargets = ["Oracle", "Machine", "Padding"]
+
+[[lean_lib]]
+name = "Oracle"
+
+[[lean_lib]]
+name = "Machine"
+
+[[lean_lib]]
+name = "Padding"
