@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this Lean formalization."
+title: "A partial Lean formalization of Kintali, NEXP ⊄ TC0 / NSUBEXP ⊄ NC1"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-28"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/kintali-lean"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - circuit lower bounds
+  - NC1
+  - TC0
+  - communication protocols
+  - Lean 4

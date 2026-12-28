@@ -19,6 +19,7 @@ P対NP問題に向けた長期の研究（回路の下界、証明複雑性、P�
 | 7 | 2026-12-26 | 安い補助の1ビットが節約できる回路規模は消えゆく割合だけ：D(H)/H → 1（v0.1.0） | 回路計算量 | 下界を Lean 4（標準ライブラリのみ）で検証、より強い平方根の評価は未確認として除外、未査読 | [日本語概要と Lean](results/one-bit-help-savings/README_ja.md) |
 | 8 | 2026-12-26 | 意味論的な回路検査の文から BPP を導く判定条件の Lean による検証（定理 A*（PV₁ 版）の紙の上の証明つき）（v0.1.1） | 有界算術、計算量 | 変形を CSLib Frontier の上で Lean 4 により検証（PV₁ での導出ではなく真な全称文からの意味論的帰結）、定理の全体は紙の上だけ、未査読 | [日本語概要と Lean](results/pspace-consistency-lean/README_ja.md) |
 | 9 | 2026-12-26 | 安い1ビットを与えた後に残る回路規模の割合は、二次以下で $2/3$、三次以下で $1$ に収束（v0.1.0） | 回路計算量 | 有限評価と収束の整数評価を Lean 4 で検証、未査読 | [日本語概要と短報](results/one-bit-degree-threshold/README_ja.md) |
+| 10 | 2026-12-28 | Kintali「NEXP ⊄ TC⁰ / NSUBEXP ⊄ NC¹」の部分的な Lean 化：補題2.1、3.3節の帰納段、TC⁰ → NC¹ の変換（Fortnow の Lean 化に残っていた2つの空きを埋めた）（v0.1.0） | 回路の下界 | Fortnow の定義の上で Lean 4 により検証（標準の公理だけ）、最終定理の古典的な部分と詰め込みラベルでの組み立ては未形式化、論文の誤りは見つからず、未査読 | [日本語の報告と Lean](results/kintali-lean/README_ja.md) |
 
 新しい成果は `results/<名前>/` のフォルダとして足す（雛形は [`results/_template/`](results/_template/)）。
 

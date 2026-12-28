@@ -1,0 +1,21 @@
+name = "kbridge"
+version = "0.1.0"
+defaultTargets = ["KintaliB", "KBridge"]
+
+# Fortnow's Lean development of the NEXP ⊄ NC¹ proof (Lean v4.33, Mathlib v4.33.0).
+[[require]]
+name = "nc1"
+git = "https://github.com/fortnow/ai-papers"
+rev = "78c41858df4f708475d4eeca7a0d8d61ecf94ac2"
+subDir = "nexp-nc1-lean"
+
+# Kintali, Sections 2 and 3: Lemma 2.1 and the packed-label algebra, on Fortnow's definitions.
+[[lean_lib]]
+name = "KintaliB"
+roots = ["Kintali"]
+globs = ["Kintali", "Kintali.+"]
+
+[[lean_lib]]
+name = "KBridge"
+roots = ["KBridge"]
+globs = ["KBridge", "KBridge.+"]
