@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Please cite the version of the manuscript you read."
+title: "Subword reachability for words of involutions: an L / NL-complete dichotomy by the noncommutation graph"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-29"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/involution-subword-reachability"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - space complexity
+  - L versus NL
+  - temporal reachability
+  - subset sum in groups
+  - involutions
+  - noncommutation graph
+preferred-citation:
+  type: unpublished
+  title: "Subword reachability for words of involutions: an L / NL-complete dichotomy by the noncommutation graph"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/involution-subword-reachability"
