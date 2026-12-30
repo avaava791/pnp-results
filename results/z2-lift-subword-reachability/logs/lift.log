@@ -1,0 +1,9 @@
+lamplighter Z2 wr Z_k on Z_k x Z2: 1800 queries, 538 reachable, mismatches 0
+Z2-extension of arbitrary base: 1800 queries, 676 reachable, mismatches 0
+two-level extension over Z_k (lift used as base oracle): 900 queries, 172 reachable, mismatches 0
+lamplighter Z2 wr Z_k on Z_k x Z2: 18000 queries, 5396 reachable, mismatches 0
+Z2-extension of arbitrary base: 18000 queries, 6746 reachable, mismatches 0
+two-level extension over Z_k (lift used as base oracle): 9000 queries, 1908 reachable, mismatches 0
+lamplighter Z2 wr Z_k on Z_k x Z2: 18000 queries, 5387 reachable, mismatches 0
+Z2-extension of arbitrary base: 18000 queries, 6546 reachable, mismatches 0
+two-level extension over Z_k (lift used as base oracle): 9000 queries, 1744 reachable, mismatches 0

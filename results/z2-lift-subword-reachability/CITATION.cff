@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the version of the manuscript you read."
+title: "A Z2 lift for subword reachability: the lamplighter group in its natural action is in L"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2026-12-30"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/z2-lift-subword-reachability"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - space complexity
+  - subword reachability
+  - group-labelled reachability
+  - lamplighter group
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "A Z2 lift for subword reachability: the lamplighter group in its natural action is in L"
+  authors:
+    - name: "avaava791"
+  year: 2026
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/z2-lift-subword-reachability"

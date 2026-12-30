@@ -1,0 +1,3 @@
+Z2 (control: must be 0): 1994 instances with a path; rule differs from truth in 0; example None
+Z3 labels: 1989 instances with a path; rule differs from truth in 6; example ({0, 1}, {0, 1, 2})
+Z2^2 labels (two lamps at once): 1996 instances with a path; rule differs from truth in 3; example ({1, 2, 3}, {0, 1, 2, 3})
