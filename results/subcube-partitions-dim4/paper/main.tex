@@ -1,0 +1,1324 @@
+% Compile with: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Compiled with pdfLaTeX (TinyTeX, TeX Live 2026) on 2027-01-02 without errors.
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+% Unicode symbols used in the verbatim Lean statements (pdflatex).
+% (Checked: compiles with pdfLaTeX, TeX Live 2026 / TinyTeX.)
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{2286}{\ensuremath{\subseteq}}
+\DeclareUnicodeCharacter{22C3}{\ensuremath{\bigcup}}
+\DeclareUnicodeCharacter{00AC}{\ensuremath{\neg}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}{Claim}[theorem]
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- macros -------------------------------------------------------------
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\st}{\ast}
+\newcommand{\fix}{\operatorname{fix}}
+\newcommand{\free}{\operatorname{free}}
+\newcommand{\Pl}{\operatorname{pl}}
+% Lean names in typewriter type; line breaks are allowed after dots,
+% underscores and commas (long qualified names otherwise overflow).
+\ExplSyntaxOn
+\tl_new:N \l__leanname_tl
+\NewDocumentCommand{\lean}{m}
+  {
+    \tl_set:Nn \l__leanname_tl {#1}
+    \tl_replace_all:Nnn \l__leanname_tl {.} {.\hspace{0pt}}
+    \tl_replace_all:Nnn \l__leanname_tl {\_} {\_\hspace{0pt}}
+    \texttt{\tl_use:N \l__leanname_tl}
+  }
+\ExplSyntaxOff
+% Tag for statements that are formally verified in Lean; argument = Lean name(s).
+\newcommand{\leantag}[1]{\textup{[Lean: \lean{#1}]}}
+% Tag for statements that are NOT formally verified.
+\newcommand{\papertag}{\textup{[not formalized]}}
+
+\title{The minimum size of tight irreducible subcube partitions\\
+of $\{0,\dots,q-1\}^4$}
+\author{avaava791}
+\date{2 January 2027}
+
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A subcube partition of $\{0,\dots,q-1\}^n$ is irreducible if no set of at
+least two and fewer than all of its parts has a subcube as its union, and
+tight if every coordinate is fixed by some part. Filmus, Hirsch, Kurz,
+Ihringer, Riazanov, Smal and Vinyals conjectured that for $n\ge 3$ and
+$q\ge 2$ the minimum size of a tight irreducible subcube partition of
+$\{0,\dots,q-1\}^n$ is $(n-1)q(q-1)+1$. They gave a matching construction for
+all $n,q$, proved the case $n=3$, and verified the case $n=4$ by computer for
+$q\le 6$. We prove the case $n=4$ for every $q\ge 2$: every tight irreducible
+subcube partition of $\{0,\dots,q-1\}^4$ has at least $3q(q-1)+1$ parts. The
+proof counts parts by dimension, which reduces the claim to the inequality
+$q\,a_2\le a_0+q(q-1)^2$ between the numbers $a_2$ of two-dimensional parts and
+$a_0$ of points, and then splits into two cases according to how the
+two-dimensional parts fix coordinates. The proof has been formally verified in
+Lean~4 with Mathlib against a fixed formal statement of the conjecture for
+$n=4$, using only the standard axioms; the formalization also contains
+explicit partitions attaining the bound for $q=2$ and $q=3$.
+\end{abstract}
+
+\paragraph{Formal verification.}
+Statements marked \leantag{name} are checked in Lean~4 with Mathlib
+(Section~\ref{sec:formal}); the name is that of the corresponding Lean
+declaration, and several names mean that the statement is assembled from these
+declarations. Every theorem, lemma, proposition, corollary and claim of
+Sections~\ref{sec:prelim}--\ref{sec:formal} carries such a tag. The only
+statements of this paper that are not checked in Lean are results quoted from
+the literature as background (Section~\ref{sec:related}), the faithfulness of the formal definitions to those
+of \cite{fhk} (Section~\ref{sec:formal}), and one parenthetical remark in
+Section~\ref{sec:triangle}, marked \papertag{}, which is not used. The proofs
+in Sections~\ref{sec:prelim}--\ref{sec:star} are written to be complete on
+paper; they follow the structure of the formal proof, and places where the two
+differ are pointed out.
+
+\tableofcontents
+
+%=========================================================================
+\section{Introduction}\label{sec:intro}
+
+A \emph{subcube} of $[q]^n$, where $[q]=\{0,\dots,q-1\}$, is a set of the form
+$\{x\in[q]^n: x_{i_1}=b_1,\dots,x_{i_d}=b_d\}$; we write it as a word in
+$([q]\cup\{\st\})^n$, a star marking a free coordinate. A \emph{subcube
+partition} is a partition of $[q]^n$ into subcubes, its \emph{size} is the
+number of parts, and it is \emph{reducible} if some set $\G$ of parts with
+$1<|\G|<|\F|$ has a subcube as its union, \emph{irreducible} otherwise. It is
+\emph{tight} if every coordinate is fixed by some part. These notions were
+studied systematically by Filmus, Hirsch, Kurz, Ihringer, Riazanov, Smal and
+Vinyals \cite{fhk}; for $q=2$ they go back to work on minimally unsatisfiable
+CNFs (see the discussion in \cite{fhk}).
+
+For the minimum size in the non-binary case, \cite{fhk} states:
+
+\begin{quote}
+``\textbf{Conjecture 4.} If $n\ge 3$ then for all $q\ge 2$, the minimal size
+of a tight irreducible subcube partition of $\{0,\dots,q-1\}^n$ is
+$(n-1)q(q-1)+1$.'' \cite[\S3.2]{fhk}
+\end{quote}
+We use the numbering of the arXiv version v4 \cite{fhk}. The same statement is
+Conjecture~7 in arXiv v1 and Conjecture~66 in the journal version
+\cite{fhkejc}.
+
+\paragraph{Known results.}
+The following is what \cite{fhk} (arXiv version v4) proves or reports.
+\begin{itemize}
+\item Upper bound: for each $n\ge 3$ and $q\ge2$ there is a tight irreducible
+  subcube partition of $[q]^n$ of size $(n-1)q(q-1)+1$ \cite[Theorem~3.3]{fhk}.
+  It is obtained from a binary tight irreducible partition by the expansion of
+  \cite[Proposition~3.2]{fhk}. We formalize this construction for all $n\ge3$
+  and $q\ge2$ \leantag{SubcubeFour.Upper.upper\_bound\_general}; an
+  independent formalization with its own definitions is part of~\cite{niu2026}.
+\item The case $n=3$: every tight irreducible subcube partition of $[q]^3$ is an
+  expansion of the binary partition $\{000,01\st,1\st0,\st01,111\}$
+  \cite[Lemma~3.6]{fhk}, and Conjecture~4 holds for $n=3$
+  \cite[Corollary~3.7]{fhk}.
+\item Computation: ``We have also verified the conjecture using a computer for
+  $n = 4$ and $q \le 6$, as well as for $n = 5$ and $q = 3$.''
+  \cite[\S3.2]{fhk}.
+\item A general lower bound $(q-1)n+1$ for tight subcube partitions, in fact
+  for tight minimal subcube covers \cite[\S3.2.3]{fhk}.
+\item For $n\ge4$, not every tight irreducible partition of $[q]^n$ is an
+  expansion of a binary one: ``When $n \ge 4$, not all tight irreducible subcube
+  partitions are obtained via Proposition 3.2'' \cite[\S3.2.2]{fhk}, with an
+  example of $51$ parts on $\{0,1,2\}^4$.
+\end{itemize}
+The binary case $q=2$, where the conjectured value is $2n-1$, is Conjecture~1
+of \cite{fhk}; for $n=4$ the value $7$ was known from the computer search of
+Peitl and Szeider \cite{peitlszeider}, as reported in \cite[\S2.3]{fhk}. In
+December 2026 Conjecture~1 was proved for all $n\ge3$, independently in a note
+communicated by Filmus \cite{filmus2026note} and in a Lean~4 development by
+Niu \cite{niu2026}. Niu \cite{niu2026} also proves, in Lean, that the minimum
+size over the $q$-ary partitions obtained by expansion
+\cite[Proposition~3.2]{fhk} of binary tight irreducible partitions is
+$(n-1)q(q-1)+1$, and states that the minimum over all $q$-ary tight irreducible
+partitions for $q>2$ remains the open question of \cite[Conjecture~4]{fhk}.
+
+\paragraph{Main result.}
+
+\begin{theorem}\label{thm:main}
+Let $q\ge 2$. Every tight irreducible subcube partition of $[q]^4$ has at least
+$3q(q-1)+1$ parts. Consequently, together with the construction of
+\cite[Theorem~3.3]{fhk}, the minimum size
+of a tight irreducible subcube partition of $[q]^4$ is exactly $3q(q-1)+1$,
+i.e.\ Conjecture~4 of \cite{fhk} holds for $n=4$.
+\leantag{APos, SubcubeFour.Upper.upper\_bound, min\_size\_eq}
+\end{theorem}
+
+Both halves are formalized: the lower bound is \lean{APos}, and the upper
+bound is our formalization \lean{SubcubeFour.Upper.upper\_bound} of the
+construction of \cite[Lemma~2.18, Theorem~2.29, Proposition~3.2,
+Theorem~3.3]{fhk}; \lean{min\_size\_eq} combines them. The upper bound itself is
+not new. For $q=2$ the statement was known (see above), and for $q\le 6$ it
+was verified by computer in \cite{fhk}. To our knowledge, this is the first proof of the conjectured lower bound for
+arbitrary tight irreducible subcube partitions of $[q]^4$ for $q\ge7$, and the
+first Lean formalization of the exact minimum for $n=4$ uniformly in $q\ge2$.
+In particular it covers all tight irreducible partitions of $[q]^4$, not only
+expansions of binary ones, which is what distinguishes it from the expansion
+result of \cite{niu2026}. Section~\ref{sec:related} describes our literature search and its
+limits.
+
+\paragraph{Idea of the proof.}
+In a tight irreducible partition $\F$ of $[q]^4$ all parts have dimension at
+most $2$ (Lemma~\ref{lem:dim2}). Writing $a_d$ for the number of parts of
+dimension $d$, the volume identity $a_0+qa_1+q^2a_2=q^4$ turns the claimed
+bound into
+\begin{equation}\label{eq:target}
+q\,a_2\ \le\ a_0+q(q-1)^2
+\end{equation}
+(Lemma~\ref{lem:reduce}). Two two-dimensional parts whose sets of fixed
+coordinates are disjoint would intersect, so these sets form an intersecting
+family of $2$-subsets of $\{0,1,2,3\}$: either all two-dimensional parts fix a
+common coordinate (the \emph{star case}) or there is a coordinate that is free
+in all of them and the fixed pairs form a triangle (the \emph{triangle case}).
+In both cases we bound $a_2$ from above by products of projection sizes and
+bound $a_0$ from below by exhibiting many points that are forced by
+irreducibility. The tools are elementary: two parts of a partition must
+conflict in some coordinate, and irreducibility forbids $q$ parts that differ
+only in one coordinate from filling a subcube (Lemma~\ref{lem:fibre}) and
+forces certain subcubes to be parts (Lemmas~\ref{lem:closed}
+and~\ref{lem:rect}).
+
+\paragraph{Formalization.}
+Theorem~\ref{thm:main} is proved in Lean~4 with Mathlib. The statement is fixed
+in a short file that renders Definitions~2.2, 2.3 and~3.1 of \cite{fhk} and the
+case $n=4$ of the lower bound of Conjecture~4; the proof file begins with this
+file verbatim. The axioms used are \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. A second file, starting with the same fixed statement,
+checks two explicit partitions that satisfy the hypotheses and attain the bound,
+for $q=2$ (7 parts) and $q=3$ (19 parts); in particular the hypotheses of the
+formal statement are not vacuous. Section~\ref{sec:formal} gives the statement,
+discusses its faithfulness and lists the correspondence between the lemmas
+below and the Lean declarations.
+
+\paragraph{Organization.}
+Section~\ref{sec:prelim} collects definitions and general lemmas.
+Section~\ref{sec:overview} reduces Theorem~\ref{thm:main} to~\eqref{eq:target}
+and splits into cases. Sections~\ref{sec:triangle} and~\ref{sec:star} treat the
+triangle case and the star case. Section~\ref{sec:formal} describes the
+formalization, Section~\ref{sec:related} related work, and
+Section~\ref{sec:open} open questions.
+
+%=========================================================================
+\section{Definitions and general lemmas}\label{sec:prelim}
+
+\subsection{Notation}
+
+Fix $q\ge 2$ and $n\ge 1$ and write $[q]=\{0,\dots,q-1\}$. We index
+coordinates by $\{0,\dots,n-1\}$ (as in the formalization; for $n=4$ the
+coordinates are $0,1,2,3$). A \emph{subcube} is a word
+$s\in([q]\cup\{\st\})^n$; its point set is
+$\{x\in[q]^n:\ s_i=\st \text{ or } s_i=x_i \text{ for all } i\}$. We write
+$x\in s$ for membership in the point set and identify $s$ with its point set
+when no confusion arises; since $q\ge2$, distinct words have distinct point
+sets, and every point set is nonempty \leantag{SubcubeFour.Structure.pts\_injective,
+SubcubeFour.Structure.pts\_nonempty}. Let $\fix(s)=\{i:s_i\neq\st\}$ and
+$\free(s)=\{i: s_i=\st\}$; the \emph{dimension} of $s$ is $|\free(s)|$. Parts of
+dimension $0$, $1$, $2$ are called \emph{points}, \emph{lines} and
+\emph{planes}. For a subcube $c$, a coordinate $i$ and $b\in[q]$ we write
+$c[i\leftarrow b]$ for the word obtained by setting the $i$-th letter to $b$;
+similarly $x[i\leftarrow b]$ for points. For $i\neq j$ and $a,b\in[q]$ let
+$\Pl_{ij}(a,b)$ be the subcube with $a$ at $i$, $b$ at $j$ and stars elsewhere.
+
+\begin{definition}[{\cite[Definitions~2.2, 2.3, 3.1]{fhk}}]\label{def:basic}
+A \emph{subcube partition} of $[q]^n$ is a finite set $\F$ of subcubes whose
+point sets are pairwise disjoint and cover $[q]^n$. It is \emph{reducible} if
+there is $\G\subseteq\F$ with $1<|\G|<|\F|$ and a subcube $c$ whose point set
+is $\bigcup_{s\in\G}s$; otherwise \emph{irreducible}. It is \emph{tight} if for
+every coordinate $i$ some $s\in\F$ has $s_i\neq\st$.
+\end{definition}
+
+For a partition $\F$ of $[q]^4$ and $d\in\{0,1,2,3,4\}$ let $a_d$ be the number
+of parts of dimension $d$.
+
+Two subcubes $s,t$ \emph{conflict} if there is a coordinate $i$ with
+$s_i,t_i\neq\st$ and $s_i\neq t_i$. Subcubes are disjoint if and only if they
+conflict \cite[Lemma~2.5]{fhk}; we use this constantly, in the form ``two
+distinct parts of a partition conflict'' \leantag{SubcubeFour.Structure.conflict,
+SubcubeFour.Main.clash}. To show that two subcubes \emph{meet}, it suffices to check that
+in every coordinate one of them has a star or both have the same letter.
+
+\subsection{General lemmas}
+
+Throughout this subsection $\F$ is a subcube partition of $[q]^n$, $q\ge2$.
+
+\begin{lemma}\label{lem:update}
+Let $s\in\F$ with $s_i\neq\st$, let $x\in s$ and $b\in[q]$. Then the part
+containing $x[i\leftarrow b]$ fixes coordinate $i$ to $b$.
+\leantag{SubcubeFour.cover\_update\_some}
+\end{lemma}
+\begin{proof}
+If the part $t$ containing $x[i\leftarrow b]$ had $t_i=\st$, it would also
+contain $x$, so $t=s$, contradicting $s_i\neq\st$. Hence $t_i=b$.
+\end{proof}
+
+In particular, if $\F$ is tight then for every coordinate $i$ and every value
+$b$ some part fixes $i$ to $b$ \leantag{SubcubeFour.exists\_some}.
+
+\begin{lemma}[Fibre lemma]\label{lem:fibre}
+Let $\F$ be irreducible, let $c$ be a subcube with $c_i=\st$, and suppose that
+$c[i\leftarrow b]\in\F$ for all $b\in[q]$. Then every part of $\F$ is of the
+form $c[i\leftarrow b]$. In particular, if some part of $\F$ is not of this
+form, we have a contradiction. \leantag{SubcubeFour.Structure.fiber\_reducible}
+\end{lemma}
+\begin{proof}
+The $q\ge2$ parts $c[i\leftarrow b]$ have union $c$; if they were not all of
+$\F$, $\F$ would be reducible.
+\end{proof}
+
+We shall apply Lemma~\ref{lem:fibre} many times. In each application we name a
+part that is not of the form $c[i\leftarrow b]$; usually it is a part that has
+a star in a coordinate $m\ne i$ in which $c$ has a letter.
+
+\begin{lemma}[Closed subcubes]\label{lem:closed}
+Let $\F$ be irreducible and let $c$ be a subcube such that every part meeting
+$c$ is contained in $c$, and some part is not contained in $c$. Then $c\in\F$.
+\leantag{SubcubeFour.Structure.closed\_subcube}
+\end{lemma}
+\begin{proof}
+Let $\G$ be the set of parts contained in $c$. Every point of $c$ lies in a part
+that meets $c$, hence in a member of $\G$; so $\bigcup\G=c$. Moreover
+$\G\neq\F$ and $\G\neq\emptyset$. If $|\G|\ge2$, $\F$ is reducible. So
+$\G=\{s\}$ with $s=c$ as point sets, hence as words.
+\end{proof}
+
+\begin{lemma}[Rectangle lemma]\label{lem:rect}
+Let $\F$ be irreducible, $i\neq j$, and suppose $\Pl_{ij}(a,b')\in\F$ and
+$\Pl_{ij}(a',b)\in\F$. Then $\Pl_{ij}(a,b)\in\F$. \leantag{SubcubeFour.Main.rect}
+\end{lemma}
+\begin{proof}
+If $b'=b$ there is nothing to prove; let $b'\neq b$ and $c=\Pl_{ij}(a,b)$. Let
+$s\in\F$ meet $c$ in a point $x$, so $x_i=a$, $x_j=b$. If $s_i=\st$, then
+$x[i\leftarrow a']$ lies in $s$ and in $\Pl_{ij}(a',b)$, so
+$s=\Pl_{ij}(a',b)$, which has $s_i=a'\neq\st$; a contradiction. Hence
+$s_i=x_i=a$. In the same way (using $\Pl_{ij}(a,b')$) $s_j=b$. Thus $s\subseteq
+c$. The part $\Pl_{ij}(a,b')$ is not contained in $c$. Lemma~\ref{lem:closed}
+gives $c\in\F$.
+\end{proof}
+
+This is the $n$-dimensional form of an argument used in the proof of
+\cite[Lemma~3.6]{fhk} for $n=3$ (there, $ab'\st,a'b\st\in G$ forces
+$ab\st\in G$).
+
+\begin{lemma}[Regularity]\label{lem:regular}
+Let $n\ge2$ and let $\F$ be tight and irreducible. Then for every coordinate $i$
+and every $b\in[q]$ at least two parts fix coordinate $i$ to $b$.
+\leantag{SubcubeFour.regular}
+\end{lemma}
+\begin{proof}
+This is the $q$-ary version of \cite[Lemma~2.16]{fhk}, which \cite{fhk}
+attributes to Kullmann and Zhao. We give the argument of the formal proof (Lean
+lemmas \lean{claim1}, \lean{claimH}, \lean{regular\_aux}). By
+Lemma~\ref{lem:update} some part fixes $i$ to $b$. Suppose that $s$ is the only
+part with $s_i=b$; we derive a contradiction.
+
+\emph{Claim 1} (\lean{claim1}). For every $c\in[q]$, the union of the parts $t$
+with $t_i=c$ is the subcube $s[i\leftarrow c]$. Indeed, if $y\in
+s[i\leftarrow c]$, then $y[i\leftarrow b]\in s$, so by Lemma~\ref{lem:update}
+(applied to $s$, the point $y[i\leftarrow b]$ and the value $c$) the part
+containing $y$ fixes $i$ to $c$. Conversely, let $t_i=c$ and $y\in t$. By
+Lemma~\ref{lem:update} (applied to $t$) the part containing $y[i\leftarrow b]$
+fixes $i$ to $b$, so it is $s$; hence $y\in s[i\leftarrow c]$.
+
+\emph{Claim 2} (\lean{claimH}). The union of the parts that fix $i$ is
+$s[i\leftarrow\st]$. This follows from Claim~1 by taking the union over $c$.
+
+\emph{Step 1: every part fixes $i$.} Choose $c_0\neq b$ and a part $t_0$ with
+$(t_0)_i=c_0$ (Lemma~\ref{lem:update}). If some part had a star at $i$, the
+parts fixing $i$ would form a subfamily containing the two parts $s\neq t_0$,
+different from $\F$, whose union is the subcube $s[i\leftarrow\st]$ by
+Claim~2; so $\F$ would be reducible.
+
+\emph{Step 2: for every $c$, exactly one part fixes $i$ to $c$.} For $c=b$ this
+is the assumption. For $c\neq b$, if two parts fixed $i$ to $c$, the parts fixing
+$i$ to $c$ would form a subfamily with at least two members, not containing $s$,
+whose union is the subcube $s[i\leftarrow c]$ by Claim~1.
+
+\emph{Step 3: a contradiction in a coordinate $j\neq i$} (it exists since
+$n\ge2$). Suppose first $s_j=e\in[q]$. Choose $e'\neq e$, a point $x\in s$, and
+let $t$ be the part containing $z=x[j\leftarrow e']$. By Step~1, $t_i=c$ for some
+$c$, and by Claim~1, $z\in s[i\leftarrow c]$; but $s[i\leftarrow c]$ has the
+letter $e$ in coordinate $j$ and $z_j=e'$, a contradiction. Suppose now
+$s_j=\st$. By tightness some part $t$ fixes $j$, say $t_j=e$, and by Step~1
+$t_i=c$ for some $c$. Let $x\in t$ and $e'\neq e$. By Claim~1, $x\in
+s[i\leftarrow c]$, and as this subcube has a star in coordinate $j$, also
+$x[j\leftarrow e']\in s[i\leftarrow c]$. By Claim~1 again, $x[j\leftarrow e']$
+lies in a part $u$ with $u_i=c$, and $u=t$ by Step~2. But $t_j=e\neq e'$, a
+contradiction.
+\end{proof}
+
+\begin{remark}
+The proof of \cite[Lemma~2.16]{fhk}, which considers the families
+$\F_\sigma=\{y:\sigma y\in\F\}$ of words of length $n-1$, also carries over to
+$q\ge2$; we have followed the formal proof instead, so that the text and the
+Lean development agree.
+\end{remark}
+
+\begin{corollary}\label{cor:free}
+Let $n\ge2$ and let $\F$ be tight and irreducible. Then every coordinate is free
+in some part. \leantag{SubcubeFour.exists\_none}
+\end{corollary}
+\begin{proof}
+Suppose every part fixes $i$. The parts fixing $i$ to $0$ then cover the
+hyperplane $\{x_i=0\}$ exactly; there are at least two of them
+(Lemma~\ref{lem:regular}), and some part fixes $i$ to $1$
+(Lemma~\ref{lem:update}), so they form a proper subfamily whose union is a
+subcube.
+\end{proof}
+
+\begin{lemma}\label{lem:dim2}
+Let $\F$ be a tight irreducible subcube partition of $[q]^4$. Then every part
+has dimension at most $2$. \leantag{SubcubeFour.Volume.nstar\_le\_two}
+\end{lemma}
+\begin{proof}
+A part $s$ of dimension $4$ would be the whole cube, contradicting tightness.
+Let $s$ have dimension $3$, fixing only coordinate $i$, say $s_i=b$. Every other
+part $t$ must conflict with $s$, hence $t_i\notin\{\st,b\}$. Choose $c\neq b$.
+Every point with $x_i=c$ lies in a part other than $s$, which fixes $i$ to
+$x_i=c$. So the parts fixing $i$ to $c$ cover $\{x_i=c\}$ exactly; there are at
+least two of them (Lemma~\ref{lem:regular}) and $s$ is not among them. Hence
+$\F$ is reducible.
+\end{proof}
+
+The same argument shows that for every $n\ge2$ no part of a tight irreducible
+partition of $[q]^n$ has dimension $\ge n-1$
+\leantag{SubcubeFour.Extra.nstar\_add\_two\_le}; this general form is not used
+below.
+
+%=========================================================================
+\section{Reduction and overview}\label{sec:overview}
+
+From now on $\F$ is a tight irreducible subcube partition of $[q]^4$, $q\ge2$.
+
+\begin{lemma}\label{lem:reduce}
+$a_0+qa_1+q^2a_2=q^4$, $|\F|=a_0+a_1+a_2$, and
+\[
+q\,|\F| - q\bigl(3q(q-1)+1\bigr) = (q-1)\bigl(a_0+q(q-1)^2-q\,a_2\bigr).
+\]
+Hence $|\F|\ge 3q(q-1)+1$ if and only if $q\,a_2\le a_0+q(q-1)^2$.
+\leantag{SubcubeFour.Volume.vol\_eq, SubcubeFour.Volume.card\_eq, bound\_iff, QPos\_iff}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:dim2} the parts have dimension $0,1,2$; counting points gives
+the first identity and counting parts the second. Then
+$q|\F|=qa_0+qa_1+qa_2=q^4+(q-1)a_0-q(q-1)a_2$, and
+$q^4-q(3q^2-3q+1)=q(q-1)^3$. Since $q-1>0$ the equivalence follows.
+\end{proof}
+
+\begin{lemma}[Star or triangle]\label{lem:startri}
+The sets $\fix(s)$ of the planes $s\in\F$ pairwise intersect. Consequently
+either (star) there is a coordinate fixed by all planes, or (triangle) there are
+distinct coordinates $i,j,k$ such that every plane fixes one of the pairs
+$\{i,j\},\{i,k\},\{j,k\}$, all three pairs occur, and the fourth coordinate is
+free in every plane. \leantag{SubcubeFour.Extra.planes\_share\_fixed,
+SubcubeFour.Extra.star\_or\_triangle\_strong} Only the weaker dichotomy
+\leantag{SubcubeFour.Structure.star\_or\_triangle} is used below: either some
+coordinate is fixed by all planes, or some coordinate is free in all planes.
+\end{lemma}
+\begin{proof}
+If $\fix(s)\cap\fix(t)=\emptyset$, the point with $x_m=s_m$ on $\fix(s)$ and
+$x_m=t_m$ on $\fix(t)$ lies in both, so $s=t$, impossible as
+$\fix(s)\neq\emptyset$. Let $\mathcal P$ be the family of fixed pairs and assume
+that no coordinate lies in all of them. Take $\{i,j\}\in\mathcal P$. Some member
+misses $i$, so it is $\{j,k\}$ with $k\neq i$; some member misses $j$, and as it
+meets $\{j,k\}$ it is $\{i,k\}$. A $2$-set meeting all of $\{i,j\},\{j,k\},
+\{i,k\}$ lies in $\{i,j,k\}$, so $\mathcal P=\{\{i,j\},\{j,k\},\{i,k\}\}$.
+\end{proof}
+
+If $a_2=0$, \eqref{eq:target} holds trivially; this is included in the star
+case. Permuting coordinates preserves being a tight irreducible partition and
+the numbers $a_d$ \leantag{SubcubeFour.Main.part\_pf, SubcubeFour.Main.irr\_pf, SubcubeFour.Main.tight\_pf,
+SubcubeFour.Main.cnt\_pf}. Hence Theorem~\ref{thm:main} follows from
+Lemma~\ref{lem:reduce}, Lemma~\ref{lem:startri} and the following two
+propositions \leantag{APos}.
+
+\begin{proposition}[Triangle case]\label{prop:tri}
+Suppose every plane of $\F$ has $s_3=\st$, and for every coordinate $c$ some
+plane has $s_c=\st$. Then $q\,a_2\le a_0+q(q-1)^2$.
+\leantag{SubcubeFour.Main.tri\_case}
+\end{proposition}
+
+\begin{proposition}[Star case]\label{prop:star}
+Suppose every plane of $\F$ has $s_0\neq\st$. Then $q\,a_2\le a_0+q(q-1)^2$.
+\leantag{SubcubeFour.Main.star\_case}
+\end{proposition}
+
+\subsection{Two weaker bounds}\label{sec:weaker}
+
+Before the full proof was found, two weaker bounds were proved and
+formalized; they are superseded by Theorem~\ref{thm:main} and are not used in
+its proof. From Lemma~\ref{lem:reduce}, $q|\F|\ge q^4-q(q-1)a_2$, i.e.\
+$|\F|\ge q^3-(q-1)a_2$.
+\begin{itemize}
+\item $|\F|\ge 2q^2-2q+1$ \leantag{card\_lower}. Here $a_2\le q^2-q+1$: in the
+  star case (common fixed coordinate $c$), the planes with $x_c=a$ all fix the
+  same second coordinate and there are at most $q-1$ of them (if there were
+  $q$, they would fill the slice $x_c=a$) \leantag{SubcubeFour.Bound.star\_slice\_sub, SubcubeFour.Bound.star\_slice\_le,
+  SubcubeFour.Structure.slice\_planes\_le, SubcubeFour.Bound.star\_cnt\_le}; in the triangle case one bounds the three sets of
+  planes by products of projections, as in Lemma~\ref{lem:a2tri} below, and
+  uses $x_1x_2+y_1x_3+y_2y_3\le q^2-q+1$ whenever all variables are $\ge1$ and
+  $x_t+y_t\le q$ \leantag{SubcubeFour.Bound.tri\_cnt\_le, SubcubeFour.Bound.tri\_num}.
+\item $|\F|\ge 2q^2-q$ \leantag{card\_lower2}. Here $a_2\le q(q-1)$: in the
+  triangle case this follows from Lemmas~\ref{lem:a2tri} and~\ref{lem:T5}
+  below and an elementary inequality \leantag{SubcubeFour.Main.tri\_a2\_mid,
+  SubcubeFour.Main.num\_mid, SubcubeFour.Main.a2\_mid}.
+\end{itemize}
+For comparison, the general lower bound of \cite[\S3.2.3]{fhk} gives $4q-3$
+for $n=4$.
+
+%=========================================================================
+\section{The triangle case}\label{sec:triangle}
+
+In this section we assume the hypotheses of Proposition~\ref{prop:tri}. By
+Lemma~\ref{lem:startri} every plane has one of the forms
+\[
+(a,b,\st,\st),\qquad (a,\st,c,\st),\qquad (\st,b,c,\st),
+\]
+and each form occurs: e.g.\ some plane has coordinate $2$ free, and as it also
+has coordinate $3$ free it is of the first form \leantag{SubcubeFour.Main.twofix\_forms,
+SubcubeFour.Main.ne01, SubcubeFour.Main.ne02, SubcubeFour.Main.ne12}. Define
+\begin{align*}
+A_0&=\{a:\exists b\ (a,b,\st,\st)\in\F\}, & A_1&=\{b:\exists a\ (a,b,\st,\st)\in\F\},\\
+B_0&=\{a:\exists c\ (a,\st,c,\st)\in\F\}, & A_2&=\{c:\exists a\ (a,\st,c,\st)\in\F\},\\
+B_1&=\{b:\exists c\ (\st,b,c,\st)\in\F\}, & B_2&=\{c:\exists b\ (\st,b,c,\st)\in\F\},
+\end{align*}
+and $Z_i=[q]\setminus(A_i\cup B_i)$ for $i=0,1,2$. Thus $A_i\cup B_i$ is the set
+of values to which some plane fixes coordinate $i$, and $Z_i$ is the set of
+values of coordinate $i$ fixed by no plane. All six sets $A_i,B_i$ are
+nonempty.
+
+\begin{lemma}\label{lem:AB}
+$A_i\cap B_i=\emptyset$ for $i=0,1,2$. \leantag{SubcubeFour.Main.dis0, SubcubeFour.Main.dis1,
+SubcubeFour.Main.dis2}
+\end{lemma}
+\begin{proof}
+For $i=0$: $(a,b,\st,\st)$ and $(a,\st,c,\st)$ meet. The other cases are the
+same.
+\end{proof}
+
+\begin{lemma}\label{lem:a2tri}
+$a_2\le |A_0||A_1|+|B_0||A_2|+|B_1||B_2|$. \leantag{SubcubeFour.Main.cnt2\_le}
+\end{lemma}
+\begin{proof}
+The planes of the first form are $(a,b,\st,\st)$ with $(a,b)\in A_0\times A_1$,
+and similarly for the other two forms.
+\end{proof}
+
+(By Lemma~\ref{lem:rect} the three sets of planes are in fact full rectangles,
+so equality holds. This remark is not used anywhere and is not formalized
+\papertag{}.)
+
+\begin{lemma}[Shapes]\label{lem:shape-tri}
+The part containing a point $(x_0,x_1,x_2,x_3)$ is one of: the point itself;
+one of the lines $(\st,x_1,x_2,x_3)$, $(x_0,\st,x_2,x_3)$, $(x_0,x_1,\st,x_3)$,
+$(x_0,x_1,x_2,\st)$; one of the planes $(x_0,x_1,\st,\st)$,
+$(x_0,\st,x_2,\st)$, $(\st,x_1,x_2,\st)$. \leantag{SubcubeFour.Main.shape}
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:dim2} and the fact that planes have coordinate $3$ free.
+\end{proof}
+
+\begin{lemma}[Lines with fixed last coordinate]\label{lem:lines}
+Let $e\in[q]$.
+\begin{enumerate}[label=(\alph*)]
+\item If $(\st,y_1,y_2,e)\in\F$ then $y_1\notin A_1$, $y_2\notin A_2$, and not
+  both $y_1\in B_1$ and $y_2\in B_2$.
+\item If $(y_0,\st,y_2,e)\in\F$ then $y_0\notin A_0$, $y_2\notin B_2$, and not
+  both $y_0\in B_0$ and $y_2\in A_2$.
+\item If $(y_0,y_1,\st,e)\in\F$ then $y_0\notin B_0$, $y_1\notin B_1$, and not
+  both $y_0\in A_0$ and $y_1\in A_1$.
+\end{enumerate}
+\leantag{SubcubeFour.Main.line0, SubcubeFour.Main.line1, SubcubeFour.Main.line2}
+\end{lemma}
+\begin{proof}
+(a) If $y_1\in A_1$, some $(a,y_1,\st,\st)\in\F$ meets $(\st,y_1,y_2,e)$; if
+$y_2\in A_2$, some $(a,\st,y_2,\st)$ meets it. If $y_1\in B_1$ and $y_2\in B_2$,
+there are planes $(\st,y_1,c,\st)$ and $(\st,b,y_2,\st)$, so
+$(\st,y_1,y_2,\st)\in\F$ by Lemma~\ref{lem:rect}, and it meets
+$(\st,y_1,y_2,e)$. (b) and (c) are proved in the same way, using the planes of
+the first and third form, resp.\ second and third form, and
+Lemma~\ref{lem:rect} for the second, resp.\ first, form.
+\end{proof}
+
+\begin{lemma}\label{lem:T5}
+At least one of $Z_0,Z_1,Z_2$ is nonempty. \leantag{SubcubeFour.Main.T5}
+\end{lemma}
+\begin{proof}
+Suppose $Z_0=Z_1=Z_2=\emptyset$, i.e.\ $A_i\cup B_i=[q]$ for all $i$. By
+tightness some part $s$ fixes coordinate $3$; let $x\in s$. For $e\in[q]$ let
+$t_e$ be the part containing $(x_0,x_1,x_2,e)$; by Lemma~\ref{lem:update},
+$t_e$ fixes coordinate $3$ to $e$, so by Lemma~\ref{lem:shape-tri} it is the
+point or one of the lines $(\st,x_1,x_2,e)$, $(x_0,\st,x_2,e)$,
+$(x_0,x_1,\st,e)$. If it is $(\st,x_1,x_2,e)$, Lemma~\ref{lem:lines}(a) gives
+$x_1\notin A_1$ and $x_2\notin A_2$, hence $x_1\in B_1$ and $x_2\in B_2$, which
+(a) also forbids. The other two lines are excluded in the same way by (b) and
+(c). So all $(x_0,x_1,x_2,e)$, $e\in[q]$, are points. This contradicts
+Lemma~\ref{lem:fibre} with $c=(x_0,x_1,x_2,\st)$, $i=3$, since a plane of the
+form $(\st,b,c,\st)$ is not of the form $c[3\leftarrow e]$.
+\end{proof}
+
+The sets $Z_i$ are defined intrinsically (values of coordinate $i$ fixed by no
+plane), and permuting the coordinates $0,1,2$ preserves the hypotheses of
+Proposition~\ref{prop:tri}. We may therefore assume $Z_0\neq\emptyset$
+\leantag{SubcubeFour.Main.tri\_perm, SubcubeFour.Main.z\_swap01, SubcubeFour.Main.z\_swap02,
+SubcubeFour.Main.tri\_final}. Put $\alpha_i=|A_i|$, $\beta_i=|B_i|$, $\zeta_i=|Z_i|$, so
+$\alpha_i+\beta_i+\zeta_i=q$ and $\alpha_i,\beta_i\ge1$.
+
+\subsection{Two coordinates with unused values}
+
+\begin{lemma}\label{lem:T6num}
+Let $q,a_1,b_1,a_2,b_2,a_3,b_3$ be integers, all of $a_t,b_t\ge1$, with
+$a_1+b_1\le q-1$, $a_2+b_2\le q-1$, $a_3+b_3\le q$. Then
+$a_1a_2+b_1a_3+b_2b_3\le(q-1)^2$. \leantag{SubcubeFour.Arith.T6}
+\end{lemma}
+\begin{proof}
+Suppose $b_1\ge b_2$. Using $a_3\le q-b_3$ and $b_3\ge1$,
+$b_1a_3+b_2b_3\le b_1q-b_3(b_1-b_2)\le b_1(q-1)+b_2$; and
+$a_1a_2\le(q-1-b_1)(q-1-b_2)$. Adding,
+$a_1a_2+b_1a_3+b_2b_3\le(q-1)^2-b_2(q-2-b_1)\le(q-1)^2$, because
+$b_1\le q-1-a_1\le q-2$. If $b_2\ge b_1$, use $b_3\le q-a_3$ and $a_3\ge1$ to
+get $b_1a_3+b_2b_3\le b_2(q-1)+b_1$, and conclude symmetrically.
+\end{proof}
+
+\begin{lemma}[(T6)]\label{lem:T6}
+If $Z_0\neq\emptyset$ and $Z_1\cup Z_2\neq\emptyset$, then $a_2\le(q-1)^2$; in
+particular \eqref{eq:target} holds. \leantag{SubcubeFour.Main.tri\_T6, SubcubeFour.Main.tri\_Z0}
+\end{lemma}
+\begin{proof}
+If $Z_1\neq\emptyset$, apply Lemma~\ref{lem:T6num} to
+$(\alpha_0,\beta_0,\alpha_1,\beta_1,\alpha_2,\beta_2)$ and use
+Lemma~\ref{lem:a2tri}. If $Z_2\neq\emptyset$, apply it to
+$(\beta_0,\alpha_0,\alpha_2,\beta_2,\alpha_1,\beta_1)$: the left-hand side is
+$\beta_0\alpha_2+\alpha_0\alpha_1+\beta_2\beta_1$, again the bound of
+Lemma~\ref{lem:a2tri}. Then $q a_2\le q(q-1)^2\le a_0+q(q-1)^2$.
+\end{proof}
+
+\subsection{Exactly one coordinate with unused values}
+
+Now assume $Z_0\neq\emptyset$ and $Z_1=Z_2=\emptyset$, so $\beta_1=q-\alpha_1$,
+$\beta_2=q-\alpha_2$, and $1\le\alpha_1,\alpha_2\le q-1$. Fix $z\in Z_0$ and
+consider the points $(z,y_1,y_2,d)$. By Lemma~\ref{lem:shape-tri}, the part
+containing such a point is one of
+\begin{itemize}
+\item the point $(z,y_1,y_2,d)$;
+\item a \emph{$U$-line} $(z,y_1,y_2,\st)$;
+\item a \emph{column} $(z,y_1,\st,d)$ or a \emph{row} $(z,\st,y_2,d)$;
+\item a plane $(\st,y_1,y_2,\st)$,
+\end{itemize}
+since $(\st,y_1,y_2,d)\in\F$ would give $y_1\in B_1$, $y_2\in B_2$ (as
+$Z_1=Z_2=\emptyset$), excluded by Lemma~\ref{lem:lines}(a), and
+$(z,y_1,\st,\st)$, $(z,\st,y_2,\st)$ would put $z$ into $A_0$ or $B_0$. These
+parts satisfy:
+\begin{enumerate}[label=(G\arabic*)]
+\item If $(\st,y_1,y_2,\st)\in\F$ then $y_1\in B_1$ and $y_2\in B_2$, so
+  $y_1\notin A_1$, $y_2\notin A_2$ (Lemma~\ref{lem:AB}).
+\item If a column $(z,y_1,\st,d)$ is a part then $y_1\in A_1$; if a row
+  $(z,\st,y_2,d)$ is a part then $y_2\in A_2$ (Lemma~\ref{lem:lines}(c), (b),
+  and $Z_1=Z_2=\emptyset$).
+\item A column $(z,y_1,\st,d)$ and a $U$-line $(z,y_1,y_2,\st)$ are not both
+  parts; a row $(z,\st,y_2,d)$ and a $U$-line $(z,y_1,y_2,\st)$ are not both
+  parts; a column $(z,a,\st,d)$ and a row $(z,\st,c,d)$ with the same $d$ are
+  not both parts (in each case the two subcubes meet).
+\item (Fibre conditions.) None of the following holds: all columns
+  $(z,y_1,\st,d)$, $d\in[q]$, are parts; all rows $(z,\st,y_2,d)$, $d\in[q]$,
+  are parts; all $(z,y_1,y_2,d)$, $y_2\in[q]$, are points; all
+  $(z,y_1,y_2,d)$, $y_1\in[q]$, are points; all $(z,y_1,y_2,d)$, $d\in[q]$, are
+  points; all $U$-lines $(z,y_1,y_2,\st)$, $y_2\in[q]$, are parts; all
+  $U$-lines $(z,y_1,y_2,\st)$, $y_1\in[q]$, are parts. Each follows from
+  Lemma~\ref{lem:fibre}, using as the extra part a plane $(\st,b,c,\st)$, whose
+  coordinate $0$ is free.
+\item $A_1\neq\emptyset$ and $A_2\neq\emptyset$.
+\end{enumerate}
+The Lean proof isolates exactly these properties in an abstract structure
+\lean{Grid} and proves the next two claims from them alone
+\leantag{SubcubeFour.Main.Grid, SubcubeFour.Main.mkGrid}. The properties are symmetric under
+exchanging coordinates $1$ and $2$ together with $A_1\leftrightarrow A_2$ and
+rows $\leftrightarrow$ columns \leantag{SubcubeFour.Main.Grid.T}.
+
+Call $c\in A_2$ a \emph{usable row} if no $U$-line $(z,y_1,c,\st)$ is a part,
+and $a\in A_1$ a \emph{usable column} if no $U$-line $(z,a,y_2,\st)$ is a part.
+
+\begin{claim}\label{cl:usable}
+There is a usable row and a usable column. \leantag{SubcubeFour.Main.grid\_row,
+SubcubeFour.Main.grid\_col}
+\end{claim}
+\begin{proof}
+By symmetry it suffices to find a usable row. Suppose there is none. Then no row
+is a part: a row $(z,\st,c,d)$ forces $c\in A_2$ (G2), and then some $U$-line
+$(z,y_1,c,\st)$ is a part, contradicting (G3).
+
+Case 1: some $a\in A_1$ is a usable column. Fix $d$. If the column
+$(z,a,\st,d)$ were not a part, every point $(z,a,y_2,d)$ would be covered by a
+point part (it is not in a plane by (G1), not in a $U$-line as $a$ is usable,
+not in a column by assumption, not in a row as there are none), contradicting
+(G4). So all columns $(z,a,\st,d)$, $d\in[q]$, are parts, contradicting (G4).
+
+Case 2: every $a\in A_1$ lies on some $U$-line $(z,a,y_2',\st)$. Fix $a\in A_1$
+(G5); by (G3) no column $(z,a,\st,d)$ is a part. For each $y_2$, if
+$(z,a,y_2,\st)$ were not a part, all $(z,a,y_2,d)$, $d\in[q]$, would be points
+(no plane by (G1), no column, no row), contradicting (G4). So all $U$-lines
+$(z,a,y_2,\st)$, $y_2\in[q]$, are parts, contradicting (G4).
+\end{proof}
+
+\begin{claim}\label{cl:slice}
+For every $d\in[q]$, at least $q-\max(\alpha_1,\alpha_2)$ points $x$ of $\F$
+have $x_0=z$ and $x_3=d$. \leantag{SubcubeFour.Main.grid\_slice, SubcubeFour.Main.slice\_bound}
+\end{claim}
+\begin{proof}
+If some row $(z,\st,c',d)$ is a part, let $a$ be a usable column. For
+$y_2\notin A_2$ the point $(z,a,y_2,d)$ is a point part: not in a plane ($a\in
+A_1$, (G1)), not in a $U$-line ($a$ usable), not in the column $(z,a,\st,d)$
+(it would meet the row, (G3)), not in a row (G2). This gives $q-\alpha_2$
+points. Otherwise no row at level $d$ is a part; let $c$ be a usable row. For
+$y_1\notin A_1$ the point $(z,y_1,c,d)$ is a point part (not in a plane since
+$c\in A_2$, not in a $U$-line, not in a column by (G2)). This gives
+$q-\alpha_1$ points.
+\end{proof}
+
+Summing over $z\in Z_0$ and $d\in[q]$,
+\begin{equation}\label{eq:a0tri}
+a_0\ \ge\ \zeta_0\,q\,\bigl(q-\max(\alpha_1,\alpha_2)\bigr).
+\end{equation}
+\leantag{SubcubeFour.Main.ptS\_ge, SubcubeFour.Main.ptS\_le}
+
+\begin{lemma}\label{lem:T7num}
+Let $q,a_1,b_1,z,a_2,a_3$ be integers with $a_1,b_1,z\ge1$, $a_1+b_1+z=q$ and
+$1\le a_2,a_3\le q-1$. Then
+\[
+a_1a_2+b_1a_3+(q-a_2)(q-a_3)-(q-1)^2\ \le\ z\,(q-\max(a_2,a_3)).
+\]
+\leantag{SubcubeFour.Arith.T7}
+\end{lemma}
+\begin{proof}
+Let $M=\max(a_2,a_3)$, $m=\min(a_2,a_3)$, and say $a_2\ge a_3$ (the other case is
+symmetric, exchanging the roles of $a_1$ and $b_1$). With $a_1=q-z-b_1$ and
+$b_1\ge1$, $a_1a_2+b_1a_3=(q-z)a_2-b_1(a_2-a_3)\le(q-z-1)M+m$. A direct
+computation gives
+\[
+z(q-M)-\bigl[(q-z-1)M+m+(q-M)(q-m)-(q-1)^2\bigr]=(z-2)q+M+1+m(q-1-M),
+\]
+which equals $(m-1)(q-1-M)\ge0$ if $z=1$ and is positive if $z\ge2$.
+\end{proof}
+
+\begin{lemma}[(T7)]\label{lem:T7}
+If $Z_0\neq\emptyset$ and $Z_1=Z_2=\emptyset$, then \eqref{eq:target} holds.
+\leantag{SubcubeFour.Main.tri\_T7}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:a2tri}, $a_2\le\alpha_0\alpha_1+\beta_0\alpha_2+(q-\alpha_1)
+(q-\alpha_2)$. Lemma~\ref{lem:T7num} with $(a_1,b_1,z,a_2,a_3)=(\alpha_0,
+\beta_0,\zeta_0,\alpha_1,\alpha_2)$ and~\eqref{eq:a0tri} give
+$q(a_2-(q-1)^2)\le q\zeta_0(q-\max(\alpha_1,\alpha_2))\le a_0$.
+\end{proof}
+
+Lemmas~\ref{lem:T5}, \ref{lem:T6} and~\ref{lem:T7} prove
+Proposition~\ref{prop:tri}.
+
+%=========================================================================
+\section{The star case}\label{sec:star}
+
+In this section we assume that every plane fixes coordinate $0$. For $a\in[q]$
+the \emph{slice} $a$ is $\{x:x_0=a\}$. The planes with $x_0=a$ are of the forms
+$\Pl_{01}(a,e)=(a,e,\st,\st)$, $\Pl_{02}(a,e)=(a,\st,e,\st)$ and
+$\Pl_{03}(a,e)=(a,\st,\st,e)$; let $S_a^j=\{e:\Pl_{0j}(a,e)\in\F\}$ for
+$j=1,2,3$, and
+\[
+t_a=|S_a^1|+|S_a^2|+|S_a^3|,\qquad p_a=\#\{\text{points } x\in\F: x_0=a\},
+\qquad c_a=q(q-1)-q\,t_a+p_a .
+\]
+(Lean: \lean{SB}, \lean{tt}, \lean{pp}, \lean{cc}.)
+
+\begin{lemma}[Shapes]\label{lem:shape-star}
+The part containing $(x_0,x_1,x_2,x_3)$ is the point, one of the four lines
+through it, or one of the planes $(x_0,x_1,\st,\st)$, $(x_0,\st,x_2,\st)$,
+$(x_0,\st,\st,x_3)$. \leantag{SubcubeFour.Main.star\_shape}
+\end{lemma}
+
+\begin{lemma}\label{lem:starreduce}
+$a_2\le\sum_a t_a$ and $\sum_a p_a\le a_0$. Hence, if
+$\sum_a c_a\ge q(q-1)$, then \eqref{eq:target} holds.
+\leantag{SubcubeFour.Main.cnt2\_star, SubcubeFour.Main.pp\_sum, SubcubeFour.Main.reduce\_sum}
+\end{lemma}
+\begin{proof}
+Every plane is some $\Pl_{0j}(a,e)$ with $e\in S_a^j$. Then
+$q a_2\le q\sum_a t_a=q^2(q-1)-\sum_a c_a+\sum_a p_a\le q(q-1)^2+a_0$.
+\end{proof}
+
+Let $U=\{(y_1,y_2,y_3): (\st,y_1,y_2,y_3)\in\F\}$.
+
+\begin{lemma}\label{lem:Une}
+$U\neq\emptyset$. \leantag{SubcubeFour.Main.U\_ne}
+\end{lemma}
+\begin{proof}
+By Corollary~\ref{cor:free} some part has coordinate $0$ free; by
+Lemma~\ref{lem:shape-star} and the star assumption it is a line
+$(\st,y_1,y_2,y_3)$.
+\end{proof}
+
+The main step is the following lemma.
+
+\begin{lemma}[Lemma K]\label{lem:K}
+If $c_a\le q-2$ for some $a$, then there is $b\in[q]$ with
+$c_b+(q-1)c_a\ge q(q-1)$. \leantag{SubcubeFour.Main.coreK\_any}
+\end{lemma}
+
+\begin{proof}[Proof of Proposition~\ref{prop:star} from Lemma~\ref{lem:K}]
+Let $a$ minimize $c_a$. If $c_a\ge q-1$ then $\sum_x c_x\ge q(q-1)$. Otherwise
+Lemma~\ref{lem:K} gives $b$, and $\sum_x c_x=c_b+\sum_{x\neq b}c_x\ge
+c_b+(q-1)c_a\ge q(q-1)$. Conclude by Lemma~\ref{lem:starreduce}.
+\leantag{SubcubeFour.Main.star\_sum, SubcubeFour.Main.star\_main}
+\end{proof}
+
+\subsection{Normalizing the slice \texorpdfstring{$a$}{a}}
+
+Fix $a$ with $c_a\le q-2$. Permutations of the coordinates $1,2,3$ preserve
+the star assumption and all $c_x$ \leantag{SubcubeFour.Main.star\_pf, SubcubeFour.Main.cc\_swap12,
+SubcubeFour.Main.cc\_swap13, SubcubeFour.Main.cc\_swap23}.
+
+\begin{lemma}\label{lem:normal}
+After permuting the coordinates $1,2,3$ we may assume:
+\begin{enumerate}[label=(N\arabic*)]
+\item the planes with $x_0=a$ are exactly $(a,\st,\st,e)$ for $e\neq z_0$, for
+  some $z_0\in[q]$; in particular $t_a=q-1$;
+\item every $(y_1,y_2,y_3)\in U$ has $y_3=z_0$;
+\item no line $(a,y_1,\st,z_0)$ is a part.
+\end{enumerate}
+\textup{[Lean: formalized within the proofs of \lean{SubcubeFour.Main.coreK\_any}
+and \lean{SubcubeFour.Main.coreK3}, together with the coordinate permutations
+above; there is no separate declaration for (N1)--(N3)]}
+\end{lemma}
+\begin{proof}
+If $t_a=0$ then $c_a\ge q(q-1)>q-2$; so $t_a\ge1$. Two planes
+$(a,e,\st,\st)$, $(a,\st,e',\st)$ meet, and similarly for the other pairs of
+forms, so all planes in slice $a$ fix the same second coordinate; permute it to
+$3$. If $t_a\le q-2$ then $c_a\ge q$; so $t_a=|S_a^3|\ge q-1$. For
+$(y_1,y_2,y_3)\in U$ we have $y_3\notin S_a^3$, since $(a,\st,\st,y_3)$ meets
+$(\st,y_1,y_2,y_3)$. As $U\neq\emptyset$ (Lemma~\ref{lem:Une}), $S_a^3$ misses
+some value $z_0$, so $S_a^3=[q]\setminus\{z_0\}$, and every element of $U$ has
+$y_3=z_0$. This gives (N1), (N2). A line $(a,y_1,\st,z_0)$ and a line
+$(a,\st,y_2,z_0)$ meet, so at most one of these two kinds occurs; exchanging
+coordinates $1$ and $2$ if necessary (which preserves (N1), (N2)) we get (N3).
+\end{proof}
+
+\subsection{Proof of Lemma~\ref{lem:K}}
+
+Assume (N1)--(N3) and fix $b_0\neq z_0$, so $(a,\st,\st,b_0)\in\F$. Identify
+$U$ with $U'=\{(y_1,y_2):(\st,y_1,y_2,z_0)\in\F\}\subseteq[q]^2$. We call
+$\{(y_1,e):y_1\in[q]\}$ the \emph{row} $e$ and $\{(g,y_2):y_2\in[q]\}$ the
+\emph{column} $g$ of $[q]^2$. Let
+\[
+R=\{e: U'\text{ meets row } e\},\quad K=\{g:U'\text{ meets column } g\},\quad
+r=|R|,\ k=|K|,\ N=|U'|,
+\]
+and let $u_e$, $w_g$ be the numbers of elements of $U'$ in row $e$ and column
+$g$. (Lean: \lean{UU}, \lean{RR}, \lean{KK}, \lean{rowU}, \lean{colU}.) All
+statements in this subsection are part of \lean{SubcubeFour.Main.coreK}.
+
+\paragraph{Step 1: basic inequalities.}
+No row and no column is contained in $U'$: if row $e$ were, the $q$ lines
+$(\st,y_1,e,z_0)$ would contradict Lemma~\ref{lem:fibre} (extra part
+$(a,\st,\st,b_0)$, which has a star in coordinate $2$); similarly for columns.
+Hence $u_e,w_g\le q-1$. Also $N=\sum_{e\in R}u_e=\sum_{g\in K}w_g\le rk$, and
+$r,k\ge1$.
+
+\paragraph{Step 2: points in slice $a$.}
+Let $e\in R$ and $(y_1,e)\notin U'$. Then $(a,y_1,e,z_0)$ is a point part. Indeed,
+by Lemma~\ref{lem:shape-star} its part is not: the line $(\st,y_1,e,z_0)$
+(as $(y_1,e)\notin U'$); the line $(a,\st,e,z_0)$, which meets a line
+$(\st,u,e,z_0)$ with $(u,e)\in U'$; the line $(a,y_1,\st,z_0)$, by (N3); the line
+$(a,y_1,e,\st)$, which meets $(a,\st,\st,b_0)$; a plane $(a,y_1,\st,\st)$ or
+$(a,\st,e,\st)$, by (N1); the plane $(a,\st,\st,z_0)$, by (N1). Therefore
+\[
+\delta:=\sum_{e\in R}(q-u_e)=qr-N\ \le\ p_a\ \le\ c_a\ \le\ q-2,
+\]
+where $p_a\le c_a$ holds because $t_a\le q-1$. By Step~1, $\delta\ge r$.
+
+\paragraph{Step 3: choice of $b$.}
+Pick $\rho\in R$ and $v_1$ with $(v_1,\rho)\notin U'$ (Step~1). Not all
+$(a',v_1,\rho,z_0)$, $a'\in[q]$, are points, by Lemma~\ref{lem:fibre} (extra part
+$(a,\st,\st,b_0)$). Choose $b$ such that $(b,v_1,\rho,z_0)$ is not a point part.
+Its part is one of
+\begin{equation}\label{eq:hv}
+(b,v_1,\st,z_0),\qquad (b,v_1,\rho,\st),\qquad (b,v_1,\st,\st),
+\end{equation}
+because it is not the line $(\st,v_1,\rho,z_0)$, and each of $(b,\st,\rho,z_0)$,
+$(b,\st,\rho,\st)$, $(b,\st,\st,z_0)$ meets a line $(\st,u,\rho,z_0)$ with
+$(u,\rho)\in U'$. (Necessarily $b\neq a$, by Step~2.)
+
+\paragraph{Step 4: it suffices that $c_b\ge(q-1)(q-\delta)$.}
+Indeed, then $c_b+(q-1)c_a\ge(q-1)(q-\delta)+(q-1)\delta=q(q-1)$, since $c_a\ge \delta$.
+\textup{[Lean: the identity is \lean{SubcubeFour.Arith.lemK\_sum}; the step
+using $c_a\ge \delta$ is the final part of the proof of
+\lean{SubcubeFour.Main.coreK}]}
+
+\paragraph{Step 5: numerical lemmas.}
+In the Lean statements of Lemma~\ref{lem:Knum} and Step~4 the quantity
+$\delta$ is called \lean{c0}.
+
+\begin{lemma}\label{lem:Knum}
+Let $q,r,k,\delta,N,u,w$ be integers with $N=qr-\delta$, $1\le r\le \delta\le q-2$ and
+$N\le rk$. Then:
+\begin{enumerate}
+\item[($\alpha$)] $(q-1)(q-\delta)\le qk-N$; \leantag{SubcubeFour.Arith.lemK\_alpha}
+\item[($\beta$)] if $w\ge1$, then $(q-1)(q-\delta)\le 2q(k-1)+qw-N$;
+  \leantag{SubcubeFour.Arith.lemK\_beta1}
+\item[($\gamma$)] if $q+r\le u+\delta+1$, then $(q-1)(q-\delta)\le 2q(r-1)+qu-N$ (this part
+  needs only $N=qr-\delta$, $r\ge1$, $q\ge0$). \leantag{SubcubeFour.Arith.lemK\_beta2}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+($\alpha$) $qk-N-(q-1)(q-\delta)=q(k-q-r+\delta+1)$, and
+$r(k-q-r+\delta+1)\ge qr-\delta-qr-r^2+r\delta+r=(r-1)(\delta-r)\ge0$ by $rk\ge N$; as
+$r\ge1$, $k-q-r+\delta+1\ge0$.
+($\beta$) As $w\ge1$, $2q(k-1)+qw-N-(q-1)(q-\delta)\ge 2q(k-1)+q-N-(q-1)(q-\delta)=q(2k-r-q+\delta)$, and
+$r(2k-r-q+\delta)\ge 2(qr-\delta)-r^2-qr+r\delta=r(q-r)+\delta(r-2)$ by $rk\ge N$; for $r=1$
+this is $q-1-\delta>0$, for $r\ge2$ it is $\ge0$ since $r\le \delta<q$; hence
+$2k-r-q+\delta\ge0$.
+($\gamma$) $2q(r-1)+qu-N-(q-1)(q-\delta)=q(r-1+u+\delta-q)\ge q(2r-2)\ge0$.
+\end{proof}
+
+\paragraph{Step 6: case analysis on the planes in slice $b$.}
+If $t_b=0$ then $c_b=q(q-1)+p_b\ge(q-1)(q-\delta)$. Otherwise, as in
+Lemma~\ref{lem:normal}, all planes in slice $b$ fix the same second coordinate
+$j_b\in\{1,2,3\}$.
+
+\emph{Case $j_b=1$} (planes $(b,e,\st,\st)$, $e\in S_b^1$). A plane
+$(b,g,\st,\st)$ with $g\in K$ meets a line $(\st,g,y_2,z_0)$, so $S_b^1\cap
+K=\emptyset$, $t_b\le q-k$ and $c_b\ge q(k-1)+p_b$. Fix $g\in K$.
+\begin{itemize}
+\item If some line $(b,g,y_2',\st)$ is a part, then $(b,g,u_2,y_3)$ is a point
+  part for every $u_2$ with $(g,u_2)\in U'$ and every $y_3\neq z_0$: its part is
+  not the line $(\st,g,u_2,y_3)$ (by (N2), as $y_3\ne z_0$); not
+  $(b,\st,u_2,y_3)$ (it meets a plane $(b,e,\st,\st)$); not $(b,g,\st,y_3)$ (it
+  meets $(b,g,y_2',\st)$); not $(b,g,u_2,\st)$ or $(b,g,\st,\st)$ (they meet
+  $(\st,g,u_2,z_0)$); and planes $(b,\st,u_2,\st)$, $(b,\st,\st,y_3)$ do not
+  exist. This gives $(q-1)w_g$ points with $x_0=b$, $x_1=g$.
+\item Otherwise, $(b,g,y_2,z_0)$ is a point part for every $y_2$ with
+  $(g,y_2)\notin U'$: its part is not in $U$; not $(b,\st,y_2,z_0)$ (meets a
+  plane $(b,e,\st,\st)$); not $(b,g,\st,z_0)$ or $(b,g,\st,\st)$ (they meet a
+  line $(\st,g,u_2,z_0)$); not $(b,g,y_2,\st)$ (assumption); other planes do
+  not exist. This gives $q-w_g$ points.
+\end{itemize}
+Since $w_g\ge1$, column $g$ contributes at least $q-w_g$ points in both cases.
+If $v_1\in K$, the part through $(b,v_1,\rho,z_0)$ in~\eqref{eq:hv} is
+$(b,v_1,\rho,\st)$ (the other two meet a line $(\st,v_1,u_2,z_0)$), so column
+$v_1$ contributes $(q-1)w_{v_1}$ points and
+\[
+c_b\ \ge\ q(k-1)+(q-1)w_{v_1}+\sum_{g\in K\setminus\{v_1\}}(q-w_g)
+\ =\ 2q(k-1)+qw_{v_1}-N\ \ge\ (q-1)(q-\delta)
+\]
+by Lemma~\ref{lem:Knum}($\beta$). If $v_1\notin K$, then
+$c_b\ge q(k-1)+qk-N\ge qk-N\ge(q-1)(q-\delta)$ by ($\alpha$).
+
+\emph{Case $j_b=2$} (planes $(b,\st,e,\st)$). This is the previous case with
+rows instead of columns. A plane $(b,\st,e,\st)$ with $e\in R$ meets a line
+$(\st,u,e,z_0)$, so $t_b\le q-r$ and $c_b\ge q(r-1)+p_b$. For $e\in R$: if some
+line $(b,y_1',e,\st)$ is a part, then $(b,u_1,e,y_3)$ is a point part for all
+$(u_1,e)\in U'$ and $y_3\neq z_0$, giving $(q-1)u_e$ points; otherwise
+$(b,y_1,e,z_0)$ is a point part for all $(y_1,e)\notin U'$, giving $q-u_e$
+points. (The verifications are as in the case $j_b=1$, with the roles of
+coordinates $1$ and $2$ exchanged.) Since $\rho\in R$, the part through
+$(b,v_1,\rho,z_0)$ in~\eqref{eq:hv} is $(b,v_1,\rho,\st)$: the line
+$(b,v_1,\st,z_0)$ meets a plane $(b,\st,e,\st)$, and there is no plane
+$(b,v_1,\st,\st)$. Hence
+\[
+c_b\ \ge\ q(r-1)+(q-1)u_\rho+\sum_{e\in R\setminus\{\rho\}}(q-u_e)
+\ =\ 2q(r-1)+qu_\rho-N .
+\]
+Since $u_e\le q-1$ for all $e$, $\delta\ge(q-u_\rho)+(r-1)$, i.e.\
+$q+r\le u_\rho+\delta+1$, and Lemma~\ref{lem:Knum}($\gamma$) gives
+$c_b\ge(q-1)(q-\delta)$.
+
+\emph{Case $j_b=3$} (planes $(b,\st,\st,e)$). The plane $(b,\st,\st,z_0)$
+would meet $U$, so $z_0\notin S_b^3$, $t_b\le q-1$ and $c_b\ge p_b$. In
+\eqref{eq:hv}, $(b,v_1,\rho,\st)$ meets a plane $(b,\st,\st,e)$ and
+$(b,v_1,\st,\st)$ does not exist, so $(b,v_1,\st,z_0)\in\F$. Let $g\in K$ and
+$(g,y_2)\notin U'$. Then $(b,g,y_2,z_0)$ is a point part: its part is not in
+$U$; not $(b,\st,y_2,z_0)$ (meets $(b,v_1,\st,z_0)$); not $(b,g,\st,z_0)$ (meets
+a line $(\st,g,u_2,z_0)$); not $(b,g,y_2,\st)$ (meets a plane
+$(b,\st,\st,e)$); not $(b,\st,\st,z_0)$ (meets $U$); other planes do not exist.
+Hence $c_b\ge p_b\ge\sum_{g\in K}(q-w_g)=qk-N\ge(q-1)(q-\delta)$ by ($\alpha$).
+
+This completes the proof of Lemma~\ref{lem:K}, and hence of
+Proposition~\ref{prop:star} and Theorem~\ref{thm:main}. \qed
+
+\begin{remark}[Differences from the first paper proof]
+An earlier paper version of the star case also showed that every plane of the
+form $\{x_0=a,x_{j}=c\}$ with $c\notin S_a^{j}$ meets $U$, and computed $c_a$
+exactly. The argument above, which follows the formal proof, needs only the
+inequalities $\delta\le p_a\le c_a$. Similarly, the rectangle property of the
+triangle case is needed only through Lemma~\ref{lem:lines}, and
+Lemma~\ref{lem:T5} is proved directly from tightness.
+\end{remark}
+
+%=========================================================================
+\section{Formal verification}\label{sec:formal}
+
+\paragraph{Setting.}
+The proof is checked in Lean~4 \cite{lean4} (toolchain
+\texttt{leanprover/lean4:v4.34.1}) with Mathlib \cite{mathlib2020} (tag
+\texttt{v4.34.1}, commit \texttt{d13f23b723b8a846827a245b89c10fc7d3f11612}).
+The development is a single file \texttt{SubcubeFour.lean} that imports only
+Mathlib. It begins with a fixed statement file \texttt{Q.lean}, byte for byte;
+this file was written before the proof. The sizes and SHA-256 checksums of the
+files are:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+File & Size & SHA-256 \\
+\midrule
+\texttt{Q.lean} & 2056 bytes & \texttt{40aca1a413eacb023bdab36f24804ec8d239ffa322fb738aa86fb80b8e4e7e16} \\
+\texttt{SubcubeFour.lean} & 3840 lines & \texttt{dbc1cf0db66948353d146e99d013dfdd20df88152fe59b87bd8577dc8cfd5dd8} \\
+\texttt{Witness.lean} & 286 lines & \texttt{d2a26c6687e8d07e18cdd39a27af7bfd4bcaedff5375dad2a408bdf99721127d} \\
+\texttt{Upper.lean} & 1103 lines & \texttt{97e6328bf2de1d7c2ea1552e738aace946f332ffd8ae7d8d3bf02388a075bc91} \\
+\texttt{Exact.lean} & 4911 lines & \texttt{c2847a3dfba93b7c3b88bc98055488f048b57edff39ee3f587cea8db61353c5d} \\
+\bottomrule
+\end{tabular}
+\end{center} All definitions of the proof live in separate namespaces, and no
+definition of \texttt{Q.lean} is redefined or shadowed. \texttt{Upper.lean} also
+begins with \texttt{Q.lean} verbatim; \texttt{Exact.lean} is the concatenation of
+\texttt{SubcubeFour.lean}, the part of \texttt{Upper.lean} after \texttt{Q.lean},
+and the final corollary \lean{min\_size\_eq}.
+
+\paragraph{The formal statement.}
+The definitions of \texttt{Q.lean} (namespace \lean{Subcube}) and the statement
+are, verbatim except for comments:
+\begingroup\footnotesize
+\begin{verbatim}
+abbrev Cube (q n : ℕ) := Fin n → Option (Fin q)
+
+def Cube.pts {q n : ℕ} (s : Cube q n) : Set (Fin n → Fin q) :=
+  {x | ∀ i, s i = none ∨ s i = some (x i)}
+
+def IsPartition {q n : ℕ} (F : Finset (Cube q n)) : Prop :=
+  (∀ s ∈ F, ∀ t ∈ F, s ≠ t → Disjoint s.pts t.pts) ∧ ∀ x, ∃ s ∈ F, x ∈ s.pts
+
+def Reducible {q n : ℕ} (F : Finset (Cube q n)) : Prop :=
+  ∃ G ⊆ F, 1 < G.card ∧ G.card < F.card ∧ ∃ c : Cube q n, c.pts = ⋃ s ∈ G, s.pts
+
+def Tight {q n : ℕ} (F : Finset (Cube q n)) : Prop := ∀ i : Fin n, ∃ s ∈ F, s i ≠ none
+
+def QPos : Prop :=
+  ∀ (q : ℕ), 2 ≤ q → ∀ F : Finset (Cube q 4), IsPartition F → ¬ Reducible F → Tight F →
+    3 * q * (q - 1) + 1 ≤ F.card
+
+theorem APos : QPos
+\end{verbatim}
+\endgroup
+(\texttt{none} is a star. The subtraction \texttt{q - 1} is truncated
+subtraction on $\mathbb N$, which agrees with the integer value as $q\ge2$.)
+
+\paragraph{Faithfulness.}
+We compare with Definitions~2.2, 2.3 and~3.1 of \cite{fhk}.
+(a) A subcube is encoded as a word; for $q\ge2$ the map from words to point sets
+is injective and its values are nonempty, so a finite set of words satisfying
+\lean{IsPartition} is the same thing as a partition of $[q]^n$ into subcubes
+(Definition~3.1), with the same number of parts. (b) \lean{Reducible} is
+Definition~2.2: a subfamily $G\subseteq F$ with $1<|G|<|F|$ whose union is a
+subcube. (c) \lean{Tight} is Definition~2.3 (``some subcube mentions $i$''). (d)
+\lean{QPos} is the lower-bound half of Conjecture~4 for $n=4$. The upper bound,
+for all $n\ge3$ and $q\ge2$, is \lean{SubcubeFour.Upper.upper\_bound\_general}
+in \texttt{Upper.lean}, and \lean{min\_size\_eq} in \texttt{Exact.lean} states
+the exact minimum for $n=4$. In particular the formal statement \lean{QPos} is
+not vacuous: for every $q\ge2$ a tight irreducible partition of $[q]^4$ of size
+$3q(q-1)+1$ exists, formally (for $q=2,3$ also by the explicit examples of
+Theorem~\ref{thm:witness} below). That these definitions render
+\cite{fhk} faithfully is a human judgment, not certified by Lean.
+
+\paragraph{Trust.}
+The file uses no \lean{sorry}, \lean{admit}, new \lean{axiom} declarations,
+\lean{native\_decide}, \lean{implemented\_by} or \lean{@[extern]}. The only
+option set is \lean{set\_option maxHeartbeats 2000000 in} for the single
+theorem \lean{SubcubeFour.Main.coreK}. The proof of \lean{APos} ends with
+\begingroup\footnotesize
+\begin{verbatim}
+#print axioms APos
+#check (APos : QPos)
+#print axioms card_lower2
+#print axioms SubcubeFour.Main.tri_case
+#print axioms SubcubeFour.Main.star_case
+#print axioms APos
+\end{verbatim}
+\endgroup
+It is followed by a section \lean{SubcubeFour.Extra} of supplementary
+statements that are not used in the proof of \lean{APos} (the general-$n$
+form of Lemma~\ref{lem:dim2} and the strong form of Lemma~\ref{lem:startri}),
+which ends with three further \lean{\#print axioms} commands. The checker
+prints, for each of these (and for the other \lean{\#print axioms} commands in
+the file),
+\begingroup\footnotesize
+\begin{verbatim}
+'APos' depends on axioms: [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+\endgroup
+with the respective name. The check takes about one to two minutes and about 1.45\,GB
+of memory. It produces no errors; it produces linter warnings (unused
+\lean{push\_cast} tactics), which do not affect soundness. (The auxiliary
+lemma \lean{SubcubeFour.Extra.two\_of\_three} depends on no axioms at all.) Instructions to
+reproduce the check are in the accompanying \texttt{REPRODUCE.md}.
+
+\paragraph{Correspondence.}
+Table~\ref{tab:lean} lists the main results and Lean declarations. Lean names
+are given without the prefix of the enclosing namespace where unambiguous.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:main} & \lean{APos} \\
+Lemma~\ref{lem:reduce} & \lean{vol\_eq}, \lean{card\_eq}, \lean{bound\_iff}, \lean{QPos\_iff} \\
+Lemmas~\ref{lem:update}--\ref{lem:rect} & \lean{cover\_update\_some}, \lean{fiber\_reducible}, \lean{closed\_subcube}, \lean{rect} \\
+Lemma~\ref{lem:regular}, Corollary~\ref{cor:free} & \lean{regular}, \lean{exists\_none} \\
+Lemma~\ref{lem:dim2} & \lean{nstar\_le\_two} \\
+Lemma~\ref{lem:dim2}, general $n$ & \lean{SubcubeFour.Extra.nstar\_add\_two\_le} \\
+Lemma~\ref{lem:startri} & \lean{star\_or\_triangle}, \lean{star\_or\_triangle\_strong} \\
+Proposition~\ref{prop:tri} & \lean{tri\_case} (via \lean{tri\_final}) \\
+Lemmas~\ref{lem:AB}--\ref{lem:T5} & \lean{dis0}--\lean{dis2}, \lean{cnt2\_le}, \lean{shape}, \lean{line0}--\lean{line2}, \lean{T5} \\
+Lemmas~\ref{lem:T6num}, \ref{lem:T6} & \lean{SubcubeFour.Arith.T6}, \lean{tri\_T6} \\
+Claims~\ref{cl:usable}, \ref{cl:slice} & \lean{Grid}, \lean{grid\_row}, \lean{grid\_col}, \lean{grid\_slice}, \lean{slice\_bound} \\
+Lemmas~\ref{lem:T7num}, \ref{lem:T7} & \lean{SubcubeFour.Arith.T7}, \lean{ptS\_ge}, \lean{tri\_T7} \\
+Proposition~\ref{prop:star} & \lean{star\_case} (via \lean{star\_main}, \lean{star\_sum}) \\
+Lemma~\ref{lem:starreduce} & \lean{cnt2\_star}, \lean{pp\_sum}, \lean{reduce\_sum} \\
+Lemma~\ref{lem:K} & \lean{coreK\_any}, \lean{coreK3}, \lean{coreK} \\
+Lemma~\ref{lem:Knum} & \lean{lemK\_alpha}, \lean{lemK\_beta1}, \lean{lemK\_beta2} \\
+Section~\ref{sec:weaker} & \lean{card\_lower}, \lean{card\_lower2} \\
+Theorem~\ref{thm:witness} & \lean{witness\_two}, \lean{witness\_three}, \\
+ & \lean{QPos\_sharp\_at\_two}, \lean{QPos\_sharp\_at\_three} (\texttt{Witness.lean}) \\
+Proposition~\ref{prop:types} & \lean{F2\_type}, \lean{F3\_type} (\texttt{Witness.lean}) \\
+Upper bound \cite[Theorem~3.3]{fhk} & \lean{upper\_bound\_general}, \lean{upper\_bound} \\
+ & (\texttt{Upper.lean}) \\
+Theorem~\ref{thm:main} (exact value) & \lean{min\_size\_eq} (\texttt{Exact.lean}) \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between results and Lean declarations in
+\texttt{SubcubeFour.lean} (and, where indicated, \texttt{Witness.lean}, \texttt{Upper.lean}, \texttt{Exact.lean}).}
+\label{tab:lean}
+\end{table}
+
+\paragraph{Differences between the text and the Lean proof.}
+(1) The proof of Lemma~\ref{lem:regular} in the text follows the Lean proof; it
+differs from the proof of \cite[Lemma~2.16]{fhk}. (2) The Lean proof does not permute coordinates inside the
+case analysis by appeal to symmetry; it applies explicit permutations
+$F\mapsto\{s\circ\sigma: s\in F\}$ and proves that they preserve all relevant
+quantities. (3) The numerical lemmas are proved in Lean by \lean{nlinarith}
+with hints that encode the inequalities used in the text. (4) In Lemma~K the
+text says ``the case $j_b=2$ is the case $j_b=1$ with rows and columns
+exchanged''; the Lean proof writes out both cases. We are not aware of other
+differences.
+
+\paragraph{Extremal examples.}
+A separate file \texttt{Witness.lean} (see the table above) also begins with \texttt{Q.lean} verbatim
+and proves:
+
+\begin{theorem}\label{thm:witness}
+The following are tight irreducible subcube partitions of $[2]^4$ and $[3]^4$
+of sizes $7=3\cdot2\cdot1+1$ and $19=3\cdot3\cdot2+1$:
+\begin{gather*}
+0\st00,\ 00\st1,\ \st010,\ 0101,\ \st11\st,\ 1\st0\st,\ 1011;\\
+0000,\ 0\st\st1,\ \st010,\ 0020,\ \st1\st0,\ 1000,\ 1020,\ 200\st,\ 2011,\
+202\st,\ 21\st1,\\ 0\st\st2,\ 2012,\ 21\st2,\ 02\st0,\ 1\st\st1,\ 12\st0,\
+1\st\st2,\ 22\st\st .
+\end{gather*}
+Hence the bound of Theorem~\ref{thm:main} is attained for $q=2$ and $q=3$
+(which also follows from \cite[Theorem~3.3]{fhk}; formalized for all $q$ in
+\lean{SubcubeFour.Upper.upper\_bound}).
+\leantag{SubcubeFour.Witness.witness\_two, SubcubeFour.Witness.witness\_three,
+QPos\_sharp\_at\_two, QPos\_sharp\_at\_three}
+\end{theorem}
+
+\begingroup\footnotesize
+\begin{verbatim}
+theorem QPos_sharp_at_two : ∃ F : Finset (Subcube.Cube 2 4),
+    IsPartition F ∧ ¬ Reducible F ∧ Tight F ∧ F.card = 3 * 2 * (2 - 1) + 1
+theorem QPos_sharp_at_three : ∃ F : Finset (Subcube.Cube 3 4),
+    IsPartition F ∧ ¬ Reducible F ∧ Tight F ∧ F.card = 3 * 3 * (3 - 1) + 1
+\end{verbatim}
+\endgroup
+The proof reduces irreducibility to a decidable condition (if $\G$ witnesses
+reducibility with union $c$, then $\G$ is exactly the set of parts contained in
+$c$, so it suffices to range over all words $c$) and checks it, together with
+the partition and tightness properties, by the tactics \lean{decide} and
+\lean{decide +kernel}; \lean{native\_decide} is not used. \lean{\#print axioms}
+reports \lean{[propext, Classical.choice, Quot.sound]} for both theorems
+and for the two theorems of Proposition~\ref{prop:types} below.
+
+\begin{proposition}\label{prop:types}
+The example for $q=2$ in Theorem~\ref{thm:witness} is of star type (both
+planes $\st11\st$, $1\st0\st$ fix coordinate $2$) and has $a_0=a_2=2$. The
+example for $q=3$ is of triangle type (coordinate $2$ is free in all planes,
+and every coordinate is free in some plane) and has $a_0=a_2=6$. In both,
+\eqref{eq:target} holds with equality.
+\leantag{SubcubeFour.Witness.F2\_type, SubcubeFour.Witness.F3\_type}
+\end{proposition}
+In \texttt{Witness.lean} the dimension of a word $s$ is written out as
+\lean{(Finset.univ.filter (fun i => s i = none)).card}, which is by definition
+the quantity \lean{nstar s} of \texttt{SubcubeFour.lean}; the two files are
+independent. Equality in \eqref{eq:target} must hold whenever
+$|\F|=3q(q-1)+1$, by Lemma~\ref{lem:reduce}.
+
+\paragraph{Other formally verified statements.}
+\begingroup\footnotesize
+\begin{verbatim}
+theorem card_lower (q : ℕ) (hq : 2 ≤ q) (F : Finset (Cube q 4)) (hP : IsPartition F)
+    (hR : ¬ Reducible F) (hT : Tight F) : 2 * q ^ 2 - 2 * q + 1 ≤ F.card
+theorem card_lower2 (q : ℕ) (hq : 2 ≤ q) (F : Finset (Cube q 4)) (hP : IsPartition F)
+    (hR : ¬ Reducible F) (hT : Tight F) : 2 * q ^ 2 - q ≤ F.card
+theorem QPos_iff : QPos ↔ ∀ q : ℕ, 2 ≤ q → ∀ F : Finset (Cube q 4), IsPartition F →
+    ¬ Reducible F → Tight F → q * cnt F 2 ≤ cnt F 0 + q * (q - 1) ^ 2
+theorem SubcubeFour.Extra.nstar_add_two_le {F : Finset (Cube q n)} (hq : 2 ≤ q)
+    (hn : 2 ≤ n) (hP : IsPartition F) (hR : ¬ Reducible F) (hT : Tight F)
+    {s : Cube q n} (hs : s ∈ F) : nstar s + 2 ≤ n
+theorem SubcubeFour.Extra.star_or_triangle_strong (hq : 0 < q)
+    {F : Finset (Cube q 4)} (hP : IsPartition F) :
+    (∃ c, ∀ s ∈ F, TwoFix s → s c ≠ none) ∨
+    (∃ i j k m : Fin 4, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ m ≠ i ∧ m ≠ j ∧ m ≠ k ∧
+      (∀ s ∈ F, TwoFix s → s m = none ∧
+        ((s i ≠ none ∧ s j ≠ none ∧ s k = none) ∨
+         (s i ≠ none ∧ s k ≠ none ∧ s j = none) ∨
+         (s j ≠ none ∧ s k ≠ none ∧ s i = none))) ∧
+      (∃ s ∈ F, TwoFix s ∧ s i ≠ none ∧ s j ≠ none) ∧
+      (∃ s ∈ F, TwoFix s ∧ s i ≠ none ∧ s k ≠ none) ∧
+      (∃ s ∈ F, TwoFix s ∧ s j ≠ none ∧ s k ≠ none))
+\end{verbatim}
+\endgroup
+Here \lean{cnt F d} is the number of parts with exactly $d$ stars,
+\lean{nstar s} is the number of stars of $s$ (its dimension), and
+\lean{TwoFix s} says that $s$ fixes exactly two coordinates; for $n=4$ these
+are exactly the planes \leantag{SubcubeFour.Main.nstar\_of\_twofix,
+SubcubeFour.Bound.twofix\_of\_nstar}.
+
+%=========================================================================
+\section{Related work}\label{sec:related}
+
+\paragraph{Filmus et al.\ \cite{fhk,fhkejc}.} The conjecture, the upper-bound
+construction, the case $n=3$, the computer verification for $n=4$, $q\le6$ and
+$n=5$, $q=3$, and the lower bound $(q-1)n+1$ for tight partitions are from
+\cite{fhk} (v4; the journal version \cite{fhkejc} contains the same
+computational statement, in Section~3.2).
+Our Lemma~\ref{lem:regular} is the $q$-ary form of \cite[Lemma~2.16]{fhk}, which
+\cite{fhk} attributes to Kullmann and Zhao (reference [KZ16] of \cite{fhk}); our
+Lemma~\ref{lem:rect} generalizes an argument in the proof of
+\cite[Lemma~3.6]{fhk}, and our use of projections $A_i,B_i$ in the triangle
+case resembles the sets $A(\cdot?\st)$ etc.\ used there. For $n=3$, \cite{fhk}
+obtains a complete structural description (every tight irreducible partition
+is an expansion of a binary one) and deduces the bound from the expansion
+bound \cite[Theorem~3.4]{fhk}; for $n=4$ this route is not available, since
+\cite{fhk} exhibits a tight irreducible partition of $[3]^4$ that is not an
+expansion. Our proof does not go through a classification.
+
+\paragraph{The binary case and expansions.} For $q=2$, Conjecture~4 is
+Conjecture~1 of \cite{fhk} (minimum size $2n-1$). In December 2026 it was
+proved for all $n\ge3$ in a note communicated by Filmus
+\cite{filmus2026note}, by a linear-algebraic argument, and independently by
+Niu \cite{niu2026}, with a Lean~4 formalization. Niu's development is the
+closest prior work to ours: besides the binary case it proves, in Lean, that
+among $q$-ary partitions obtained by expansion \cite[Proposition~3.2]{fhk} of
+binary tight irreducible partitions the minimum size is $(n-1)q(q-1)+1$ for all
+$n\ge3$, $q\ge2$. It explicitly leaves the general $q$-ary case open: ``The
+minimum over all q-ary tight irreducible partitions for q > 2 is the separate
+question posed in [2, Conjecture 4].'' \cite[\S6.1]{niu2026}
+Our result covers all $q$-ary tight irreducible partitions, but only for $n=4$;
+Niu's expansion result covers all $n$, but only expansions. For $n=4$,
+$q=2$ our theorem gives the value $7$, which was known
+\cite{peitlszeider,filmus2026note,niu2026}. A companion manuscript of Filmus
+\cite{filmus2026hexagon} concerns the binary case only.
+
+\paragraph{Other work.} Work on enumerating subcube partitions, on the maximum
+size of irreducible partitions, on binary formalizations in Lean, and on the
+affine analogue of subcube partitions did not, as far as we found, address the
+$q$-ary minimum size for $n\ge4$. We found no other work that proves
+Conjecture~4 for $n=4$ and $q\ge7$, nor the intermediate bounds of
+Section~\ref{sec:weaker}.
+
+\paragraph{Literature search and its limits.} We searched arXiv through the
+alphaXiv full-text search and by reading the relevant papers, general web
+search, GitHub code and repository search (e.g.\ for ``irreducible subcube
+partition'', ``tight irreducible'', ``SubcubePartition'', ``2212.14685'' and
+Lean renderings of $3q(q-1)+1$), the Hexagon preprint server, the
+\texttt{formal-conjectures} repository, MathOverflow and Math StackExchange,
+and searched X/Twitter via web search (no results). arxiv.org, Semantic Scholar
+and OpenAlex were not reachable from our environment, so works citing
+\cite{fhk} were not listed systematically; we compensated by searching for the
+arXiv identifier of \cite{fhk} on the above services. Google Scholar was not
+used.
+
+%=========================================================================
+\section{Open questions}\label{sec:open}
+
+The main open problem is Conjecture~4 for $n\ge5$, where \cite{fhk} reports a
+computer verification only for $n=5$, $q=3$. Some parts of the present proof
+carry over to general $n$: the volume identity, Lemmas~\ref{lem:update}
+to~\ref{lem:regular}, Corollary~\ref{cor:free}, and the absence of parts of
+dimension $\ge n-1$ (all of these are stated and checked in Lean for general
+$n$). Others are specific to $n=4$: there all parts have
+dimension at most $2$, so the target reduces to one inequality between $a_0$
+and $a_2$ (Lemma~\ref{lem:reduce}), and the fixed sets of the
+two-dimensional parts are $2$-subsets of a $4$-set, which gives the dichotomy
+of Lemma~\ref{lem:startri}. For $n\ge5$ parts of several intermediate
+dimensions occur, and the volume identity alone involves more unknowns. We do
+not know how to extend the argument.
+
+\begin{question}
+Does Conjecture~4 hold for $n=5$ and all $q\ge2$?
+\end{question}
+
+\begin{question}
+Which tight irreducible subcube partitions of $[q]^4$ have exactly $3q(q-1)+1$
+parts? Both the star case and the triangle case occur
+(Theorem~\ref{thm:witness}); inspecting where the inequalities above are tight
+may help.
+\end{question}
+
+\section*{Use of AI}
+The proofs in this paper were found and formalized with substantial assistance
+from AI systems (Anthropic's Claude and OpenAI's Codex). The AI systems also
+searched the literature and drafted the text of the paper. All proofs were
+checked in Lean~4 with Mathlib; the Lean check covers the formal statements,
+not the prose or the identification of the formal statement with
+Conjecture~4 of \cite{fhk}, which is argued in Section~\ref{sec:formal}. The
+author takes responsibility for the content.
+
+\section*{Code availability}
+The Lean files \texttt{Q.lean}, \texttt{SubcubeFour.lean}, \texttt{Witness.lean},
+\texttt{Upper.lean} and \texttt{Exact.lean} (folder \texttt{lean/src}) and the
+instructions \texttt{REPRODUCE.md} (folder \texttt{lean}) are available at
+\url{https://github.com/avaava791/pnp-results/tree/main/results/subcube-partitions-dim4}.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

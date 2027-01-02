@@ -1,0 +1,120 @@
+% Bibliography for the draft "The minimum size of tight irreducible subcube
+% partitions of {0,...,q-1}^4".
+%
+% Verification status (checked against the primary source on 2027-01-01):
+%   fhk              -- arXiv v4 PDF read (title, authors, date stamp
+%                       "8 Sep 2026", Definitions 2.2, 2.3, 3.1, Lemma 2.16,
+%                       Theorems 3.3, 3.4, Lemma 3.6, Corollary 3.7,
+%                       Conjecture 4, computer verification sentence,
+%                       Sec. 3.2.3, reference [PS23]).
+%   fhkejc           -- journal PDF read (combinatorics.org, v30i3p29):
+%                       30(3) (2023), #P3.29, doi 10.37236/11862, published
+%                       Sep 8, 2023; the q-ary conjecture is Conjecture 66 and
+%                       the computer verification sentence is the same.
+%                       arXiv v1 PDF read: there it is Conjecture 7.
+%   filmus2026note   -- arXiv v1 PDF read: title; author line "Communicated by
+%                       Yuval Filmus"; date 25 Dec 2026; AI statement
+%                       ("The results were obtained using ChatGPT 6-6.3").
+%                       Cited with the author line as printed in the PDF.
+%   filmus2026hexagon -- hexagonmath.org/2612.07788v1 page read: title, author
+%                       Yuval Filmus, v1, 25 December 2026, binary case only.
+%                       (Also cited as [Fil26] in arXiv:2612.42118.)
+%   niu2026          -- GitHub repository README and paper PDF read: author
+%                       Masiyuan Niu, title, December 2026, release v1.0.0,
+%                       quotation in Sec. 6.1 verified verbatim.
+%   peitlszeider     -- data from the reference list of arXiv:2212.14685v4
+%                       ([PS23]); the journal itself was not opened.
+%   lean4            -- checked against the Springer DOI page / author PDF
+%                       (via web search): CADE 28, LNCS (LNAI) 12699,
+%                       pp. 625--635, 2021, doi 10.1007/978-3-030-79876-5_37.
+%   mathlib2020      -- checked via web search (arXiv 1910.09336, DOI record):
+%                       CPP 2020, pp. 367--381, doi 10.1145/3372885.3373824.
+
+@misc{fhk,
+  author       = {Yuval Filmus and Edward A. Hirsch and Sascha Kurz and
+                  Ferdinand Ihringer and Artur Riazanov and Alexander Smal and
+                  Marc Vinyals},
+  title        = {Irreducible Subcube Partitions},
+  howpublished = {arXiv:2212.14685v4 [math.CO]},
+  year         = {2026},
+  note         = {Version 4, 8 September 2026. The original version appeared
+                  in Electronic Journal of Combinatorics 30(3) (2023), P3.29}
+}
+
+@article{fhkejc,
+  author  = {Yuval Filmus and Edward A. Hirsch and Sascha Kurz and
+             Ferdinand Ihringer and Artur Riazanov and Alexander V. Smal and
+             Marc Vinyals},
+  title   = {Irreducible Subcube Partitions},
+  journal = {Electronic Journal of Combinatorics},
+  volume  = {30},
+  number  = {3},
+  pages   = {P3.29},
+  year    = {2023},
+  doi     = {10.37236/11862},
+  note    = {The $q$-ary conjecture is Conjecture~66 there}
+}
+
+% The PDF has no author name, only "Communicated by Yuval Filmus"; cited as printed.
+@misc{filmus2026note,
+  author       = {{Communicated by Yuval Filmus}},
+  title        = {Irreducible subcube partitions: minimum and maximum size},
+  howpublished = {arXiv:2612.42118v1 [math.CO]},
+  year         = {2026},
+  note         = {25 December 2026. The note states that the results were
+                  obtained using ChatGPT~6--6.3}
+}
+
+@misc{filmus2026hexagon,
+  author       = {Yuval Filmus},
+  title        = {More on the minimum and maximum size of irreducible subcube
+                  partitions},
+  howpublished = {Hexagon preprint 2612.07788v1},
+  year         = {2026},
+  note         = {25 December 2026}
+}
+
+@misc{niu2026,
+  author       = {Masiyuan Niu},
+  title        = {The minimum size of a tight irreducible subcube partition},
+  howpublished = {Paper and Lean~4 development, GitHub repository
+                  \texttt{My-Nlll/tight-irreducible-subcube-partitions},
+                  release v1.0.0},
+  year         = {2026},
+  note         = {December 2026}
+}
+
+% Checked 2027-01-02 against the TU Wien repository record (repositum 20.500.12708/190257),
+% which reproduces the journal's header: Discrete Applied Mathematics 337 (2023) 173-184.
+@article{peitlszeider,
+  author  = {Tom{\'a}{\v s} Peitl and Stefan Szeider},
+  title   = {Are hitting formulas hard for resolution?},
+  journal = {Discrete Applied Mathematics},
+  volume  = {337},
+  pages   = {173--184},
+  year    = {2023},
+  doi     = {10.1016/j.dam.2023.05.003}
+}
+
+@inproceedings{lean4,
+  author    = {Leonardo de Moura and Sebastian Ullrich},
+  title     = {The {Lean} 4 Theorem Prover and Programming Language},
+  booktitle = {Automated Deduction -- CADE 28},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {12699},
+  pages     = {625--635},
+  publisher = {Springer},
+  year      = {2021},
+  doi       = {10.1007/978-3-030-79876-5_37}
+}
+
+@inproceedings{mathlib2020,
+  author    = {{The mathlib Community}},
+  title     = {The {Lean} Mathematical Library},
+  booktitle = {Proceedings of the 9th ACM SIGPLAN International Conference on
+               Certified Programs and Proofs (CPP 2020)},
+  pages     = {367--381},
+  publisher = {ACM},
+  year      = {2020},
+  doi       = {10.1145/3372885.3373824}
+}
