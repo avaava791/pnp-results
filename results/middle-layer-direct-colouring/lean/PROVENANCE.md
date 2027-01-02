@@ -1,0 +1,20 @@
+# Provenance
+
+The Lean sources were written with OpenAI's Codex models (file names are the project's internal ones) and rebuilt independently with Lean 4.34.1 by Claude. `Dump.lean` and `Rand.lean` only print values of `paint` for the cross-checks. SHA-256 sums:
+
+```
+47893e9ccbef031f9c478285f2c02449f2a9ad67b783e1d8f5c87a7aa2e416fc  Balance15.lean
+07a4b54411b6afda486bcc97ea3fbd83c47e15f5208b0b2dfce8e29a0bbce195  Degrees16.lean
+cbcb4f2b7e42c68b140117d3998a00b1b78ac3acbd4eed43cdbbed8f6e3c456c  Direct15.lean
+5f364b87a891560238891613209584ae44c4f9f28686cd6fdd507b0ce9c606a0  Dump.lean
+30b9a8831c65f9d12fbb6e059d2d6d5d802891f27449f8d20bebbbf870dc2de8  Moment15.lean
+c93fe86d6ddc31a78f6acc80a2756e58799cb80f6bcd11d2a780648f1059cbca  Pairs15.lean
+b68a698f5dba7b4eb46684861d6caf8fc49207cf22a3f217329cdae72d64af27  Rand.lean
+ffad496a421f7d47fca48580f8a971b3989998c6f2f1ff34c43c3de1399f7489  Word15.lean
+24c3d8c07c7f45c2b68bcfe4957a518cf1958dd9e689cae595be0ea923a11ab0  cmp.py
+9173f93a200192707efd5768eba3fe75c2b9a86f1e9201669f3673ba1f6d0f8f  extremal.py
+5fe07fd45bee282c8d6bc0d78df0c6a3e992974bad7172cdb29dec3322270d69  gen_random.py
+8eefb368c0ac6b08627e132ee9935048f3641eebd53ce5e9c90af87b07b9f8ab  orbit.py
+fedecfe2a68fbced7ff99f074c966a347bb6af364dd6e2b2c9ee5812b845feeb  rule.py
+a8c38a6aa3889a9ca27f0045f93e8a2673f5175f8ae76ade707ba9bf9a6461cf  verify.sh
+```

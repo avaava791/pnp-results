@@ -1,0 +1,10 @@
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+'Color15.helps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.paints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.helper_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.paint_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.paint_M' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color15.joint_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color16.actual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Color16.paper' depends on axioms: [propext, Classical.choice, Quot.sound]
