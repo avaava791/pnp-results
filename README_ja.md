@@ -23,6 +23,7 @@ P対NP問題に向けた長期の研究（回路の下界、証明複雑性、P�
 | 11 | 2026-12-28 | 各層で二択の到達性と干渉グラフが道になる場合（v0.1.0） | 空間計算量 | 明示的な置換表での紙上証明。L 対 NL は未解決。未査読。 | [英語原稿](results/two-choices-per-layer/Path.pdf)・[概要](results/two-choices-per-layer/) |
 | 12 | 2026-12-29 | 対合の語の部分語到達性：非可換グラフによる L／NL 完全の二分（v0.1.0） | 空間計算量 | 紙上証明、総当たりの検算、局所補題を Lean 4 で検査。L 対 NL は未解決。新規性は未確定。未査読。 | [日本語概要](results/involution-subword-reachability/README_ja.md)・[英語原稿](results/involution-subword-reachability/manuscript.md) |
 | 13 | 2026-12-30 | 部分語到達性の Z₂ の持ち上げ：自然な作用のランプライター群は L（v0.1.0） | 空間計算量 | 帰着の正しさを Lean 4（Mathlib）で検査（標準の公理だけ）。L に入ることは紙上（Reingold、Kane、合成）。系2・3 は成果12 に条件づき。新規性は未確定。未査読。 | [日本語概要](results/z2-lift-subword-reachability/README_ja.md)・[英語原稿](results/z2-lift-subword-reachability/manuscript.md) |
+| 14 | 2027-01-02 | 単調回路で「詰め込み＝被覆」を壊すには分岐点がいくつ要るか：ν と分岐点の数を固定した τ の最大値の広い範囲での厳密値と、深さ2の式（v0.1.0） | 単調回路 | 全パラメータの下界と、r ≤ 7、r = 9、k ≤ 3、k と r がともに奇数での厳密値を Lean 4（Mathlib）で検査（標準の公理だけ）。一般の予想は未解決。1970年代の分岐数の文献は本文未確認。未査読。 | [日本語概要](results/fanout-packing-gap/README_ja.md)・[英語原稿](results/fanout-packing-gap/paper/main.pdf) |
 
 新しい成果は `results/<名前>/` のフォルダとして足す（雛形は [`results/_template/`](results/_template/)）。
 

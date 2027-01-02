@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the version of the note you read."
+title: "How many fan-out points does it take to break packing equals covering in monotone circuits?"
+authors:
+  - name: "avaava791"
+version: "0.1.0"
+date-released: "2027-01-02"
+url: "https://github.com/avaava791/pnp-results/tree/main/results/fanout-packing-gap"
+repository-code: "https://github.com/avaava791/pnp-results"
+keywords:
+  - monotone circuits
+  - fan-out
+  - packing and covering
+  - transversal number
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "How many fan-out points does it take to break packing equals covering in monotone circuits?"
+  authors:
+    - name: "avaava791"
+  year: 2027
+  version: "0.1.0"
+  url: "https://github.com/avaava791/pnp-results/tree/main/results/fanout-packing-gap"

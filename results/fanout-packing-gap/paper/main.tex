@@ -1,0 +1,617 @@
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\cB}{B}
+\newcommand{\MDNF}{M_{\mathrm{DNF}}}
+\newcommand{\leanname}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+\newcommand{\repourl}{https://github.com/avaava791/pnp-results/tree/main/results/fanout-packing-gap}
+
+\begin{document}
+
+\title[Fan-out and the packing--covering gap]{How many fan-out points does it take to break packing equals covering in monotone circuits?}
+
+\author{avaava791}
+
+\date{2 January 2027 (version 0.1.0)}
+
+\begin{abstract}
+For a single-output monotone AND/OR circuit, let $\nu$ be the maximum number of
+pairwise disjoint sets of inputs each of which forces the output to $1$, and let
+$\tau$ be the minimum number of inputs whose deletion forces the output to $0$.
+These are the matching and transversal numbers of the clutter of minimal true
+sets. For read-once (fan-out-free) circuits $\tau=\nu$, a special case of
+Menger's theorem for series--parallel networks. We ask how large $\tau$ can be
+when $\nu=r$ and the circuit has exactly $k$ vertices of out-degree at least two
+(inputs included), and denote the maximum by $M(k,r)$. We give an explicit
+candidate $\cB(k,r)$, prove $\cB(k,r)\le M(k,r)\le \cB(k,r)+\floor{(r+1)/4}$ for
+all $k\ge 0$, $r\ge 1$, and prove $M(k,r)=\cB(k,r)$ whenever $r\le 7$, $r=9$,
+$k\le 3$, or $k$ and $r$ are both odd, together with a further explicit
+numerical region. We also give a finite (non-closed) formula for $M(k,r)$ and
+the exact maximum $r+\max_{0\le t\le\min(k,r)}(k-t-\floor{k/(t+1)})$ for
+depth-two circuits (monotone DNF). All theorems stated as proven are formalized
+in Lean~4 with Mathlib, without \texttt{sorry} and using only the standard
+axioms. We conjecture $M=\cB$ everywhere; the smallest open cases have $r=8$,
+$k\ge 4$. The results were found and formalized with substantial assistance from
+AI systems; see the disclosure in Section~\ref{sec:ai}.
+\end{abstract}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+
+Let $F$ be a monotone Boolean function given by a circuit of AND and OR gates.
+A \emph{witness} is a set of inputs whose being $1$ (with all other inputs $0$)
+makes the output $1$. Two numbers attached to $F$ are natural:
+\begin{itemize}
+\item $\nu(F)$, the maximum number of pairwise disjoint witnesses;
+\item $\tau(F)$, the minimum number of inputs that must be set to $0$, starting
+from the all-ones input, to make the output $0$.
+\end{itemize}
+If $\mathcal{C}$ is the clutter of minimal witnesses (the minimal true sets, or
+minimal path sets in reliability language), then $\nu$ and $\tau$ are the
+matching number and the transversal (covering) number of $\mathcal{C}$, and
+always $\nu\le\tau$. For monotone $F$ one also has $\nu=\mathrm{bs}(F,0^n)$ and
+$\tau=C(F,0^n)$, the block sensitivity and certificate complexity at the
+all-zero input \cite[Defs.~2 and~4]{BJKM24}. In database theory the same
+$\tau$ appears as the \emph{resilience} of a Boolean query \cite{FGIM15}.
+
+When the circuit is a formula in which every input is read once, $\tau=\nu$.
+Indeed, replacing inputs by edges, AND by series and OR by parallel composition
+turns the circuit into a two-terminal series--parallel network whose minimal
+witnesses are the edge sets of source--sink paths; both $\nu$ and $\tau$ obey
+the recursions $\min$ (series/AND) and $+$ (parallel/OR), which is the
+series--parallel case of Menger's theorem. Once vertices are shared this breaks:
+the majority function $\mathrm{MAJ}_3=ab\vee c(a\vee b)$ has two shared inputs,
+$\nu=1$ and $\tau=2$.
+
+This note quantifies how sharing breaks packing equals covering. Fan-out is
+measured by the number $k$ of vertices (inputs and gates) of out-degree at least
+two in the given circuit, and we study
+\[
+M(k,r)=\max\{\tau(G): G \text{ a circuit with } k \text{ fan-out vertices and } \nu(G)=r\}.
+\]
+A priori it is not even clear that $M(k,r)$ is finite; a short argument
+(Section~\ref{sec:upper}) gives $\tau\le r+\floor{k\floor{(r+1)^2/4}/(r+1)}$.
+Our main contribution is an explicit candidate value $\cB(k,r)$ that is a
+lower bound for all parameters, is within $\floor{(r+1)/4}$ of the truth, and
+is exact on a large region, together with machine-checked proofs of all of
+these statements.
+
+\subsection*{Status of the claims}
+Every statement labelled ``Theorem'' below, except where explicitly marked
+otherwise, has a Lean~4 proof; Section~\ref{sec:lean} lists the Lean names.
+Lemma~\ref{lem:pad} is used only through its two consequences, of which the
+second is formalized and the first follows from formalized statements
+(Section~\ref{sec:lean}); Proposition~\ref{prop:k01} is a special case of
+Theorem~\ref{thm:exact}. Lemma~\ref{lem:order} and the arguments of
+Sections~\ref{sec:lower}--\ref{sec:upper} are informal summaries.
+Proof sketches in the text are intended to convey the ideas and are not
+complete. Statements marked \emph{(not formalized)} rest on hand arguments and
+finite computations reported in the project repository which we have not
+independently reviewed.
+
+% ---------------------------------------------------------------------------
+\section{Model and notation}\label{sec:model}
+
+\begin{definition}\label{def:circuit}
+A \emph{circuit} is a finite directed acyclic graph $G$ with a distinguished
+output vertex $o$ such that
+\begin{enumerate}[label=(\roman*)]
+\item vertices with no in-neighbours are \emph{inputs}, and distinct inputs are
+independent variables;
+\item every other vertex is an AND or an OR gate with a non-empty set of
+in-neighbours (unary gates are allowed; there are no multiple edges);
+\item every vertex has a directed path to $o$.
+\end{enumerate}
+The \emph{fan-out number} $k(G)$ is the number of vertices of $G$, inputs
+included, with at least two distinct out-neighbours. A set $S$ of inputs is a
+\emph{witness} if $G$ outputs $1$ when exactly the inputs in $S$ are $1$.
+$\nu(G)$ is the maximum number of pairwise disjoint witnesses, and $\tau(G)$
+is the minimum $|D|$ such that $G$ outputs $0$ when exactly the inputs outside
+$D$ are $1$. For $k\ge0$, $r\ge1$ let
+\[
+M(k,r)=\max\{\tau(G): k(G)=k,\ \nu(G)=r\}.
+\]
+\end{definition}
+
+Note that $k$ is a property of the given representation, not of the function:
+it counts fan-out \emph{points}, not the number of extra branches, not the
+maximum out-degree, and not the number of times a variable is read.
+
+\begin{lemma}[padding]\label{lem:pad}
+Let $G$ be a circuit with $\nu(G)\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item Adding a fresh input as a new child of an OR output (creating a new OR
+output $o'=o\vee x$ if necessary) increases $\nu$ and $\tau$ by exactly one and
+does not change $k$.
+\item Replacing the output $o$ by $o'=u_1\vee u_2$ with unary gates
+$u_1=u_2=o$ computes the same function and increases $k$ by exactly one.
+\end{enumerate}
+Consequently $M(k,r)\le M(k+1,r)$ and $M(k,r)+1\le M(k,r+1)$.
+\end{lemma}
+
+\begin{proposition}[no fan-out]\label{prop:k01}
+If $k(G)\le1$ then $\tau(G)=\nu(G)$; hence $M(0,r)=M(1,r)=r$.
+\end{proposition}
+
+For $k=0$ this is the series--parallel argument of Section~\ref{sec:intro};
+both cases are also contained in Theorem~\ref{thm:exact}(ii), since
+$\cB(0,r)=\cB(1,r)=r$.
+
+\paragraph{The candidate.} Throughout, $p=r+1$ and $H=\floor{p^2/4}$. Define
+\[
+\cB(k,r)=
+\begin{cases}
+r, & k=0,\\[2pt]
+r+\floor{\dfrac{k^2p}{4(k+1)}+\dfrac12}, & k\ge2 \text{ even and } k\le r,\\[10pt]
+r+\ceil{\dfrac{(k-1)H}{p}}, & \text{otherwise.}
+\end{cases}
+\]
+For instance $\cB(k,1)=\floor{k/2}+1$ for $k\ge1$, $\cB(2,r)=r+\ceil{r/3}$,
+$\cB(3,r)=r+\ceil{(r+1)/2}$, $\cB(k,2)=2+\floor{2k/3}$, and for $k,r$ both odd
+$\cB(k,r)=r+(k-1)(r+1)/4$. Table~\ref{tab:B} lists small values.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{r|rrrrrrrrrrrr}
+\toprule
+$k\backslash r$ & 1&2&3&4&5&6&7&8&9&10&11&12\\
+\midrule
+0 & 1&2&3&4&5&6&7&8&9&10&11&12\\
+1 & 1&2&3&4&5&6&7&8&9&10&11&12\\
+2 & 2&3&4&6&7&8&10&11&12&14&15&16\\
+3 & 2&4&5&7&8&10&11&13&14&16&17&19\\
+4 & 3&4&6&8&10&12&13&15&17&19&21&22\\
+5 & 3&5&7&9&11&13&15&17&19&21&23&25\\
+6 & 4&6&8&10&13&15&17&20&22&24&26&29\\
+7 & 4&6&9&12&14&17&19&22&24&27&29&32\\
+8 & 5&7&10&13&16&18&21&24&27&30&32&35\\
+\bottomrule
+\end{tabular}
+\caption{Values of $\cB(k,r)$. By Theorem~\ref{thm:exact} these equal $M(k,r)$
+for all columns except $r=8,10,11,12$; in those columns equality is proven for
+$k\le3$, and for $r=11$ also for odd $k$ and for $k=4$.}
+\label{tab:B}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Main results}\label{sec:results}
+
+\begin{theorem}[lower bound]\label{thm:lower}
+For all $k\ge0$ and $r\ge1$, $\cB(k,r)\le M(k,r)$.
+\end{theorem}
+
+\begin{theorem}[upper bounds]\label{thm:upper}
+For all $k\ge0$ and $r\ge1$, with $p=r+1$ and $H=\floor{p^2/4}$:
+\begin{enumerate}[label=(\alph*)]
+\item $M(k,r)\le r+\floor{kH/p}$;
+\item if $k\ge1$, $p<H$ and $p$ divides $kH$, then $M(k,r)\le r-1+kH/p$;
+\item $M(2m+1,r)\le r+m\ceil{(r+1)/2}$ and, for $m\ge1$,
+$M(2m,r)\le r+\ceil{r/3}+(m-1)\ceil{(r+1)/2}$;
+\item $M(k,r)\le \cB(k,r)+\floor{p/4}$.
+\end{enumerate}
+\end{theorem}
+
+Write $\mathrm{cap}(k,r)$ for the minimum of the bound (b), or (a) when the
+hypotheses of (b) fail, and the bound (c) (with $\mathrm{cap}(0,r)=r$).
+
+\begin{theorem}[exact values]\label{thm:exact}
+$M(k,r)=\cB(k,r)$ for all $k\ge0$, $r\ge1$ satisfying at least one of:
+\begin{enumerate}[label=(\roman*)]
+\item $r\le7$ or $r=9$;
+\item $k\le3$;
+\item $k$ and $r$ are both odd;
+\item $r$ is odd and $(2\floor{2q/3}-q)(k+1)\le q$, where $q=\floor{r/2}$;
+\item $\mathrm{cap}(k,r)\le\cB(k,r)$.
+\end{enumerate}
+In particular $M(k,2)=2+\floor{2k/3}$, $M(k,4)=4+\ceil{6(k-1)/5}$ for
+$k\ge1$, $M(2,r)=r+\ceil{r/3}$, $M(3,r)=r+\ceil{(r+1)/2}$, and
+$M(2m+1,2q+1)=2q+1+m(q+1)$.
+\end{theorem}
+
+In (iv) the subtraction is truncated at $0$; (iv) holds for every $k$ when
+$r\in\{1,3,5,9\}$, and for instance for $k\le4$ when $r=11$. It covers, for
+example, $(k,r)=(4,11),(4,15),(6,15),(4,21)$. In our computations for
+$0\le k\le200$, $1\le r\le200$, criterion (v) added no pair beyond (i)--(iv).
+
+\begin{corollary}\label{cor:ratio}
+$\sup\{\tau(G)/\nu(G): k(G)=k\}=\floor{k/2}+1$, attained with $\nu=1$; and for
+each fixed $r$, $M(k,r)/k\to H/p$ as $k\to\infty$.
+\end{corollary}
+
+\begin{proof}
+For $r=1$, Theorem~\ref{thm:exact} gives $M(k,1)=\floor{k/2}+1$ ($k\ge1$). For
+$r\ge2$, $H/p\le r/3$ and $k/3\le\floor{k/2}$ for $k\ge2$, so
+Theorem~\ref{thm:upper}(a) gives $\tau\le(\floor{k/2}+1)r$; $k\le1$ is
+Proposition~\ref{prop:k01}. The limit follows from Theorems~\ref{thm:lower}
+and~\ref{thm:upper}(a), since $\cB(k,r)=kH/p+O_r(1)$.
+\end{proof}
+
+(The corollary is derived by hand from the formal statements; the derivation is
+not itself formalized.)
+
+\begin{theorem}[finite formula and correction term]\label{thm:finite}
+There is an explicit function $T_{k,r}:\mathbb{N}\to\{0,1\}$, defined by a
+finite enumeration of ``local states'' that does not refer to circuits of
+unbounded size, such that for all $k\ge0$, $r\ge1$,
+\[
+M(k,r)=\cB(k,r)+\sum_{j=1}^{\floor{(r+1)/4}} T_{k,r}\bigl(\cB(k,r)+j\bigr),
+\]
+and $M(k,r)=\cB(k,r)$ if and only if $T_{k,r}(\cB(k,r)+1)=0$. Moreover, for
+every $k,r$ the extremal circuits (those with $\nu=r$ and $\tau=M(k,r)$) are
+exactly the circuits whose local trees, in the sense of
+Section~\ref{sec:upper}, belong to one of finitely many explicitly generated
+product families.
+\end{theorem}
+
+The state spaces involved are very large, so Theorem~\ref{thm:finite} is a
+characterization rather than a practical algorithm; it is not used to evaluate
+$M$ beyond the region of Theorem~\ref{thm:exact}. In the formalization
+$T_{k,r}(b)=1$ if and only if $b\le M(k,r)$ (\leanname{Families.term\_iff}), so the
+displayed identity is a reformulation of Theorems~\ref{thm:lower}
+and~\ref{thm:upper}(d); the content
+of Theorem~\ref{thm:finite} is that $T_{k,r}$, and hence $M(k,r)$, is determined by
+a finite set of local states. ``Explicit'' means explicitly defined: the Lean
+definitions are noncomputable (classical), and no executable algorithm is
+extracted.
+
+\begin{theorem}[a first counterexample is constrained]\label{thm:minimal}
+For all $k,r$, $\cB(k,r)+1\le\cB(k,r+1)$. If, for a fixed $k$, $r$ is the least
+value with $M(k,r)\ne\cB(k,r)$, then $k\ge4$, $r=8$ or $r\ge10$, at least one
+of $k,r$ is even, and $M(k,r)\ge M(k,r-1)+2$.
+\end{theorem}
+
+\begin{remark}[claims not formalized]\label{rem:unformalized}
+Project reports further claim, by hand proofs combined with finite computer
+checks, that $M(k,17)=\cB(k,17)$ for all $k$, and that
+$M(4,r)=\cB(4,r)$ for $4\le r\le63$ (the latter via an exhaustive check of
+$21{,}065{,}470$ price conditions of a sufficient certificate, not an enumeration
+of circuits). These claims are not formalized and we have not reviewed them.
+\end{remark}
+
+% ---------------------------------------------------------------------------
+\section{Lower-bound constructions}\label{sec:lower}
+
+All constructions are thresholds over \emph{groups}: a group is an OR of
+fresh private inputs, and its OR gate is the only shared vertex it contributes.
+A threshold ``at least $j$ groups are true'' is realized as the OR, over all
+$j$-subsets of groups, of an AND gate reading the chosen group roots; distinct
+threshold terms use distinct AND gates, so only group roots fan out.
+
+\begin{example}[$\nu=1$]
+Take $n=k+1$ singleton groups and let the output be ``a strict majority of the
+$n$ groups'', where the last group is read by a single term only. Only the
+first $k$ groups fan out, $\nu=1$ and $\tau=\ceil{n/2}=\floor{k/2}+1$.
+\end{example}
+
+\paragraph{The resource construction for odd $k$.}
+Fix integers $1\le d$, $d+2\le k$, $h\ge1$, $0\le c\le h$. Take $k$ groups of $h$
+inputs each, a set $X$ of $h$ extra inputs and a set $Y$ of $c$ extra inputs,
+and let the output be the OR of
+\[
+[\ge d+2 \text{ groups}],\qquad [\ge d+1 \text{ groups}]\wedge\bigvee X,\qquad
+[\ge d \text{ groups}]\wedge\bigvee Y .
+\]
+To falsify the output one must leave at most $d-1$ groups alive, or at most $d$
+groups alive and delete $Y$, or at most $d+1$ alive and delete $X\cup Y$;
+since deleting a group costs $h$ and $c\le h$, $\tau\ge(k-d)h+c$. A witness
+that uses $d+2-e$ groups ($e\in\{0,1,2\}$) must use an input of $X$ if $e=1$
+and of $Y$ if $e=2$; hence $p$ disjoint witnesses need at least
+$p(d+2)-h-2c$ group inputs, of which only $kh$ exist. If
+$kh+h+2c<p(d+2)$ then $\nu\le r$, and Lemma~\ref{lem:pad}(a) brings $\nu$ up to
+exactly $r$ without decreasing $\tau$. For $k=2m+1$,
+$r=2q+1$ the choice $d=m$, $h=q+1$, $c=q$ gives $\tau\ge r+m(q+1)=\cB(k,r)$,
+matching Theorem~\ref{thm:upper}(c).
+
+\paragraph{Other parities.} The even-$k$ and even-$r$ branches of $\cB$ use the
+same template with unequal group capacities: for $k=2m\ge4$ and $r\ge k$ one
+divides $(m+1)r+m$ by $2m+1$ and distributes quotient and remainder over the
+groups and the extra inputs; for even $r=2q$ one uses group capacity $q+1$ and
+$d=\floor{(k(q+1)-q)/(2q+1)}$. The case analysis, including the rounding at the
+boundary of the branches, is carried out in the formal proof of
+Theorem~\ref{thm:lower}; Lemma~\ref{lem:pad}(b) is used to reach exactly $k$
+fan-out vertices.
+
+% ---------------------------------------------------------------------------
+\section{The upper-bound method}\label{sec:upper}
+
+\paragraph{Local trees.} Cut $G$ at its shared vertices. Each shared vertex and
+the output become roots of trees whose leaves are either \emph{private} inputs
+(read by no other tree) or \emph{switches} reading the value of an earlier
+root. Fix a truth value (a \emph{designation}) for every earlier root. The
+\emph{local cost} of a tree is the minimum number of private leaves whose
+deletion falsifies it: a private leaf costs $1$, a switch costs $0$ if
+designated false and $\infty$ if designated true, AND takes the minimum and OR
+the sum over children.
+
+\begin{lemma}[ordering lemma]\label{lem:order}
+Let rows $1,\dots,s$ carry designations, and suppose the local cost of a tree in
+row $j$ is at least $j$ for every $j$. Then the tree can be made true in all $s$
+rows simultaneously using pairwise disjoint sets of private leaves.
+\end{lemma}
+
+The proof is a short induction on the tree: at an AND gate impose the same order
+on every child; at an OR gate assign rows to children greedily, which is
+possible because a child whose cost in the current row does not exceed the
+number of rows it already received contributes too little to the sum.
+
+\paragraph{The pricing process.} To bound $\tau$, try to build $p=r+1$ disjoint
+witnesses. Each row $i$ maintains a set $S_i$ of private leaves making its true
+designations hold (the $S_i$ pairwise disjoint) and a deletion set $D_i$
+certifying its false designations. Process shared vertices in topological order.
+Before each step sort rows by $d_i=|D_i|$ in decreasing order; a row is
+designated true at the current vertex if its local cost exceeds the number of
+rows already designated true there, and otherwise it pays its local cost into
+$D_i$. Lemma~\ref{lem:order} extends the $S_i$. At the output tree, if every
+row succeeded we would have $p$ disjoint witnesses; hence some row $i$ (in the
+final order) has output cost at most $i-1$, and
+\begin{equation}\label{eq:final}
+\tau\le d_i+i-1 .
+\end{equation}
+
+\paragraph{Prefix-sum invariant.} A step increases the total payment of a set of
+rows by at most the number of (true-before-false) ordered pairs among them,
+which is at most $\floor{j^2/4}$ for $j$ rows. A majorization lemma for
+decreasing sequences then shows that after $m$ steps
+$\sum_{i\le h}d_i\le h(mH/p+p-h)$ for every $h$, using that $\floor{j^2/4}/j$ is
+non-decreasing. With \eqref{eq:final} this yields
+Theorem~\ref{thm:upper}(a); a refinement of the last step gives~(b).
+
+\paragraph{Two columns at a time.} The bound (a) charges every step the
+worst case $H/p$. The key improvement, behind Theorem~\ref{thm:upper}(c), is a
+\emph{pairing lemma}: for two consecutive shared vertices with arbitrary local
+prices (the second may depend on the designation at the first), one can
+re-assign ranks $0,\dots,p-1$ to the rows after both steps so that every row's
+remaining budget exceeds its new rank, when every row starts with budget
+$\ceil{p/2}+i$. The proof matches rows of the two columns in pairs and is a
+deadline-scheduling argument; it is false for naive greedy choices, and a small
+counterexample shows that an arbitrary maximum choice in the first column does
+not suffice. Applying the lemma $m$ times for $k=2m+1$ and handling the last
+shared vertex with reversed ranks gives $r+m\ceil{(r+1)/2}$, which equals
+$\cB$ when $k$ and $r$ are odd.
+
+\paragraph{Small $r$ and even $k$.} For $r=6$ the proof classifies the
+admissible payment sequences after subtracting the average and runs an induction
+on the \emph{width} (spread) of cumulative payments, excluding a binary-split
+obstruction. For $r=7$ and even $k\ge4$ the first four columns are handled with a
+budget of $13$; the only hard case is the price triple $(5,5,5)$, where the
+$729$ possible third-column price vectors are covered by $15$ explicit exchange
+certificates generated by computer and checked in Lean. The remaining cases
+$r\le5$ and $r=9$ combine the bounds (a)--(c) with explicit finite case analyses
+(for example, $r=4$ uses a list of $27$ admissible five-term payment sequences);
+we refer to the formal sources for details.
+
+\paragraph{Finite formula.} Theorem~\ref{thm:finite} comes from a different,
+uniform argument: the pricing process only ever needs the local cost truncated
+at a bound and the sets of $r$- and $(r+1)$-row designations realizable by a
+tree, and the set of realizable local states is the least fixed point of a
+finite closure under leaves, switches, AND and OR. A compilation step realizes
+any admissible sequence of states by an actual circuit with the same fan-out
+number, which proves that the finite maximum equals $M(k,r)$.
+
+% ---------------------------------------------------------------------------
+\section{Depth two: monotone DNF}\label{sec:dnf}
+
+For a monotone DNF, i.e.\ a family $\mathcal{F}$ of non-empty terms, realized as
+an OR of AND gates (single-variable terms read directly), the circuit fan-out
+vertices are exactly the variables occurring in at least two terms. The formal
+statement below is about set families; this identification with depth-two
+circuits is elementary but not formalized. Let
+$k(\mathcal{F})$ be their number, $\nu(\mathcal{F})$ the maximum number of
+pairwise disjoint terms and $\tau(\mathcal{F})$ the transversal number.
+
+\begin{theorem}\label{thm:dnf}
+For every finite family $\mathcal{F}$ of non-empty finite sets,
+\begin{gather*}
+\tau(\mathcal{F})\le\MDNF\bigl(k(\mathcal{F}),\nu(\mathcal{F})\bigr),\\
+\MDNF(k,r)=r+\max_{0\le t\le\min(k,r)}\Bigl(k-t-\floor{\frac{k}{t+1}}\Bigr),
+\end{gather*}
+and for every $k\ge0$, $r\ge1$ equality is attained by an antichain. The bound
+also holds when terms may be repeated.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $R$ be the set of shared variables, $s$ the number of terms disjoint from
+$R$ and $t$ the matching number of the traces of the other terms on $R$.
+Private variables occur in one term only, so $\nu=s+t$. Split $R$ into $t+1$
+parts of nearly equal size; some part contains no trace entirely, else there
+would be $t+1$ disjoint terms. Its complement, of size at most
+$k-\floor{k/(t+1)}$, meets every term that meets $R$, and one variable per
+remaining term finishes a transversal. For the lower bound, take all
+$h$-subsets of $k$ points with $h=1+\floor{k/(t+1)}$ for an optimal $t$ (its
+matching number is at most $t$ and its transversal number is $k-h+1$), and pad
+with private singleton terms; degenerate small cases are treated separately in
+the formal proof.
+\end{proof}
+
+Since $\max_{0\le t\le k}(k-t-\floor{k/(t+1)})=k+1-\floor{\sqrt{4k+1}}$, one
+also gets $\tau\le\nu+k+1-\floor{\sqrt{4k+1}}$, with equality attainable when
+$\nu\ge\max(1,\floor{\sqrt k})$. Depth matters: for $r=15$ and $k=8,10,12$ the
+DNF maximum is $19,20,21$, while $M(k,15)\ge\cB(k,15)=43,51,59$.
+
+The argument is elementary (a pigeonhole step on top of standard facts), and we
+claim no novelty for it beyond what the literature search in
+Section~\ref{sec:related} supports.
+
+% ---------------------------------------------------------------------------
+\section{Conjecture and open cases}\label{sec:open}
+
+\begin{conjecture}\label{conj}
+$M(k,r)=\cB(k,r)$ for all $k\ge0$ and $r\ge1$.
+\end{conjecture}
+
+By Theorems~\ref{thm:exact} and~\ref{thm:minimal}, the cases not covered by a
+formal proof are (apart from pairs covered by criterion~(v), of which there are
+none with $k,r\le200$): (a) even $r\ge8$ with $k\ge4$; (b) odd $r\ge11$ with some even
+$k\ge4$ (for instance $r=11$, $k\ge6$; $r=13$ and $r=17$, $k\ge4$; $r=15$,
+$k\ge8$). In case (a) with $r=8,10$ and $k\le20$, the best formal upper bound
+$\mathrm{cap}(k,r)$ exceeds $\cB(k,r)$ by $1$ or $2$; in general the gap is at
+most $\floor{(r+1)/4}$ by Theorem~\ref{thm:upper}(d), and it grows with $r$.
+No counterexample is known. The smallest open case is $r=8$, where the two-column
+pairing lemma alone does not reach $\cB$ and the $r=7$ exchange method has not
+been extended. A natural route to the full conjecture would be to generalize the
+width induction used for $r=6,7$ to arbitrarily many rows.
+
+A second open problem is structural: Theorem~\ref{thm:finite} describes extremal
+circuits as a finite but huge union of families; a short list of extremal
+``shapes'' is not known.
+
+% ---------------------------------------------------------------------------
+\section{Related work}\label{sec:related}
+
+\paragraph{Read-once functions and fan-out.} Read-once (fan-out-free)
+functions go back to Chein and to Hayes~\cite{Hayes75}; see the survey of
+Golumbic and Gurvich~\cite{GG11}, where Gurvich's characterization
+(for monotone $F$: every minimal true set meets every minimal transversal in
+exactly one element) is stated as Theorem~10.6(iv). Hayes~\cite{Hayes74,Hayes75}
+introduced, according to the abstracts, fan-out indices of switching
+functions: minima, over all realizations
+of a fixed function, of the number of input variables, respectively lines, that
+must fan out; Macii~\cite{Macii95} relates the input and line fanout indices.
+\emph{We have not been able to read the full texts of \cite{Hayes74,Hayes75,Macii95};}
+our description is based on their abstracts as recorded in bibliographic
+databases and on later papers citing them. These indices
+minimize fan-out for a given function over general gate bases, whereas $M(k,r)$
+fixes the fan-out number of a representation and maximizes $\tau$ given $\nu$;
+we found no indication that \cite{Hayes74,Hayes75,Macii95} consider $\nu$ or
+$\tau$, but this cannot be excluded without the full texts.
+According to its abstract, Kodandapani and Seth~\cite{KS78} study networks
+with restricted fan-out over larger bases including majority gates. (Over such
+bases $k=0$ no longer forces $\tau=\nu$: a single majority gate has $\nu=1$,
+$\tau=2$.)
+
+\paragraph{Packing and covering.} That $\tau=\nu$ for $k=0$ is the
+series--parallel case of the max-flow min-cut theorem~\cite{FF56}. For clutters,
+the K\"onig property, the packing property, idealness and the max-flow
+min-cut property are distinct notions; see e.g.\ the definitions
+in~\cite{ACHL19}; the
+elementary bound $\tau\le h\nu$ for edge size $h$ appears e.g.\ in~\cite{KNS15}.
+Extremal intersecting families with large covering number are discussed
+in~\cite{Barat20}. None of these fixes the number of shared vertices of a
+circuit representation.
+
+\paragraph{Complexity measures.} For monotone $F$, $\nu=\mathrm{bs}(F,0)$ and
+$\tau=C(F,0)$~\cite{BJKM24}; for read-once functions
+$C(F)=\mathrm{bs}(F)$~\cite{Morizumi14}, a statement about maxima over all
+inputs. Read-many formulas, where inputs may be repeated, are studied
+in~\cite{CKK12}. In probabilistic and relational databases, read-once lineage
+\cite{SDG10} and resilience~\cite{FGIM15} are closely related notions.
+
+\paragraph{Scope of the search.} We searched arXiv (via alphaXiv), the web,
+bibliographic pages and the papers listed above for bounds on $\tau$ in terms of
+$\nu$ and the number of fan-out points, for Menger/K\"onig type theorems for
+fan-out-limited monotone formulas, and for hypergraph bounds in terms of the
+number of vertices of degree at least two. Within this scope we did not find
+the results of Sections~\ref{sec:results}--\ref{sec:dnf}. To our knowledge they
+are new, but the fan-out literature of the 1970s was not fully accessible to us.
+
+% ---------------------------------------------------------------------------
+\section{Formal verification}\label{sec:lean}
+
+\paragraph{Setting.} The main development uses Lean~4.36.0~\cite{Lean4} and
+Mathlib~\cite{Mathlib} at tag \texttt{v4.36.0}. A circuit is a structure with
+vertices $0,\dots,\mathit{out}$, a finite predecessor set
+$\mathrm{pred}(i)\subseteq\{0,\dots,i-1\}$ (so there are no multiple edges), a
+gate type, and the condition that every $j<\mathit{out}$ is a predecessor of
+some $i\le\mathit{out}$; inputs are the vertices with empty predecessor set.
+The fan-out number is the number of vertices with at least two successors.
+\leanname{Packed}~$p$ asserts $p$ input-disjoint assignments making the output
+true, \leanname{Stop}~$b$ an assignment with at most $b$ inputs false and output
+false, and \leanname{Build.spectrum k r} is the set of exact $\tau$ values over
+circuits with fan-out number $k$, \leanname{Packed r} and
+$\neg$\leanname{Packed (r+1)}.
+
+In the formal sources $M$ (\leanname{Enumeration.M}) is \emph{defined} as the
+largest feasible value of a finite search over local states, with search bound
+$(k+1)r$; \leanname{Build.dagMaximum} proves, for $r\ge1$, that this number is
+the greatest element of \leanname{Build.spectrum k r}, i.e.\ the $M(k,r)$ of
+Definition~\ref{def:circuit}. All exactness statements below are stated for
+\leanname{Enumeration.M} and transfer to circuits through this theorem (as in
+\leanname{Lower.resolved\_dag}).
+
+\begingroup\sloppy
+\paragraph{Correspondence.} Lemma~\ref{lem:pad}: \leanname{Lower.successor}
+($M(k,r)+1\le M(k,r+1)$) and \leanname{DAG.Graph.pad} (padding to exactly $k$
+shared vertices, from which monotonicity in $k$ follows with
+\leanname{Build.dagMaximum}; not stated as a separate Lean theorem).
+Theorem~\ref{thm:finite}: \leanname{Build.dagMaximum}
+(\leanname{IsGreatest (spectrum k r) (M k r)}), \leanname{Lower.correction},
+\leanname{Lower.no\_gap}, \leanname{Families.classification}.
+Theorem~\ref{thm:lower}: \leanname{Lower.uniform}.
+Theorem~\ref{thm:upper}: \leanname{Short.major}, \leanname{Short.reduced},
+\leanname{Pairing.evenM}, \leanname{Pairing.odd\_bound} ((a)--(c), bundled in
+\leanname{Lower.cap\_bound}), \leanname{Lower.error\_bound}~(d).
+Theorem~\ref{thm:exact}: \leanname{Lower.initial} (item (i)),
+\leanname{Lower.settled}, \leanname{Lower.resolved} (items (ii)--(v)), with
+$r=6,7$ from \leanname{Spread.exact6} and \leanname{Eight.exact7}, and the
+explicit cases
+\leanname{Short.two}, \leanname{Short.four}, \leanname{Build.twoExact},
+\leanname{Build.threeExact}, \leanname{Build.oddExact}.
+Theorem~\ref{thm:minimal}: \leanname{Lower.rising}, \leanname{Lower.remaining}.
+Theorem~\ref{thm:dnf}: \leanname{DnfFormula.transversalNum\_le\_MDNF},
+\leanname{DnfFormula.}\allowbreak\leanname{isGreatest\_MDNF\_antichain},
+\leanname{DnfFormula.}\allowbreak\leanname{transversalNumI\_le\_MDNF}.
+
+\par\endgroup
+
+\paragraph{Checks.} The verification script rebuilds all modules from source
+with \texttt{lean -j1 -DwarningAsError=true}, rejects the tokens
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by}, \texttt{extern}, \texttt{unsafe} and
+\texttt{set\_option}, and compares the output of $359$ \texttt{\#print axioms}
+commands with a stored log: every theorem depends at most on
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. An
+independent rebuild (Lean~4.36.0 release binary, Mathlib \texttt{v4.36.0},
+commit \texttt{fc4f59e5}) reproduced the stored log exactly. The depth-two
+development (Theorem~\ref{thm:dnf}) was checked separately with Lean~4.34.1 and
+Mathlib \texttt{v4.34.1}, and compiles unchanged with Lean~4.36.0 and Mathlib
+\texttt{v4.36.0} (13 \texttt{\#print axioms} reports, standard axioms only). No continuous-integration service was used.
+
+\paragraph{Availability.} The Lean sources, this note and a verification
+script are available at \url{\repourl}. The folder \texttt{lean/} pins Lean~4.36.0
+(\texttt{lean-toolchain}) and Mathlib tag \texttt{v4.36.0}, commit
+\texttt{fc4f59e5} (\texttt{lake-manifest.json});
+\texttt{bash scripts/verify.sh} rebuilds the package from source and checks all
+$372$ axiom reports ($359$ for the main development and $13$ for
+Theorem~\ref{thm:dnf}).
+
+
+% ---------------------------------------------------------------------------
+\section{Use of AI systems}\label{sec:ai}
+
+The problem was posed by the human author. The candidate formula, the proofs and
+the Lean formalizations were produced to a large extent by AI systems: OpenAI
+Codex/GPT models (most of the general theory, the constructions, the upper-bound
+arguments and the main Lean development) and Anthropic Claude models (review,
+the Lean formalization of Theorem~\ref{thm:dnf}, independent rebuilds and
+cross-checks, the literature search and the drafting of this note). The human
+author directed the work and is responsible for the content. Correctness of the
+formal statements rests on the Lean kernel; correctness of their informal
+reading, and of all statements marked as not formalized, rests on human and AI
+review and may contain errors.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
